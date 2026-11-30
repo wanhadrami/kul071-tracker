@@ -4,7 +4,7 @@ const T=()=>Netlify.env.get('TG_TOKEN'),C=()=>Netlify.env.get('TG_CHAT');
 export const tg=(m,b)=>fetch(`https://api.telegram.org/bot${T()}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const fv=u=>u.st==='C'?'Done 100%':u.st==='N'?'Not started':(u.pct??0)+'%';
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-export async function notifyDraft(k,u,origin,photoOnly){if(!T()||!C()||k.length>58)return;
+export async function notifyDraft(k,u,origin,photoOnly){if(!T()||!C()||k.length>58||u.st==null)return;
  const acts=(await store().get('base/current',{type:'json'}))?.acts||[],a=acts.find(x=>x.id===u.id)||{},o=u.apv||{st:a.st,pct:a.pct};
  const t=`📝 <b>Site walk draft</b>\n${esc(a.nm||u.id)}\n${esc(a.area||'')}\n${fv(o)} → <b>${fv(u)}</b>${u.cons?'\n⛔ '+esc(u.cons):''}${u.rm?'\n💬 '+esc(u.rm):''}\nBy ${esc(u.by||'site team')}`;
  const kb={inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]},pid=(u.ph||[]).filter(x=>!x.startsWith('lp_')).pop();
