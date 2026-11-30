@@ -4,9 +4,12 @@ const T=()=>Netlify.env.get('TG_TOKEN'),C=()=>Netlify.env.get('TG_CHAT');
 export const tg=(m,b)=>fetch(`https://api.telegram.org/bot${T()}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const fv=u=>u.st==='C'?'Done 100%':u.st==='N'?'Not started':(u.pct??0)+'%';
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-export async function notifyDraft(k,u){if(!T()||!C()||k.length>58)return;
+export async function notifyDraft(k,u,origin,photoOnly){if(!T()||!C()||k.length>58)return;
  const acts=(await store().get('base/current',{type:'json'}))?.acts||[],a=acts.find(x=>x.id===u.id)||{},o=u.apv||{st:a.st,pct:a.pct};
  const t=`📝 <b>Site walk draft</b>\n${esc(a.nm||u.id)}\n${esc(a.area||'')}\n${fv(o)} → <b>${fv(u)}</b>${u.cons?'\n⛔ '+esc(u.cons):''}${u.rm?'\n💬 '+esc(u.rm):''}\nBy ${esc(u.by||'site team')}`;
+ const kb={inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]},pid=(u.ph||[]).filter(x=>!x.startsWith('lp_')).pop();
+ if(pid&&origin){const r=await tg('sendPhoto',{chat_id:C(),photo:origin+'/_blob/'+encodeURIComponent(pid),caption:(photoOnly?'📷 New photo\n':'')+t,parse_mode:'HTML',reply_markup:kb});if(r.ok)return}
+ if(photoOnly)return;
  await tg('sendMessage',{chat_id:C(),text:t,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]}})}
 async function decide(st,k,ok,who){const p='upd/'+k,u=await st.get(p,{type:'json'});if(!u||u.ap!==false)return'Already handled';
  if(ok){const d={...u,ap:true,apBy:who,apAt:Date.now()};delete d.apv;await st.setJSON(p,d);return'Approved'}
@@ -24,6 +27,6 @@ export default async req=>{const u=new URL(req.url);
  if(op==='A'){const {blobs}=await st.list({prefix:'upd/'});let n=0;for(const x of blobs){const v=await st.get(x.key,{type:'json'});if(v&&v.ap===false&&!v.cx&&(await decide(st,x.key.slice(4),true,who))==='Approved')n++}msg=`Approved ${n} draft${n===1?'':'s'}`}
  else msg=await decide(st,k,op==='a',who);
  await tg('answerCallbackQuery',{callback_query_id:q.id,text:msg});
- await tg('editMessageText',{chat_id:q.message.chat.id,message_id:q.message.message_id,text:(q.message.text||'')+`\n\n${msg.startsWith('Approved')?'✅':msg==='Rejected'?'❌':'ℹ️'} ${msg}`}).catch(()=>{});
+ const tail=`\n\n${msg.startsWith('Approved')?'✅':msg==='Rejected'?'❌':'ℹ️'} ${msg}`;await (q.message.photo?tg('editMessageCaption',{chat_id:q.message.chat.id,message_id:q.message.message_id,caption:(q.message.caption||'')+tail}):tg('editMessageText',{chat_id:q.message.chat.id,message_id:q.message.message_id,text:(q.message.text||'')+tail})).catch(()=>{});
  return new Response('ok')};
 export const config={path:'/api/tg'};

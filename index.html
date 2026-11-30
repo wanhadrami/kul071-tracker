@@ -815,7 +815,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="shim.js?v=5"></script>
+<script src="shim.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1766,9 +1766,9 @@ async function stampPhoto(file,a){try{const bm=await createImageBitmap(file,{ima
   let fs=22*u;g.font=`700 ${fs}px Inter,Arial,sans-serif`;while(fs>12*u&&x+g.measureText(lines[0]).width>W-pad*1.5){fs-=u;g.font=`700 ${fs}px Inter,Arial,sans-serif`}g.fillStyle="#fff";g.textBaseline="middle";g.fillText(lines[0],x,cy+1*u);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return new File([blob],(a.id+'_'+t.toISOString().slice(0,16).replace(/[:T]/g,'')+'.jpg'),{type:'image/jpeg'})}catch(e){return file}}
 $('#phIn').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f||!assets)return;f=await stampPhoto(f,F?F.a:A.find(x=>x.id===phFor)||A[0]);
-  if(!F&&phFor){const id=phFor;phFor=null;try{toast('Uploading photo…');const r=await assets.upload(f),a=A.find(x=>x.id===id),g={...eff(a),...pick(U[sid(id)])};g.ph=[...(g.ph||[]),r.id];g.ev=g.ev||wEv;if(await save(a,g,true))toast('Photo saved')}catch(err){toast('Upload failed – check signal')}return}
+  if(!F&&phFor){const id=phFor;phFor=null;try{toast('Uploading photo…');const r=await assets.upload(f),a=A.find(x=>x.id===id),g={...eff(a),...pick(U[sid(id)])};g.ph=[...(g.ph||[]),r.id];g.ev=g.ev||wEv;if(await save(a,g,true))toast(r.offline?'Photo kept on phone – uploads when signal is back':'Photo saved')}catch(err){toast('Upload failed – check signal')}return}
   if(!F)return;
-  try{toast('Uploading photo…');const r=await assets.upload(f);F.ph.push(r.id);readF();drawSheet();toast('Photo added – tap Save')}catch(err){toast('Upload failed')}});
+  try{toast('Uploading photo…');const r=await assets.upload(f);F.ph.push(r.id);readF();drawSheet();toast(r.offline?'Photo kept on phone – tap Save':'Photo added – tap Save')}catch(err){toast('Upload failed')}});
 
 /* ---------- interactive guide ---------- */
 const TOUR1=[
