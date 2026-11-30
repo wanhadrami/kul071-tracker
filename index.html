@@ -699,7 +699,14 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .seg4 .sc{display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:6px 0!important;border-radius:999px!important;font:800 12.5px "Plus Jakarta Sans",sans-serif;color:var(--mute)}
 .seg4 .sc small{font-size:10.5px;font-weight:700;min-height:0;color:var(--mute)}.seg4 .sc small.up{color:var(--ok)}.seg4 .sc small.dn{color:var(--r4)}
 .seg4 .sc.on,.seg4 .sc.on small{color:#fff!important}
-.rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 64px 66px 60px}
+.rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 54px 60px 58px 36px}.rps{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.rps.neg{color:#b8232f}.rps.pos{color:#1a8a4a}
+.hbg{display:flex;gap:8px}.hbp{font-size:12px!important;font-weight:800;letter-spacing:.04em}
+.mls{list-style:none;margin:0;padding:0}.mls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.mls li:first-child{border-top:0}.mls b{font-size:13px;line-height:1.3}.mls small{grid-column:1;color:var(--mut,#6b7280);font-size:11.5px}.mls em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(26,138,74,.12);color:#1a8a4a;white-space:nowrap}.mls em.lt{background:rgba(184,35,47,.12);color:#b8232f}.mls em.dn{background:rgba(24,72,156,.12);color:var(--navy)}
+#pdfp{display:none}
+@media print{@page{size:A4 landscape;margin:9mm}html,body{background:#fff!important;height:auto!important;overflow:visible!important}body>*:not(#pdfp){display:none!important}#pdfp{display:block!important;color-scheme:light;color:#0f1b33;font:10pt/1.4 "Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pdfp .pdh{display:flex;align-items:center;gap:12px;border-bottom:2px solid #18489c;padding-bottom:6px}#pdfp .pdh img{height:36px}#pdfp .pdh h1{font-size:17pt;margin:0;color:#18489c}#pdfp .pdh p{margin:1px 0 0;color:#5b6577}#pdfp .pdh .pg{margin-left:auto;text-align:right;color:#5b6577}
+#pdfp .pdk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}#pdfp .pdk div{border:1px solid #d9dfea;border-radius:7px;padding:5px 7px}#pdfp .pdk small{display:block;color:#5b6577;font-size:7.4pt;text-transform:uppercase;letter-spacing:.04em}#pdfp .pdk b{font-size:16pt}
+#pdfp .pdc{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}#pdfp h2{font-size:11pt;margin:10px 0 4px;color:#18489c}#pdfp table{width:100%;border-collapse:collapse}#pdfp th,#pdfp td{padding:5px 6px;border-bottom:1px solid #e3e7ef;text-align:right;font-variant-numeric:tabular-nums}#pdfp th:first-child,#pdfp td:first-child{text-align:left}#pdfp thead th{background:#18489c;color:#fff;font-size:8.6pt}#pdfp tr.t td{font-weight:800;background:#eef2f9}#pdfp .neg{color:#b8232f;font-weight:700}#pdfp .pos{color:#1a8a4a;font-weight:700}#pdfp svg{width:100%;height:auto;max-height:52mm}#pdfp .pdf{margin-top:6px;color:#8a93a3;font-size:7pt;display:flex;justify-content:space-between}}
 .rph2{font-size:10.5px;font-weight:800;color:var(--mute);padding:0 0 6px}.rph2 span:not(:first-child){text-align:right}
 .rpr2{padding:11px 0;border-top:1px solid var(--line)}.rpr2 b{font-size:14.5px;font-weight:800;color:var(--ink)}
 .rpr2.mz{padding:7px 0}.rpr2.mz b{font-size:12.5px;font-weight:600;color:var(--mute);padding-left:14px}.rpr2.mz .rpv2,.rpr2.mz .rpp,.rpr2.mz .rpd{font-size:12px;font-weight:600}
@@ -832,15 +839,16 @@ function parseXER(txt){
   const AC={};(T.ACTVCODE?.r||[]).forEach(r=>AC[r.actv_code_id]=[AT[r.actv_code_type_id],r.short_name]);
   const tc={};(T.TASKACTV?.r||[]).forEach(r=>{const a=AC[r.actv_code_id];if(a)(tc[r.task_id]??={})[a[0]]=a[1]});
   const path=i=>{const s=[];while(W[i]&&W[W[i].parent_wbs_id]){s.push(W[i].wbs_name.trim());i=W[i].parent_wbs_id}return s.reverse()};
-  const d=s=>(s||'').slice(0,10),acts=[];
-  for(const x of T.TASK.r){const pp=path(x.wbs_id);if(pp[0]!=='CONSTRUCTION')continue;
+  const d=s=>(s||'').slice(0,10),acts=[],mil=[];
+  for(const x of T.TASK.r){if(x.task_type==='TT_Mile'||x.task_type==='TT_FinMile'){const fn=x.task_type==='TT_FinMile';mil.push({id:x.task_code,nm:x.task_name.trim(),fn,st:{TK_NotStart:'N',TK_Active:'A',TK_Complete:'C'}[x.status_code]||'N',ad:d(fn?x.act_end_date:x.act_start_date),fd:d(fn?(x.early_end_date||x.target_end_date):(x.early_start_date||x.target_start_date)),pd:d(fn?x.target_end_date:x.target_start_date)})}
+    const pp=path(x.wbs_id);if(pp[0]!=='CONSTRUCTION')continue;
     const c=tc[x.task_id]||{},st={TK_NotStart:'N',TK_Active:'A',TK_Complete:'C'}[x.status_code]||'N';
     const od=(+x.target_drtn_hr_cnt||0)/8,rd=(+x.remain_drtn_hr_cnt||0)/8,pt=x.complete_pct_type==='CP_Phys'?'P':'D';
     const pct=st==='C'?100:st==='N'?0:pt==='P'?Math.round(+x.phys_complete_pct||0):(od?Math.max(0,Math.min(99,Math.round(100*(1-rd/od)))):0);
     acts.push({id:x.task_code,nm:x.task_name.trim(),sn:x.task_name.replace(/^(\s*[\[\(][^\]\)]*[\]\)]\s*)+/,'').trim(),lvl:pp[1]||'',area:pp[pp.length-1],
       sys:c['Combine System']||'',trade:c['Trade Romp 3&4']||'',scope:c['Scope of Works']||'',romp:c['Romp']||'',pt,st,pct,
       as:d(x.act_start_date),af:d(x.act_end_date),ps:d(x.target_start_date),pf:d(x.target_end_date),ef:d(x.early_end_date),od:+od.toFixed(2),rd:+rd.toFixed(2)})}
-  const P=T.PROJECT?.r?.[0]||{};return {dd:(P.last_recalc_date||'').slice(0,10),proj:P.proj_short_name||'',acts};
+  const P=T.PROJECT?.r?.[0]||{};return {dd:(P.last_recalc_date||'').slice(0,10),proj:P.proj_short_name||'',acts,mil};
 }
 const disc=a=>a.scope==='KJM'?'':(a.sys==='Mech'||a.sys==='Diesel')?'MECH':(a.sys==='Elec'||a.sys==='BMS'||(!a.sys&&(a.trade==='Ele'||a.trade==='Diesel')))?'ELE':(['FP','FS','Vesda'].includes(a.sys)||(!a.sys&&a.trade==='FP'))?'FIRE':'';
 const dn=s=>s?Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5):0;
@@ -1132,14 +1140,33 @@ const addD=(s,n)=>{const d=new Date(s+'T00:00Z');d.setUTCDate(d.getUTCDate()+n);
 function b1Plan(id,dd){const k=id+'|'+dd;if(k in b1Cache)return b1Cache[k];const b=B1&&B1.acts[id];if(!b)return null;const[bs,bf,,cid]=b,e=addD(dd,1);
  return b1Cache[k]=e<=bs?0:e>bf?100:100*b1wd(bs,e,cid)/(b1wd(bs,addD(bf,1),cid)||1)}
 const RLV={R4:['GROUND FLOOR','GROUND FLOOR MEZZANINE'],R3:['FIRST FLOOR','FIRST FLOOR MEZZANINE'],RF:['ROOF FLOOR']};
+const spiV=r=>r&&r.pl>0?r.p6/r.pl:null,spiT=r=>{const v=spiV(r);return v==null?'–':v.toFixed(2)},spiC=r=>{const v=spiV(r);return v==null?'':v<.995?'neg':v>1.005?'pos':''};
 function rptCalc(useF=true){const fR=useF?dR:'',fD=useF?dD:'',S=B.acts.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id])&&(!fR||RLV[fR].includes(a.lvl))&&(!fD||disc(a)===fD)),wp=(l,f,w=a=>a.od)=>{const t=l.reduce((x,a)=>x+w(a),0);return t?l.reduce((x,a)=>x+w(a)*f(a),0)/t:0};
  const out=RPT.filter(([n,lv])=>!lv||!fR||RLV[fR].includes(lv)).map(([n,lv])=>{const l=S.filter(a=>!lv||a.lvl===lv);return{n:lv?n:(fR?FL[fR]:'Construction')+(fD?' · '+fD:''),lv,c:l.length,pl:B1?wp(l,a=>b1Plan(a.id,B.dd),a=>B1.acts[a.id][2]):null,p6:wp(l,a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'})),wk:wp(l,a=>p6p(a,eff(a)))}});const r=out.filter((x,k)=>!k||(x.c&&!(fR&&RLV[fR].length===1)));if(r.length===2&&r[1].c===r[0].c)r.pop();r.S=S;return r}
+function milRows(){return(B.mil||[]).map(m=>{const b=B1&&B1.acts[m.id],bl=b?(m.fn?b[1]:b[0]):m.pd,dt=m.st==='C'?(m.ad||m.fd):m.fd,vd=bl&&dt?dn(dt)-dn(bl):0;return{...m,bl,dt,vd}}).sort((x,y)=>x.dt<y.dt?-1:1)}
+const dmo=s=>s?new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}):'–';
+function milHTML(){const M=milRows();
+ return`<section class="blk"><div class="bh"><h2>Milestones ${tip('P6 milestones from the latest XER. Baseline = P6 baseline date. Date = actual if done, else P6 forecast. +d = days later than baseline.')}</h2><span>${M.length?M.filter(m=>m.st==='C').length+'/'+M.length+' done':'from P6'}</span></div>
+ ${M.length?`<ul class="mls">${M.map(m=>`<li><b>${esc(m.nm)}</b><small>${m.st==='C'?'Done':'Forecast'} ${dmo(m.dt)} · baseline ${dmo(m.bl)}</small><em class="${m.st==='C'?'dn':m.vd>0?'lt':''}">${m.st==='C'?'✓ '+(m.vd>0?'+'+m.vd+'d':'Done'):m.vd>0?'+'+m.vd+'d late':m.vd<0?m.vd+'d early':'On time'}</em></li>`).join('')}</ul>`:'<p class="sinf">Import a new P6 XER in Sync to show the milestones.</p>'}</section>`}
+function dashPDF(){const sv=[dR,dD];dR='';dD='';const R=rptCalc(),T=['ELE','MECH','FIRE'].map(k=>{dD=k;const x=rptCalc()[0];return x&&x.c?[k,x]:null}).filter(Boolean);dD='';const O=rptCalc()[0];[dR,dD]=sv;
+ const f2=v=>v==null?'–':v.toFixed(2),vr=r=>r.pl==null?'–':`<span class="${r.p6-r.pl<-.005?'neg':r.p6-r.pl>.005?'pos':''}">${(r.p6-r.pl>=0?'+':'')+f2(r.p6-r.pl)}</span>`,sp=r=>`<span class="${spiC(r)}">${spiT(r)}</span>`;
+ const row=(n,r,t)=>`<tr${t?' class="t"':''}><td>${n}</td><td>${f2(r.pl)}</td><td>${f2(r.p6)}</td><td>${vr(r)}</td><td>${sp(r)}</td></tr>`,hd=n=>`<thead><tr><th>${n}</th><th>Plan %</th><th>Complete %</th><th>Var. %</th><th>SPI</th></tr></thead>`;
+ const op=A.filter(isOpen),ffin=op.reduce((m,a)=>{const f=a.ef>today()?a.ef:today();return f>m?f:m},''),M=milRows(),w=O.wk-O.p6;
+  let o=$('#pdfp');if(!o){o=document.createElement('div');o.id='pdfp';document.body.appendChild(o)}
+ o.innerHTML=`<div class="pdh"><img src="pmx-logo.png" alt="PMX"><div><h1>KUL071 ROMP 3 &amp; 4 · Construction progress</h1><p>PMX scope · P6 data date ${dmo(B.dd)}${B1?' · baseline '+esc(B1.name||'B1'):''}</p></div><div class="pg">Generated ${new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}${me?'<br>by '+esc(names[me]||me):''}</div></div>
+ <div class="pdk"><div><small>Plan</small><b>${f2(O.pl)}%</b></div><div><small>Complete</small><b>${f2(O.p6)}%</b></div><div><small>Variance</small><b>${vr(O)}%</b></div><div><small>SPI</small><b>${sp(O)}</b></div><div><small>Forecast finish</small><b>${dmo(ffin)}</b></div><div><small>Open</small><b>${op.length}</b></div><div><small>Late</small><b>${A.filter(late).length}</b></div><div><small>Blocked</small><b>${A.filter(blk).length}</b></div></div>
+ <div class="pdc"><div><h2>Progress by floor</h2><table>${hd('Floor')}<tbody>${R.map((r,i)=>row(i?r.n:'Construction',r,!i)).join('')}</tbody></table>
+ </div>
+ <div><h2>Progress by trade</h2><table>${hd('Trade')}<tbody>${T.map(([k,x])=>row({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[k],x)).join('')}${row('Overall',O,1)}</tbody></table><h2>Milestones</h2>${M.length?`<table><thead><tr><th>Milestone</th><th>Baseline</th><th>Actual / forecast</th><th>Var. (d)</th></tr></thead><tbody>${M.map(m=>`<tr><td>${esc(m.nm)}</td><td>${dmo(m.bl)}</td><td>${dmo(m.dt)}${m.st==='C'?' ✓':''}</td><td class="${m.vd>0?'neg':m.vd<0?'pos':''}">${m.vd>0?'+':''}${m.vd}</td></tr>`).join('')}</tbody></table>`:'<p>No milestones yet. Import a new P6 XER.</p>'}</div></div>
+ <div class="pdf"><span>Same calculation as P6: PMX, Romp 3 and 4, weighted by duration. SPI = complete ÷ plan.${w>.005?' Site walk updates not yet in P6 are not included.':''}</span><span>KUL071 · PMX Malaysia</span></div>`;
+ const im=o.querySelector('img'),go=()=>setTimeout(()=>window.print(),50);im.complete?go():(im.onload=im.onerror=go)}
+addEventListener('afterprint',()=>{const o=$('#pdfp');if(o)o.innerHTML=''});
 function rptHTML(R,AT){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'};
  const sv=[dR,dD],seg=[['','Overall'],['ELE','ELE'],['MECH','MECH'],['FIRE','FIRE']].map(([k,l])=>{dR='';dD=k;const x=rptCalc()[0];return{k,l,x:x&&x.c?x:null}});[dR,dD]=sv;
- return`<section class="blk rpt scp"><div class="bh"><h2>Progress by floor ${tip('Overall = ELE + MECH + FIRE. ELE includes BMS, EPMS and diesel. Same calculation as P6: PMX, Romp 3 and 4, weighted by duration. Var. = complete − plan. Tap a floor to see its areas. Area % uses the same P6 calculation.')}</h2><span>P6 ${dmy(B.dd)}${B1?' · vs plan':''}</span></div>
+ return`<section class="blk rpt scp"><div class="bh"><h2>Progress by floor ${tip('Overall = ELE + MECH + FIRE. ELE includes BMS, EPMS and diesel. Same calculation as P6: PMX, Romp 3 and 4, weighted by duration. Var. = complete − plan. SPI = complete ÷ plan; under 1.00 = behind plan. Tap a floor to see its areas. Area % uses the same P6 calculation.')}</h2><span>P6 ${dmy(B.dd)}${B1?' · vs plan':''}</span></div>
  <div class="scr4 seg4"><i class="sci"></i>${seg.map(o=>`<button class="sc${dD===o.k?' on':''}" data-dd="${o.k}" ${o.x?'':'disabled'}>${o.l}<small class="${o.x&&o.x.pl!=null?(o.x.p6>=o.x.pl?'up':'dn'):''}">${o.x?o.x.p6.toFixed(1)+'%':'–'}</small></button>`).join('')}</div>
- <div class="rph2${B1?' b1':''}"><span>Floor</span>${B1?'<span>Plan</span>':''}<span>Complete</span>${B1?'<span>Var.</span>':''}</div>
- ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');const at=i&&AT&&AT[r.lv],op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
+ <div class="rph2${B1?' b1':''}"><span>Floor</span>${B1?'<span>Plan</span>':''}<span>Complete</span>${B1?'<span>Var.</span><span>SPI</span>':''}</div>
+ ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');const at=i&&AT&&AT[r.lv],op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span><span class="rps ${spiC(r)}">${spiT(r)}</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
 </section>`}
 function rptRows(){return rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv))}
 function rptCard(w){const W0=sWeek(sCut),sv=w==null||w===W0?null:SG[w]?.rpt,live=!sv,R=live?rptRows():sv?.r,f=v=>v.toFixed(2)+'%';
@@ -1252,8 +1279,8 @@ function renderDash(q){const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.to
   const exc=[...bl.map(a=>({a,b:1})),...lt.filter(a=>!blk(a)).map(a=>({a,b:0}))].sort((x,y)=>(y.b-x.b)||(daysLate(y.a)-daysLate(x.a)));
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+laN-1).sort((x,y)=>x.pf<y.pf?-1:1);
   $('#s-dash').innerHTML=`<div class="pd2">
-  ${heroX({eye:'KUL071 · PMX construction',title:`Dashboard${ffin?`<small class="tfin">finish ${dmy(ffin)}</small>`:''}`,btn:'<button class="hbtn hbi" data-gl aria-label="Definitions">i</button>',st:null,val:act,label:`${R6[0].pl!=null?`Plan ${R6[0].pl.toFixed(2)}% · <b class="${act>=R6[0].pl?'up':'dn'}">${act>=R6[0].pl?'Ahead +':'Delay −'}${Math.abs(act-R6[0].pl).toFixed(2)}%</b>`:`P6 ${dmy(B.dd)}`} ${tip(`${R6[0].n} · PMX scope, Romp 3 and 4 · P6 data date ${dmy(B.dd)}. Plan = P6 baseline planned % at the data date. Finish = latest P6 finish date of the open activities.`)}`,chip:walkG>.005?{lab:'After site walk',v:R6[0].wk,d:walkG}:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:[[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
-<div class="lac">${laHero(la)}</div>${apvBanner()}${rptHTML(R6,AT)}
+  ${heroX({eye:'KUL071 · PMX construction',title:`Dashboard${ffin?`<small class="tfin">finish ${dmy(ffin)}</small>`:''}`,btn:'<div class="hbg"><button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:`${R6[0].pl!=null?`Plan ${R6[0].pl.toFixed(2)}% · <b class="${act>=R6[0].pl?'up':'dn'}">${act>=R6[0].pl?'Ahead +':'Delay −'}${Math.abs(act-R6[0].pl).toFixed(2)}%</b> · SPI <b class="${act>=R6[0].pl?'up':'dn'}">${spiT(R6[0])}</b>`:`P6 ${dmy(B.dd)}`} ${tip(`${R6[0].n} · PMX scope, Romp 3 and 4 · P6 data date ${dmy(B.dd)}. Plan = P6 baseline planned % at the data date. Finish = latest P6 finish date of the open activities.`)}`,chip:walkG>.005?{lab:'After site walk',v:R6[0].wk,d:walkG}:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:[[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
+<div class="lac">${laHero(la)}</div>${apvBanner()}${rptHTML(R6,AT)}${milHTML()}
 
   <section class="blk"><div class="bh"><h2>Finishes per week</h2><span>done vs planned</span></div><div id="wkr"></div></section>
   ${excHTML(exc.map(({a})=>a),bl,lt)}
@@ -1422,11 +1449,11 @@ function renderSync(){
   <div class="ex2">
    <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button></div>
    <div class="exc"><span class="exl">P6 · ${wk?`from ${wk} site walk`:'site walk updates'}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button></div>
-   <button class="exs" data-x="out">☰ Outstanding list</button>${srpOut?`<button class="exs" data-shopen>⇪ Share last SRP</button>`:'<span></span>'}
+   <button class="exs" data-x="out">☰ Outstanding list</button><button class="exs" data-dpdf>⎙ Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>⇪ Share last SRP</button>`:''}
   </div>
   <div class="exh">Import</div>
   <div class="ex2">
-   ${canAdmin?`<button class="exs" data-x="xer">⇧ New P6 XER</button>`:''}<button class="exs" data-blopen>🔒 SRP master · baseline</button>
+   ${canAdmin?`<button class="exs" data-x="xer">⇧ New P6 XER</button>`:''}<button class="exs" data-smaster>⇧ SRP master Excel</button><button class="exs" data-blopen>🔒 P6 baseline</button>
   </div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
@@ -1565,6 +1592,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if(d.sconf){const id=d.sconf,W0=sWeek(sCut);if(soG(id)){toast('Already reviewed – tap a cell to change');return}const st=sSite(id),ok=await soW(id,{v:sFinal(id).slice(),sg:st.map(x=>x?x.v:null),w:W0,at:Date.now(),by:me||''});renderSrp();vib(6);toast(ok?SITEM[id].area+' confirmed for W'+W0:'Not saved – check signal and retry');return}
   if('sreset' in d){sReset(sTmp.id);return}
   if('smaster' in d){if(!window.__EDIT)return openBL();$('#srpIn').click();return}
+  if('dpdf' in d){dashPDF();return}
   if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(window.__EDIT)$('#b1In').click();return}
   if('sgen' in d){sGenerate().then(()=>{if(sDiff&&tab!=='srp')goTab('srp');else if(tab==='sync')renderSync()});return}
   if(d.reset){resetAsk(d.reset);return}
