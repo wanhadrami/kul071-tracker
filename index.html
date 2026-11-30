@@ -694,7 +694,18 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .fn{position:relative;display:flex;gap:12px;align-items:flex-start}.fi{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:20px;border:2px solid var(--card);z-index:1}
 .fn b{display:block;font-size:14px}.fn span{display:block;font-size:12.5px;color:var(--mute)}.fn em{display:inline-block;font-style:normal;font-size:11.5px;font-weight:800;margin-top:3px;padding:2px 8px;border-radius:999px;background:var(--soft);color:light-dark(#18489c,#9cc2ff)}
 /* sync */
-.act{display:grid;gap:10px;padding:12px 16px 0}.exh{margin:20px 20px 0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.act{display:grid;gap:10px;padding:12px 16px 0}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))!important;border-radius:999px!important;padding:3px!important;margin:2px 0 14px}.seg4 .sci{border-radius:999px!important}
+.seg4 .sc{display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:6px 0!important;border-radius:999px!important;font:800 12.5px "Plus Jakarta Sans",sans-serif;color:var(--mute)}
+.seg4 .sc small{font-size:10.5px;font-weight:700;min-height:0;color:var(--mute)}.seg4 .sc small.up{color:var(--ok)}.seg4 .sc small.dn{color:var(--r4)}
+.seg4 .sc.on,.seg4 .sc.on small{color:#fff!important}
+.rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 64px 66px 60px}
+.rph2{font-size:10.5px;font-weight:800;color:var(--mute);padding:0 0 6px}.rph2 span:not(:first-child){text-align:right}
+.rpr2{padding:11px 0;border-top:1px solid var(--line)}.rpr2 b{font-size:14.5px;font-weight:800;color:var(--ink)}
+.rpr2.mz{padding:7px 0}.rpr2.mz b{font-size:12.5px;font-weight:600;color:var(--mute);padding-left:14px}.rpr2.mz .rpv2,.rpr2.mz .rpp,.rpr2.mz .rpd{font-size:12px;font-weight:600}
+.rpr2.tot{border-top:0;background:color-mix(in srgb,var(--navy) 7%,transparent);border-radius:12px;padding:11px 10px;margin:0 -10px}
+.rpv2{text-align:right;font:800 14.5px "Plus Jakarta Sans",sans-serif;font-variant-numeric:tabular-nums}
+.ardd{margin-top:12px}.ardd .tbw{margin:8px -10px 0}.ardd .pt{font-size:12px}.ardd .pt th,.ardd .pt td{padding:8px 4px!important}.ardd .pt td:first-child,.ardd .pt th:first-child{white-space:nowrap;padding-left:10px!important}.ardd .pcol>*{display:none}.ardd>summary{font-weight:800;font-size:13.5px;color:var(--navy2);cursor:pointer}.rwk{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--navy2)}.exh{margin:20px 20px 0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .ab{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px;text-align:left;box-shadow:var(--sh)}
 .ab .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}.ab .ic svg{width:22px;height:22px}
 .ab b{display:block;font-size:15px}.ab span{font-size:12.5px;color:var(--mute)}
@@ -1027,7 +1038,7 @@ const GL=[['Progress','Matches P6 % Complete: PMX activities coded Romp R3/R4 un
  ['Blocked','Blocker recorded on the site walk and not yet cleared.',()=>A.filter(blk).length+' blocked now'],
  ['At risk','Due within 3 days and under 50% done.',()=>''],
  ['Forecast','Linear from today to each open activity\'s P6 early finish.',()=>''],
- ['Scope','PMX construction scope in P6: ELE (incl. BMS/EPMS), MECH (incl. diesel), FIRE (FP, sprinkler, VESDA). All areas incl. Chiller plant, Genset yard and Roof. Kajima items excluded. SRP counts GF/FF ELE & MECH only.',()=>A.length+' activities']];
+ ['Scope','PMX construction scope in P6: ELE (incl. BMS, EPMS and diesel), MECH, FIRE (FP, sprinkler, VESDA). All areas incl. Chiller plant, Genset yard and Roof. Kajima items excluded. SRP counts GF/FF ELE & MECH only.',()=>A.length+' activities']];
 function glDraw(){let p=$('#glp');if(!p){p=document.createElement('div');p.id='glp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Definitions');document.body.appendChild(p)}
  const g=GL.find(x=>x[0]===glK)||GL[0],n=g[2]();
  p.innerHTML=`<div class="glh"><b>Definitions</b><button class="glx" data-glx aria-label="Close">✕</button></div><div class="glc">${GL.map(([t])=>`<button data-glk="${t}" aria-pressed="${t===glK}">${t}</button>`).join('')}</div><div class="gld"><h4>${g[0]}</h4><p>${g[1]}</p>${n?`<span class="gln">${n}</span>`:''}</div>`}
@@ -1066,10 +1077,14 @@ function b1Plan(id,dd){const k=id+'|'+dd;if(k in b1Cache)return b1Cache[k];const
 const RLV={R4:['GROUND FLOOR','GROUND FLOOR MEZZANINE'],R3:['FIRST FLOOR','FIRST FLOOR MEZZANINE'],RF:['ROOF FLOOR']};
 function rptCalc(useF=true){const fR=useF?dR:'',fD=useF?dD:'',S=B.acts.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id])&&(!fR||RLV[fR].includes(a.lvl))&&(!fD||disc(a)===fD)),wp=(l,f,w=a=>a.od)=>{const t=l.reduce((x,a)=>x+w(a),0);return t?l.reduce((x,a)=>x+w(a)*f(a),0)/t:0};
  const out=RPT.filter(([n,lv])=>!lv||!fR||RLV[fR].includes(lv)).map(([n,lv])=>{const l=S.filter(a=>!lv||a.lvl===lv);return{n:lv?n:(fR?FL[fR]:'Construction')+(fD?' · '+fD:''),lv,c:l.length,pl:B1?wp(l,a=>b1Plan(a.id,B.dd),a=>B1.acts[a.id][2]):null,p6:wp(l,a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'})),wk:wp(l,a=>p6p(a,eff(a)))}});const r=out.filter((x,k)=>!k||(x.c&&!(fR&&RLV[fR].length===1)));if(r.length===2&&r[1].c===r[0].c)r.pop();r.S=S;return r}
-function rptHTML(R){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v);return`<section class="blk rpt"><div class="bh"><h2>Progress summary</h2><span>P6 ${dmy(B.dd)}${B1?' · vs baseline':''}</span></div>
- <div class="rph${B1?' b1':''}"><span></span>${B1?'<span>Baseline</span>':''}<span>% compl.</span>${B1?'<span>Var.</span>':''}<span>After walk</span></div>
- ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0;return`<div class="rpr${B1?' b1':''}${i?'':' tot'}"><b>${r.n}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv">${f2(r.p6)}%<i><em style="width:${r.p6}%"></em>${B1?`<u style="left:${Math.min(100,r.pl)}%"></u>`:''}</i></span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}<span class="rpw">${f2(r.wk)}%${d>.005?`<small>+${f2(d)}%</small>`:''}</span></div>`}).join('')}
- <p class="rpn">Same calculation as P6 (PMX, Romp 3 &amp; 4, weighted by duration). Var. = % compl. − baseline.</p></section>`}
+function rptHTML(R,AR){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'};
+ const sv=[dR,dD],seg=[['','Overall'],['ELE','ELE'],['MECH','MECH'],['FIRE','FIRE']].map(([k,l])=>{dR='';dD=k;const x=rptCalc()[0];return{k,l,x:x&&x.c?x:null}});[dR,dD]=sv;
+ return`<section class="blk rpt scp"><div class="bh"><h2>Progress by floor</h2><span>P6 ${dmy(B.dd)}${B1?' · vs plan':''}</span></div>
+ <div class="scr4 seg4"><i class="sci"></i>${seg.map(o=>`<button class="sc${dD===o.k?' on':''}" data-dd="${o.k}" ${o.x?'':'disabled'}>${o.l}<small class="${o.x&&o.x.pl!=null?(o.x.p6>=o.x.pl?'up':'dn'):''}">${o.x?o.x.p6.toFixed(1)+'%':'–'}</small></button>`).join('')}</div>
+ <div class="rph2${B1?' b1':''}"><span>Floor</span>${B1?'<span>Plan</span>':''}<span>Complete</span>${B1?'<span>Var.</span>':''}</div>
+ ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');return`<div class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}"><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</div>`}).join('')}
+ ${AR?`<details class="tdet ardd"><summary>By area · ${dD||'all trades'}</summary><div class="tbw"><table class="pt"><thead><tr><th>Area</th><th class="n">Acts</th><th class="n">Done</th><th class="n">In prog.</th><th class="n">Not st.</th><th class="n">% compl.</th><th class="n">Late</th><th class="n">Blkd</th></tr></thead><tbody>${AR}</tbody></table></div><p class="rpn">% compl. here uses site walk progress. Tap an area to open it.</p></details>`:''}
+ <p class="rpn">Overall = ELE + MECH + FIRE (ELE incl. BMS, EPMS and diesel). Same calculation as P6: PMX, Romp 3 &amp; 4, weighted by duration. Var. = complete − plan.</p></section>`}
 function rptCard(){const R=rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv)),f=v=>v.toFixed(2)+'%';
  return`<section class="blk srpb prc"><div class="bh"><h2>Progress report</h2><span>P6 ${dmy(B.dd)}</span></div>
  <div class="prt"><div class="prh"><span></span><b>Plan</b><b>Complete</b><b>Variance</b></div>
@@ -1177,14 +1192,9 @@ function renderDash(q){const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.to
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+13).sort((x,y)=>x.pf<y.pf?-1:1);
   $('#s-dash').innerHTML=`<div class="pd2">
   ${heroX({eye:'KUL071 · PMX construction',title:'Dashboard',btn:'<button class="hbtn" data-gl aria-label="Definitions">i</button>',st:walkStatus(),val:act,tcap:`${dR?FL[dR]:'PMX scope'} · ${dD||'Overall'}${ffin?` · finish ${dmy(ffin)}`:''}`,label:`${R6[0].n} · P6 ${dmy(B.dd)}${R6[0].pl!=null?` · baseline ${R6[0].pl.toFixed(2)}% <b class="${act>=R6[0].pl?'up':'dn'}">${act>=R6[0].pl?'+':''}${(act-R6[0].pl).toFixed(2)}%</b>`:''}`,chip:{lab:'After site walk',v:R6[0].wk,d:walkG},bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:laHero(la),tiles:[[open.length,'Open','','open'],[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
-  ${scopeCard()}
-${rptHTML(R6)}
+${rptHTML(R6,areaRows)}
 
   <section class="blk"><div class="bh"><h2>Finishes per week</h2><span>done vs planned</span></div><div id="wkr"></div></section>
-  <section class="blk"><div class="bh"><h2>Progress by area</h2><div class="seg2 sm">${[['route','Route'],['pct','% low'],['late','Late']].map(([k,l])=>`<button data-ars="${k}" aria-pressed="${arSort===k}">${l}</button>`).join('')}</div></div>
-   <div class="lg" style="margin:8px 0 2px"><span>Orange number = late items · tap a room for details</span></div>
-   <div id="arb"></div>
-   <details class="tdet"><summary>Show as table</summary><div class="tbw"><table class="pt"><thead><tr><th>Area</th><th class="n">Acts</th><th class="n">Done</th><th class="n">In prog.</th><th class="n">Not st.</th><th class="n">% compl.</th><th class="n">Late</th><th class="n">Blkd</th></tr></thead><tbody>${areaRows}</tbody></table></div></details></section>
   <section class="blk duo2"><div><div class="bh"><h2>Status mix</h2><span>tap a segment</span></div><div class="dnw"><svg id="dns" viewBox="0 0 160 160"></svg><div class="dnl" id="dnl"></div></div></div>
    <div><div class="bh"><h2>Late items by age</h2><span>tap to list</span></div><div id="agb"></div></div></section>
   ${excHTML(exc.map(({a})=>a),bl,lt)}
