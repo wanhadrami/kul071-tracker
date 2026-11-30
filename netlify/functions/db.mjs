@@ -1,6 +1,6 @@
 import {getStore} from '@netlify/blobs';import {role,deny} from './_auth.mjs';import {createHash} from 'node:crypto';
 const EH='b03ddf3ca2e714a6548e7495e2a03f5e824eaac9837cd7f159c67b90fb4b7342';
-const ADMIN_ONLY=['base/','p6sum/'];
+const ADMIN_ONLY=['base/','p6sum/','p6h/'];
 export default async req=>{const r=role(req);if(!r)return deny();const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
  if(req.method==='GET'){const {blobs}=await st.list();const out={};await Promise.all(blobs.map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
