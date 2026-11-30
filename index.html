@@ -2147,7 +2147,7 @@ async function sGenerate(){if(typeof JSZip==='undefined')return toast('Excel too
       const mv=sCellV(x,ref),av=Math.round(f[i]*1000)/1000;if(mv!=null&&Math.abs(mv-av)>.0005)dif.push({sh:s.name.trim(),ref,id:s.k+row,i,mv,av,area:SITEM[s.k+row].area})}}}
    if(err.length){sDiff={type:'err',items:err};renderSrp();toast('Master not compatible – nothing exported');return}
    // 2. master differs from what the app would write → show differences, ask
-   if(dif.length&&!ok){sDiff={type:'diff',items:dif,W0};renderSrp();toast(dif.length+' cell'+(dif.length>1?'s':'')+' differ from the master – review before exporting');return}
+   if(dif.length&&ok==='master'){sDiff={type:'diff',items:dif,W0};renderSrp();return} // app values are the source: always written
    sDiff=null;const iss=[];let n=0;
    for(const s of SRP){let {p,x}=X[s.k],r;
     if(s.k==='gfe'){const[y,mo,d]=sCut.split('-').map(Number);[x]=sPut(x,'D1',a=>`<c r="__"${a}><f>DATE(${y},${mo},${d})</f><v>${sSer(sCut)}</v></c>`,{formula:true});[x]=sPut(x,'E1',sStr('(W'+W0+')'))}
@@ -2164,7 +2164,9 @@ async function sGenerate(){if(typeof JSZip==='undefined')return toast('Excel too
    // 3. history only after a valid file; keep every previous submission of this week
    const old=SG[W0]||null,snap={w:W0,cut:sCut,v:Object.fromEntries(SIDS.map(id=>[id,sFinal(id)])),rpt:{dd:B.dd,r:rptRows().map(r=>({lv:r.lv,n:r.n,pl:r.pl,p6:r.p6}))},at:Date.now(),by:me||'',rev:[...(old?.rev||[]),...(old?[{v:old.v,at:old.at,by:old.by,cut:old.cut}]:[])]};
    let hok=true;if(db)try{await db.doc('srpg/'+sWid(W0)).set(snap)}catch(e){hok=false}
-   if(hok){SG[W0]=snap;sMerge()}renderSrp();toast(hok?`SRP W${W0} exported · ${n} cells${old?' · previous version kept':''}`:'File ready but history NOT saved – export again');openShare()}
+   if(hok){SG[W0]=snap;sMerge()}renderSrp();toast(hok?`SRP W${W0} exported · ${n} cells${dif.length?` · ${dif.length} updated from app`:''}`:'File ready but history NOT saved – export again');openShare();
+   // the exported file becomes the SRP master, so the next export starts from it
+   if(hok&&ED()&&assets)try{const r=await assets.upload(new File([blob],fn,{type:blob.type}));const nm={id:r.id,name:fn,at:Date.now(),by:me||'',auto:true};if(db)await db.doc('srpm/master').set(nm);SM=nm;renderSrp()}catch(e){}}
   catch(e){sDiff={type:'err',items:[e.message||String(e)]};renderSrp();toast('Master not compatible – nothing exported')}}
 function sDiffHTML(){if(!sDiff)return'';const d=sDiff;if(d.type==='err')return`<div class="blk srpb sdf er"><div class="bh"><h2>${esc(d.head||'Cannot export')}</h2><button class="ix" data-sdx>×</button></div><p class="sinf">Nothing was written and history is unchanged. Fix the master or upload the right file:</p><ul>${d.items.slice(0,12).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
  return`<div class="blk srpb sdf"><div class="bh"><h2>Master differs · ${d.items.length} cell${d.items.length>1?'s':''}</h2><button class="ix" data-sdx>×</button></div><p class="sinf">The uploaded master and the app's W${d.W0} values disagree. Choose which to keep before exporting.</p>

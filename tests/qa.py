@@ -81,12 +81,12 @@ async def main():
           if v is None or abs(float(v)-m)>1e-6:ch.append(f"{name.strip()}!{c}{r} {m}->{v}")
       rec('T01','unchanged re-export preserves mapped cells',not ch,f"{len(ch)} changed"+(': '+'; '.join(ch[:6]) if ch else ''))
     else:rec('T01','unchanged re-export preserves mapped cells',False,'no file produced'+(' (diff panel shown)' if out.get('panel') else ''))
-    # master differs from saved -> must show differences before writing
+    # master differs from app -> app values are written (app is the source)
     cells2=copy.deepcopy(cells);cells2['GF - ACMV']['AB21']=0.95
     st.blobs['m2']=xlsx(cells2)
-    out2=await JA(pg,"""SM={id:'m2',name:'master2.xlsx'};let got=null;dl={save:async o=>{got=o}};delete SG[sWeek(sCut)];sMerge();
-      await sGenerate();await new Promise(r=>setTimeout(r,600));return {file:!!got,panel:document.querySelector('.sdf')?.innerText||''}""")
-    rec('T01','master vs app differences shown before generation',(not out2['file']) and 'AB21' in out2['panel'],f"file written={out2['file']} · panel={out2['panel'][:80]!r}")
+    out2=await JA(pg,"""SM={id:'m2',name:'master2.xlsx'};srpOut=null;delete SG[sWeek(sCut)];sMerge();
+      await sGenerate();await new Promise(r=>setTimeout(r,600));return {file:!!srpOut,panel:document.querySelector('.sdf')?.innerText||''}""")
+    rec('T01','master differs: app values written without prompt',out2['file'] and not out2['panel'],f"file written={out2['file']} · panel={out2['panel'][:80]!r}")
     # cut-off validation
     c=await JA(pg,"""const i=document.createElement('input');i.id='sCut';i.value='2026-11-27';document.body.appendChild(i);i.dispatchEvent(new Event('change',{bubbles:true}));i.remove();return sCut""")
     rec('T01','cut-off snaps to Wednesday',c=='2026-12-02',f"picked Fri 27 Nov -> {c}")
