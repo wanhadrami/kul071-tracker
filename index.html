@@ -843,7 +843,6 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="shim.js?v=8"></script>
 <script>
 {
@@ -1634,13 +1633,11 @@ function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG
 function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
-const GS=()=>!RM.matches&&window.gsap||null;
 function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
   if(t==='home'){renderHome(true);if(!tour&&!seen('t2'))setTimeout(()=>{if(tab==='home'&&!tour&&!seen('t2'))startTour(TOUR1,'t2')},600)}if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
-  const G=GS();if(G){if(dir)G.fromTo('#s-'+t,{opacity:0,x:dir*36},{opacity:1,x:0,duration:.55,ease:'power3.out',clearProps:'opacity,transform'});if(t==='dash')G.from('#s-dash .blk',{y:18,opacity:0,duration:.5,stagger:.06,ease:'power3.out',delay:.05,clearProps:'opacity,transform'})}
-  else if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
+  if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
 function moveTind(){tabDots();try{dRstShow()}catch(e){}const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
 function goRoom(r){startRoom(r)}
@@ -1709,7 +1706,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if(d.apno){apvSet([d.apno],false);return}
   if(d.lan){laN=+d.lan;laMore=false;renderDash(1);return}
   if('lamr' in d){laMore=!laMore;renderDash(1);return}
-  if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);const G=GS();if(G&&!o)G.from(t.nextElementSibling.querySelectorAll('tbody tr,.rpz'),{opacity:0,y:8,duration:.35,stagger:.03,ease:'power2.out',delay:.08,clearProps:'opacity,transform'});return}
+  if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);return}
   if(d.tab){if(tour)endTour();if(d.tab===tab){toTop();return}goTab(d.tab);return}
   if('totop' in d){toTop();return}
   if('wresx' in d){closeWalkResult();return}
