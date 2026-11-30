@@ -733,6 +733,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .apbt{display:flex;flex-direction:column;gap:6px}.apbt button{border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px}.apok{background:var(--ok);color:#fff}.apno{background:color-mix(in srgb,var(--r4) 12%,transparent);color:var(--r4)}
 .tfin{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.65);margin-left:8px;letter-spacing:0}.lac{margin:12px 16px 0;padding:4px 12px 10px;border-radius:20px;background:linear-gradient(135deg,#13285a,#0b1a3d);box-shadow:0 10px 24px rgba(8,22,49,.25);color:#fff}.lac .hxla{margin-top:6px}
 .ex2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}.exc{background:var(--card);border-radius:18px;padding:14px 12px 12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px;min-width:0}.exl{font-size:11px;font-weight:700;color:var(--mute);line-height:1.3}.exc>b{font-size:17px;font-weight:800;color:var(--ink)}.exc>span:not(.exl){font-size:12px;font-weight:700;color:var(--mute);line-height:1.3}.exc .wn{color:var(--late)}.exc .ok{color:var(--ok)}
+.exs{height:46px;border:1px solid var(--line);background:var(--card);border-radius:14px;font-weight:800;font-size:13px;color:var(--ink);box-shadow:var(--sh)}.ex2>span{display:block}
 .exb2{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:13px;background:var(--navy);color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 8px 18px rgba(8,22,49,.22)}.exb2.t{background:#2b8a6e}.exb2 svg{width:18px;height:18px}.exc .exb2{margin-top:10px}
 .exch{display:flex;flex-wrap:wrap;gap:8px;margin:12px 16px 0}.exch button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--ink)}
 .exd{margin:12px 16px 0;background:var(--card);border-radius:16px;box-shadow:var(--sh)}.exd summary{list-style:none;padding:13px 14px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}.exd summary::-webkit-details-marker{display:none}.exd summary em{font-style:normal;font-size:12px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--late) 15%,transparent);color:var(--late)}.exdb{padding:0 14px 12px}
@@ -769,7 +770,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
     <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Site Walk</button>
     <button role="tab" data-tab="dash" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</button>
     <button role="tab" data-tab="srp" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>SRP</button>
-    <button role="tab" data-tab="sync" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Export</button>
+    <button role="tab" data-tab="sync" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18 2v4h-4M6 22v-4h4"/></svg>Sync</button>
   </nav>
   <div class="dim" id="dim"></div>
   <div class="sheet" id="sheet" role="dialog" aria-label="Update activity"></div>
@@ -1368,7 +1369,7 @@ function glossary(){const g=[['% Plan','Where P6 says we should be today, from t
   return`<details class="panel gl"><summary><h3>How to read this dashboard</h3><span>tap to open</span></summary>${g.map(([t,d])=>`<div class="gli"><b>${t}</b><span>${d}</span></div>`).join('')}</details>`}
 function dataFlow(){const lastU=Object.values(U).reduce((m,u)=>Math.max(m,u.at||0),0),ps=psRows()[0],pend_=A.filter(pend).length;
   const st=[['📱','Site walk','Team updates progress on phones',lastU?'Last update '+new Date(lastU).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'No updates yet'],
-   ['📄','P6 update file','Exported from Export tab',pend_+' change'+(pend_===1?'':'s')+' waiting'],
+   ['📄','P6 update file','Exported from Sync tab',pend_+' change'+(pend_===1?'':'s')+' waiting'],
    ['🗓️','P6','Import › Update Existing Project, then F9','Planner'],
    ['🔄','New XER','Exported from P6, loaded into app','Loaded: data date '+dmy(B.dd)],
    ['📊','Dashboard','P6 table + site progress for the meeting',ps?'P6 figures: '+dmy(ps):'P6 figures not entered']];
@@ -1415,13 +1416,18 @@ function renderSync(){
   const wks=[...new Set(P.map(a=>U[sid(a.id)]?.wd).filter(Boolean).map(d=>sWeek(d)))].sort((x,y)=>x-y),wk=wks.length?(wks.length>1?`W${wks[0]}–W${wks[wks.length-1]}`:`W${wks[0]}`):'';
   const lastW=Object.values(SWK).filter(x=>x.w<W0).sort((a,b)=>b.w-a.w)[0],gen=SG[W0];
   const sst=nS?`<span class="wn">${nS} suggestion${nS>1?'s':''} to review in SRP</span>`:gen?`<span class="ok">Exported ${new Date(gen.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>`:`<span>${lastW?'Last exported W'+lastW.w:'Not exported yet'}</span>`;
-  $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">P6 data date ${dmy(B.dd)}</div><div class="proj">Export</div></div><button class="hbtn hbi" data-exinfo aria-label="How export works">i</button></div></div>
+  $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">P6 data date ${dmy(B.dd)}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div></div>
   ${apvBanner()}
+  <div class="exh">Export</div>
   <div class="ex2">
-   <div class="exc"><span class="exl">SRP · W${W0} update</span><b>Weekly SRP</b>${sst}<button class="exb2 t" data-sgen>${IC.dl}<span>Export SRP Excel</span></button></div>
-   <div class="exc"><span class="exl">P6 · ${wk?`update from ${wk} site walk`:'site walk updates'}</span><b>${P.length} activit${P.length===1?'y':'ies'}</b><span class="${P.length?'wn':'ok'}">${P.length?'to update in P6':'P6 is up to date'} · P6 data W${sWeek(B.dd)}</span><button class="exb2" data-x="p6">${IC.dl}<span>Export to P6</span></button></div>
+   <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button></div>
+   <div class="exc"><span class="exl">P6 · ${wk?`from ${wk} site walk`:'site walk updates'}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button></div>
+   <button class="exs" data-x="out">☰ Outstanding list</button>${srpOut?`<button class="exs" data-shopen>⇪ Share last SRP</button>`:'<span></span>'}
   </div>
-  <div class="exch">${srpOut?`<button data-shopen>⇪ Share last SRP</button>`:''}<button data-x="out">☰ Outstanding list</button>${canAdmin?`<button data-x="xer">⇧ Load new XER</button>`:''}</div>
+  <div class="exh">Import</div>
+  <div class="ex2">
+   ${canAdmin?`<button class="exs" data-x="xer">⇧ New P6 XER</button>`:''}<button class="exs" data-blopen>🔒 SRP master · baseline</button>
+  </div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
   ${canAdmin?`<div class="rstl"><button data-rst>Reset</button></div>`:''}`;
@@ -1497,7 +1503,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('rst' in d){rstSheet();return}
   if('apmore' in d){apvSheet(!$('#sheet .apl'));return}
   if('apnoall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),false);return}
-  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Export</h3><div class="sub" style="line-height:1.55"><b>Export SRP Excel</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export to P6</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then load the new XER here.<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
+  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>Export · SRP Excel</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP master and P6 baseline (password needed).<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
   if('rstall' in d){rstAll();return}
   if('apall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),true);return}
   if(d.apok){apvSet([d.apok],true);return}
@@ -1889,7 +1895,7 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
 </div><button data-sacc>Accept all</button><div class="sgf"><div class="sgt"><small>If you accept all</small><b>${now.toFixed(2)}% <i>→</i> ${aft.toFixed(2)}%</b><em>+${(aft-now).toFixed(2)}%</em></div>${fl.map(([n,a,b])=>`<div><small>${n}</small><b>${a.toFixed(1)} → ${b.toFixed(1)}%</b></div>`).join('')}</div></div>`})()}
   ${sDiffHTML()}
   ${srpGrid()}
-  ${(()=>{const ids=SIDS.filter(id=>soG(id));if(!ids.length)return'';return sClr?`<div class="wrs on"><b>Clear all W${W0} SRP edits?</b><span>${ids.length} row${ids.length>1?'s':''} go back to ${SWK[W0]?'the saved W'+W0+' values':'last week\'s SRP'}. Accepted suggestions come back as suggestions. Saved history is not touched. Undo is available for a few seconds.</span><div class="qrow"><button class="qb" data-sclr="0">Cancel</button><button class="qb red" data-sclr="go">Yes, clear ${ids.length}</button></div></div>`:`<button class="wrs" data-sclr="ask"><i>↺</i><span><b>Clear all SRP edits</b><small>${ids.length} row${ids.length>1?'s':''} changed for W${W0}</small></span><em>›</em></button>`})()}<div class="ctaw"><button class="cta" data-tab="sync"><span class="ct">Export SRP · W${W0}<small>${sPendAll().length?sPendAll().length+(sPendAll().length>1?' suggestions':' suggestion')+' not reviewed – not included yet':'Open the Export tab'}</small></span><span class="ca">→</span></button></div>
+  ${(()=>{const ids=SIDS.filter(id=>soG(id));if(!ids.length)return'';return sClr?`<div class="wrs on"><b>Clear all W${W0} SRP edits?</b><span>${ids.length} row${ids.length>1?'s':''} go back to ${SWK[W0]?'the saved W'+W0+' values':'last week\'s SRP'}. Accepted suggestions come back as suggestions. Saved history is not touched. Undo is available for a few seconds.</span><div class="qrow"><button class="qb" data-sclr="0">Cancel</button><button class="qb red" data-sclr="go">Yes, clear ${ids.length}</button></div></div>`:`<button class="wrs" data-sclr="ask"><i>↺</i><span><b>Clear all SRP edits</b><small>${ids.length} row${ids.length>1?'s':''} changed for W${W0}</small></span><em>›</em></button>`})()}<div class="ctaw"><button class="cta" data-tab="sync"><span class="ct">Export SRP · W${W0}<small>${sPendAll().length?sPendAll().length+(sPendAll().length>1?' suggestions':' suggestion')+' not reviewed – not included yet':'Open the Sync tab'}</small></span><span class="ca">→</span></button></div>
   `;
   animate($('#s-srp'));srpTrack(W0);requestAnimationFrame(()=>placeSS(false))}
 let hSlide=null;
