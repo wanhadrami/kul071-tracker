@@ -13,9 +13,10 @@ export default async req=>{const r=role(req);if(!r)return deny();const st=getSto
   if(path==='srpm/cut'&&data?.date>day(7))return new Response('future week',{status:403});
   // site walk updates by the team are drafts until the planner (admin) approves them
   if(path.startsWith('upd/')&&data&&r!=='admin'){const old=await st.get(path,{type:'json'}),K=['st','pct','as','af'],ch=!old||K.some(k=>(old[k]??'')!==(data[k]??''));
+   if(old&&old.ap!==false&&data.cx&&!old.cx)return new Response('approved – planner only',{status:403});
    if(ch){data.ap=false;if(old&&old.ap!==false)data.apv=Object.fromEntries(K.map(k=>[k,old[k]??'']));else if(old?.apv)data.apv=old.apv;else delete data.apv}
    else{if(old.ap===false)data.ap=false;else delete data.ap;if(old.apv)data.apv=old.apv;else delete data.apv}delete data.apBy;delete data.apAt}
   await st.setJSON(path,data);return Response.json({ok:true})}
- if(req.method==='DELETE'){await st.delete(path);return Response.json({ok:true})}
+ if(req.method==='DELETE'){if(path.startsWith('upd/')&&r!=='admin'){const old=await st.get(path,{type:'json'});if(old&&old.ap!==false)return new Response('approved – planner only',{status:403})}await st.delete(path);return Response.json({ok:true})}
  return new Response('method',{status:405})};
 export const config={path:'/api/db'};
