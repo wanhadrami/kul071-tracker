@@ -705,7 +705,10 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .rpr2.mz{padding:7px 0}.rpr2.mz b{font-size:12.5px;font-weight:600;color:var(--mute);padding-left:14px}.rpr2.mz .rpv2,.rpr2.mz .rpp,.rpr2.mz .rpd{font-size:12px;font-weight:600}
 .rpr2.tot{border-top:0;background:color-mix(in srgb,var(--navy) 7%,transparent);border-radius:12px;padding:11px 10px;margin:0 -10px}
 .rpv2{text-align:right;font:800 14.5px "Plus Jakarta Sans",sans-serif;font-variant-numeric:tabular-nums}
-.ardd{margin-top:12px}.ardd .tbw{margin:8px -10px 0}.ardd .pt{font-size:12px}.ardd .pt th,.ardd .pt td{padding:8px 4px!important}.ardd .pt td:first-child,.ardd .pt th:first-child{white-space:nowrap;padding-left:10px!important}.ardd .pcol>*{display:none}.ardd>summary{font-weight:800;font-size:13.5px;color:var(--navy2);cursor:pointer}.rwk{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--navy2)}.exh{margin:20px 20px 0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.eag{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:12px 4px 4px}.eag:first-child{margin-top:2px}.ardd{margin-top:12px}.ardd .tbw{margin:8px -10px 0}.ardd .pt{font-size:12px}.ardd .pt th,.ardd .pt td{padding:8px 4px!important}.ardd .pt td:first-child,.ardd .pt th:first-child{white-space:nowrap;padding-left:10px!important}.ardd .pcol>*{display:none}.ardd>summary{font-weight:800;font-size:13.5px;color:var(--navy2);cursor:pointer}.rpr2.fl{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}.rpr2.fl b::before{content:'';display:inline-block;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 8px 2px 0;transition:transform .45s cubic-bezier(.3,1.2,.4,1)}.rpr2.fl.op b::before{transform:rotate(45deg)}
+.flw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.3,1.2,.4,1)}.flw>div{overflow:hidden;min-height:0}.flw.op{grid-template-rows:1fr}
+.flt2{width:calc(100% + 20px);margin:0 -10px 6px;border-collapse:collapse;font-size:12px;background:var(--card2);border-radius:12px;font-variant-numeric:tabular-nums}.flt2 th,.flt2 td{padding:7px 4px;text-align:right;border-top:1px solid var(--line)}.flt2 thead th{border-top:0;font-size:10.5px;font-weight:800;color:var(--mute)}.flt2 th:first-child{text-align:left;padding-left:12px;white-space:nowrap;font-weight:700}.flt2 td:last-child,.flt2 th:last-child{padding-right:12px}.flt2 .w{color:var(--amb,#c9771a);font-weight:800}.flt2 .x{color:var(--r4);font-weight:800}.flt2 tr.sub th,.flt2 tr.sub td{font-weight:800}.flt2 tr.arow{cursor:pointer}
+.rwk{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--navy2)}.exh{margin:20px 20px 0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .ab{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px;text-align:left;box-shadow:var(--sh)}
 .ab .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}.ab .ic svg{width:22px;height:22px}
 .ab b{display:block;font-size:15px}.ab span{font-size:12.5px;color:var(--mute)}
@@ -804,7 +807,7 @@ function parseXER(txt){
 }
 const disc=a=>a.scope==='KJM'?'':(a.sys==='Mech'||a.sys==='Diesel')?'MECH':(a.sys==='Elec'||a.sys==='BMS'||(!a.sys&&(a.trade==='Ele'||a.trade==='Diesel')))?'ELE':(['FP','FS','Vesda'].includes(a.sys)||(!a.sys&&a.trade==='FP'))?'FIRE':'';
 const dn=s=>s?Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5):0;
-function setBase(b){B=b;A=b.acts.filter(a=>ROOMS[a.area]&&disc(a)).map(a=>({...a,sn:a.sn.replace(/^\S*\[[^\]]*\]\S*\s+/,''),R:ROOMS[a.area][0],rm:ROOMS[a.area][1],D:disc(a)}))}
+function setBase(b){B=b;A=b.acts.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&ROOMS[a.area]&&disc(a)).map(a=>({...a,sn:a.sn.replace(/^\S*\[[^\]]*\]\S*\s+/,''),R:ROOMS[a.area][0],rm:ROOMS[a.area][1],D:disc(a)}))}
 
 /* ---------- logic ---------- */
 const xDiff=(u,a)=>{const d=[];if(u.st!==a.st)d.push('status');
@@ -1055,7 +1058,7 @@ function excHTML(l,bl,lt){const f=exF==='blk'?l.filter(blk):exF==='late'?l.filte
   </span></button>`};
  return`<section class="blk exb"><details class="ddx" data-dd="ex" ${exOpen?'open':''}><summary><span class="ddt"><b>Needs attention</b><small>${l.length?`Late or blocked activities · oldest ${worst} days late`:'Nothing late or blocked'}</small></span><span class="ddc">${bl.length?`<i class="r">${bl.length} blocked</i>`:''}${lt.length?`<i class="a">${lt.length} late</i>`:''}</span><em>▾</em></summary>
  <div class="ekp">${[['all','All',l.length,''],['blk','Blocked',bl.length,'r'],['late','Late',lt.length,'a']].map(([k,t,n,c])=>`<button class="ek ${c}" data-exf="${k}" aria-pressed="${exF===k}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
- ${f.length?`<div class="els">${sh.map(row).join('')}</div>${moreBtn('ex',f.length,exAll)}`:`<div class="eok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No ${exF==='blk'?'blocked':exF==='late'?'late':''} items</div>`}</details></section>`}
+ ${f.length?`<div class="els">${(()=>{let g='';return sh.map(a=>{const d=late(a)?daysLate(a):0,k=blk(a)?'Blocked':d>60?'Over 60 days late':d>30?'31–60 days late':d>7?'8–30 days late':'1–7 days late',h=k!==g?`<div class="eag">${k}</div>`:'';g=k;return h+row(a)}).join('')})()}</div>${moreBtn('ex',f.length,exAll)}`:`<div class="eok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No ${exF==='blk'?'blocked':exF==='late'?'late':''} items</div>`}</details></section>`}
 function laHTML(la){const t0=dn(today()),days=Array.from({length:14},(_,i)=>{const k=ymd(new Date((t0+i)*864e5));return{k,i,n:la.filter(a=>a.pf===k).length,r:la.filter(a=>a.pf===k&&riskA(a)).length}}),mx=Math.max(1,...days.map(d=>d.n));
  const f=laDay?la.filter(a=>a.pf===laDay):la,sh=laAll||laDay?f:f.slice(0,6),risk=la.filter(riskA).length;
  const wd=k=>new Date(k).toLocaleDateString('en-GB',{weekday:'short'}),lab=k=>{const d=dn(k)-t0;return d===0?'Today':d===1?'Tomorrow':new Date(k).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})};
@@ -1077,14 +1080,13 @@ function b1Plan(id,dd){const k=id+'|'+dd;if(k in b1Cache)return b1Cache[k];const
 const RLV={R4:['GROUND FLOOR','GROUND FLOOR MEZZANINE'],R3:['FIRST FLOOR','FIRST FLOOR MEZZANINE'],RF:['ROOF FLOOR']};
 function rptCalc(useF=true){const fR=useF?dR:'',fD=useF?dD:'',S=B.acts.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id])&&(!fR||RLV[fR].includes(a.lvl))&&(!fD||disc(a)===fD)),wp=(l,f,w=a=>a.od)=>{const t=l.reduce((x,a)=>x+w(a),0);return t?l.reduce((x,a)=>x+w(a)*f(a),0)/t:0};
  const out=RPT.filter(([n,lv])=>!lv||!fR||RLV[fR].includes(lv)).map(([n,lv])=>{const l=S.filter(a=>!lv||a.lvl===lv);return{n:lv?n:(fR?FL[fR]:'Construction')+(fD?' · '+fD:''),lv,c:l.length,pl:B1?wp(l,a=>b1Plan(a.id,B.dd),a=>B1.acts[a.id][2]):null,p6:wp(l,a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'})),wk:wp(l,a=>p6p(a,eff(a)))}});const r=out.filter((x,k)=>!k||(x.c&&!(fR&&RLV[fR].length===1)));if(r.length===2&&r[1].c===r[0].c)r.pop();r.S=S;return r}
-function rptHTML(R,AR){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'};
+function rptHTML(R,AT){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'};
  const sv=[dR,dD],seg=[['','Overall'],['ELE','ELE'],['MECH','MECH'],['FIRE','FIRE']].map(([k,l])=>{dR='';dD=k;const x=rptCalc()[0];return{k,l,x:x&&x.c?x:null}});[dR,dD]=sv;
  return`<section class="blk rpt scp"><div class="bh"><h2>Progress by floor</h2><span>P6 ${dmy(B.dd)}${B1?' · vs plan':''}</span></div>
  <div class="scr4 seg4"><i class="sci"></i>${seg.map(o=>`<button class="sc${dD===o.k?' on':''}" data-dd="${o.k}" ${o.x?'':'disabled'}>${o.l}<small class="${o.x&&o.x.pl!=null?(o.x.p6>=o.x.pl?'up':'dn'):''}">${o.x?o.x.p6.toFixed(1)+'%':'–'}</small></button>`).join('')}</div>
  <div class="rph2${B1?' b1':''}"><span>Floor</span>${B1?'<span>Plan</span>':''}<span>Complete</span>${B1?'<span>Var.</span>':''}</div>
- ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');return`<div class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}"><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</div>`}).join('')}
- ${AR?`<details class="tdet ardd"><summary>By area · ${dD||'all trades'}</summary><div class="tbw"><table class="pt"><thead><tr><th>Area</th><th class="n">Acts</th><th class="n">Done</th><th class="n">In prog.</th><th class="n">Not st.</th><th class="n">% compl.</th><th class="n">Late</th><th class="n">Blkd</th></tr></thead><tbody>${AR}</tbody></table></div><p class="rpn">% compl. here uses site walk progress. Tap an area to open it.</p></details>`:''}
- <p class="rpn">Overall = ELE + MECH + FIRE (ELE incl. BMS, EPMS and diesel). Same calculation as P6: PMX, Romp 3 &amp; 4, weighted by duration. Var. = complete − plan.</p></section>`}
+ ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');const at=i&&AT&&AT[r.lv],op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
+ <p class="rpn">Overall = ELE + MECH + FIRE (ELE incl. BMS, EPMS and diesel). Same calculation as P6: PMX, Romp 3 &amp; 4, weighted by duration. Var. = complete − plan. Tap a floor to see its areas.</p></section>`}
 function rptCard(){const R=rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv)),f=v=>v.toFixed(2)+'%';
  return`<section class="blk srpb prc"><div class="bh"><h2>Progress report</h2><span>P6 ${dmy(B.dd)}</span></div>
  <div class="prt"><div class="prh"><span></span><b>Plan</b><b>Complete</b><b>Variance</b></div>
@@ -1187,23 +1189,24 @@ function renderDash(q){const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.to
   const line=(lab,l,cls='')=>{const c=l.filter(a=>!isOpen(a)).length,ip=l.filter(a=>eff(a).st==='A').length,ns=l.length-c-ip,p=wpc(l);
     return`<tr class="${cls}"><th>${lab}</th><td class="n">${l.length}</td><td class="n">${c}</td><td class="n">${ip}</td><td class="n">${ns}</td><td class="n pcol">${f1(p)}${bar(p)}</td><td class="n ${l.filter(late).length?'w':''}">${l.filter(late).length||'–'}</td><td class="n ${l.filter(blk).length?'x':''}">${l.filter(blk).length||'–'}</td></tr>`};
   const floors=FLRS.filter(r=>!dR||r===dR);
+  const w6=l0=>{const l=l0.filter(a=>!B1||B1.acts[a.id]),t=l.reduce((x,a)=>x+a.od,0);return t?l.reduce((x,a)=>x+a.od*p6p(a,{st:a.st,pct:a.pct,src:'p6'}),0)/t:0};
+  const aline=(lab,l,cls='')=>{const c=l.filter(a=>!isOpen(a)).length,ip=l.filter(a=>eff(a).st==='A').length,lt=l.filter(late).length,bk=l.filter(blk).length;return`<tr class="${cls}"><th>${lab}</th><td>${l.length}</td><td>${c}</td><td>${ip}</td><td>${l.length-c-ip}</td><td>${w6(l).toFixed(1)}</td><td class="${lt?'w':''}">${lt||'–'}</td><td class="${bk?'x':''}">${bk||'–'}</td></tr>`};
+  const AT={},OA=[...ORDER.R4,...ORDER.R3,...ORDER.RF];RPT.slice(1).forEach(([n,lv])=>{const lf=L.filter(a=>a.lvl===lv),ks=OA.filter(k=>lf.some(a=>a.area===k));if(!lf.length)return;AT[lv]=`<table class="flt2"><thead><tr><th>Area</th><th>Acts</th><th>Done</th><th>Prog.</th><th>Not st.</th><th>%</th><th>Late</th><th>Blkd</th></tr></thead><tbody>${ks.map(k=>aline(ROOMS[k][1],lf.filter(a=>a.area===k),'arow" data-room="'+esc(k))).join('')}${ks.length>1?aline('Subtotal',lf,'sub'):''}</tbody></table>`});
   const areaRows=floors.map(r=>{const lf=L.filter(a=>a.R===r);return`<tr class="grp"><th colspan="8">${FL[r]} · ${RN[r]}</th></tr>`+ORDER[r].map(k=>{const l=lf.filter(a=>a.area===k);return l.length?line(ROOMS[k][1],l,'arow" data-room="'+esc(k)):''}).join('')+line('Subtotal',lf,'sub')}).join('')+line('Total',L,'tot');
   const exc=[...bl.map(a=>({a,b:1})),...lt.filter(a=>!blk(a)).map(a=>({a,b:0}))].sort((x,y)=>(y.b-x.b)||(daysLate(y.a)-daysLate(x.a)));
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+13).sort((x,y)=>x.pf<y.pf?-1:1);
   $('#s-dash').innerHTML=`<div class="pd2">
   ${heroX({eye:'KUL071 · PMX construction',title:'Dashboard',btn:'<button class="hbtn" data-gl aria-label="Definitions">i</button>',st:walkStatus(),val:act,tcap:`${dR?FL[dR]:'PMX scope'} · ${dD||'Overall'}${ffin?` · finish ${dmy(ffin)}`:''}`,label:`${R6[0].n} · P6 ${dmy(B.dd)}${R6[0].pl!=null?` · baseline ${R6[0].pl.toFixed(2)}% <b class="${act>=R6[0].pl?'up':'dn'}">${act>=R6[0].pl?'+':''}${(act-R6[0].pl).toFixed(2)}%</b>`:''}`,chip:{lab:'After site walk',v:R6[0].wk,d:walkG},bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:laHero(la),tiles:[[open.length,'Open','','open'],[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
-${rptHTML(R6,areaRows)}
+${rptHTML(R6,AT)}
 
   <section class="blk"><div class="bh"><h2>Finishes per week</h2><span>done vs planned</span></div><div id="wkr"></div></section>
-  <section class="blk duo2"><div><div class="bh"><h2>Status mix</h2><span>tap a segment</span></div><div class="dnw"><svg id="dns" viewBox="0 0 160 160"></svg><div class="dnl" id="dnl"></div></div></div>
-   <div><div class="bh"><h2>Late items by age</h2><span>tap to list</span></div><div id="agb"></div></div></section>
   ${excHTML(exc.map(({a})=>a),bl,lt)}
   <footer class="pdft2">KUL071 · PMX Malaysia · generated ${new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})} · build ${BUILD}</footer></div>`;
   if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;
 }
 
 /* ---------- interactive charts ---------- */
-let DL=[],scR='all',arSort='route',arSel=null,dnSel=null;
+let flOpen=new Set(),DL=[],scR='all',arSort='route',arSel=null,dnSel=null;
 const NAVY='light-dark(#0f2a5c,#7fb0ff)',SKY='#8cc4ea',GREY='var(--line)',AMB='#c9771a',RED='#b8232f';
 function svgFit(s,draw){draw();const ro=new ResizeObserver(draw);ro.observe(s);(svgFit.r??=[]).push(ro)}
 function weekStart(d){const t=dn(d);const wd=(new Date(t*864e5).getUTCDay()+6)%7;return t-wd}
@@ -1424,6 +1427,7 @@ document.addEventListener('focusout',ev=>{if(ev.target.id==='qIn'){const a=A.fin
 document.addEventListener('keydown',ev=>{if(ev.target.id==='qIn'&&ev.key==='Enter'){ev.preventDefault();ev.target.blur();document.querySelector('.it.op .qmain:not(:disabled)')?.click()}});
 document.addEventListener('change',ev=>{const q=ev.target.dataset?.qd;if(q)qStat(q+'d',ev.target.value)});
 document.addEventListener('click',async ev=>{const dp=ev.target.closest('path[data-dn]');if(dp){dnSel=dnSel===+dp.dataset.dn?null:+dp.dataset.dn;chartDonut(DL);vib(4);return}const to=ev.target.closest('tr[data-open]');if(to){openSheet(to.dataset.open);return}const tr=ev.target.closest('tr[data-room],g[data-room]');if(tr){romp=ROOMS[tr.dataset.room][0];goRoom(tr.dataset.room);return}const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);return}
   if(d.tab){if(tour)endTour();if(d.tab===tab){toTop();return}goTab(d.tab);return}
   if('totop' in d){toTop();return}
   if('wresx' in d){closeWalkResult();return}
