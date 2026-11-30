@@ -1570,7 +1570,7 @@ function renderSync(){
   <div class="ex2">
    ${canAdmin?`<button class="exs" data-x="xer">${IX.up}New P6 XER</button>`:''}<button class="exs" data-smaster>${IX.up}SRP master Excel</button><button class="exs" data-blopen>${IX.lock}P6 baseline</button>
   </div>
-  ${canAdmin?`<div class="exh">Admin</div><div class="ex2"><button class="exs" data-adm="pins">${IX.users}Team PINs</button><button class="exs" data-adm="bk">${IX.box}Backup</button><button class="exs" data-adm="tg">${IX.send}Telegram</button><button class="exs" data-rst>${IX.reset}Reset</button></div>`:''}
+  ${canAdmin?`<div class="exh">Admin</div><div class="ex2"><button class="exs" data-adm="pins">${IX.users}Team PINs</button><button class="exs" data-adm="bk">${IX.box}Backup</button><button class="exs" data-adm="tg">${IX.send}Telegram</button><button class="exs" data-rst>${IX.reset}Reset</button></div><button class="adl" data-logout>Log out</button>`:`<div class="exh">Planner</div><div class="ex2"><button class="exs" data-plog>${IX.lock}Planner login</button></div>`}
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}`;
 }
@@ -1606,10 +1606,10 @@ async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xl
   try{await dl.save({filename:name,data:buf})}catch(e){if(e?.code==='host_unavailable')toast('Open in a browser to download');else if(e?.code!=='declined')toast('Download failed')}}
 /* P6 export holds daily updates and uses the state at the cut-off: Tuesday 23:59 before the next P6 data date (Wednesday). */
 const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>Date.parse(p6Cut()+'T00:00:00+08:00');
-function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs();if((u.at||u.pat||0)<c&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
- const h=(u.hist||[]).filter(x=>x.t<c&&x.ap!==false).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
+function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs();if(u.st!=null&&(u.at||u.pat||0)<c&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
+ const h=(u.hist||[]).filter(x=>x.t<c&&x.ap!==false&&x.st!=null).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
 const p6Pend=a=>{const v=p6Val(a);return!!v&&(v.st!==a.st||v.pct!==a.pct||(v.as||'')!==(a.as||'')||(v.af||'')!==(a.af||''))};
-const p6Held=()=>A.filter(a=>pend(a)&&(U[sid(a.id)]?.at||0)>=p6CutMs()).length;
+const p6Held=()=>A.filter(a=>U[sid(a.id)]?.st!=null&&pend(a)&&(U[sid(a.id)]?.at||0)>=p6CutMs()).length;
 function exportP6(){if(typeof XLSX==='undefined')return toast('Excel library did not load');const P=A.filter(p6Pend);if(!P.length)return toast(p6Held()?'Updates after the cut-off are held for the next P6':'Nothing waiting for P6');
   const ws={},put=(r,c,cell)=>ws[XLSX.utils.encode_cell({r,c})]=cell;
   ['task_code','status_code','act_start_date','act_end_date','phys_complete_pct','remain_drtn_hr_cnt'].forEach((h,c)=>put(0,c,{t:'s',v:h}));
@@ -1720,6 +1720,9 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('sreset' in d){sReset(sTmp.id);return}
   if('smaster' in d){if(!ED())return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}if('pdfsh' in d){pdfDo('sh');return}if('pdfsv' in d){pdfDo('sv');return}if('pdfvw' in d){pdfDo('vw');return}
+  if('plog' in d){openSh(`<h3>Planner login</h3><div class="sub">Enter your planner PIN. Admin, Reset and P6 import open after login.</div><label class="adf">Planner PIN<input id="plpin" type="password" inputmode="numeric" autocomplete="off"></label><div class="sverr" id="plerr"></div><button class="qb pri adw" data-plgo>Log in</button>`);setTimeout(()=>$('#plpin')?.focus(),300);return}
+  if('plgo' in d){const v=$('#plpin').value.trim();if(await pinOK(v)){try{localStorage.setItem('kt_pin',v);localStorage.setItem('kt_role','admin')}catch(e){}toast('Planner mode');setTimeout(()=>location.reload(),500)}else $('#plerr').textContent='Wrong PIN';return}
+  if('logout' in d){if(!confirm('Log out from this phone?'))return;try{['kt_pin','kt_role','kt_name'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();return}
   if('msall' in d){msAll=!msAll;renderDash(1);return}
   if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('msreset' in d){msSave(true);return}
   if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#app').value,r:$('#apr').value});return}
