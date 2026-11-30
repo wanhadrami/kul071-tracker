@@ -1095,11 +1095,14 @@ function rptHTML(R,AT){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={EL
  <div class="rph2${B1?' b1':''}"><span>Floor</span>${B1?'<span>Plan</span>':''}<span>Complete</span>${B1?'<span>Var.</span>':''}</div>
  ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');const at=i&&AT&&AT[r.lv],op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
 </section>`}
-function rptCard(){const R=rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv)),f=v=>v.toFixed(2)+'%';
- return`<section class="blk srpb prc"><div class="bh"><h2>Progress report</h2><span>P6 ${dmy(B.dd)}</span></div>
+function rptRows(){return rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv))}
+function rptCard(w){const W0=sWeek(sCut),live=w==null||w===W0,sv=live?null:SG[w]?.rpt,R=live?rptRows():sv?.r,f=v=>v.toFixed(2)+'%';
+ const head=`<div class="bh"><h2>Progress report</h2><span>${live?`P6 ${dmy(B.dd)}`:sv?`W${w} · P6 ${dmy(sv.dd)}`:`W${w}`}</span></div>`;
+ if(!R)return`<section class="blk srpb prc" data-w="${w}">${head}<p class="prn">P6 figures were not saved for W${w}. From now on they are saved each time you export the SRP.</p></section>`;
+ return`<section class="blk srpb prc" data-w="${live?W0:w}">${head}
  <div class="prt"><div class="prh"><span></span><b>Plan</b><b>Complete</b><b>Variance</b></div>
  ${R.map((r,i)=>{const v=r.pl!=null?r.p6-r.pl:null;return`<div class="prr${i?'':' tot'}"><span>${r.lv?r.n:'Construction'}</span><b>${r.pl!=null?f(r.pl):'–'}</b><b>${f(r.p6)}</b><b class="${v==null?'':v<0?'neg':'pos'}">${v==null?'–':(v>=0?'+':'')+f(v)}</b></div>`}).join('')}</div>
- ${(()=>{const w=R[0].wk-R[0].p6;return w>.005?`<p class="prn">With site walk: Construction ${f(R[0].wk)} (+${w.toFixed(2)}%) once P6 is updated.</p>`:''})()}</section>`}
+ ${live?(()=>{const w2=R[0].wk-R[0].p6;return w2>.005?`<p class="prn">With site walk: Construction ${f(R[0].wk)} (+${w2.toFixed(2)}%) once P6 is updated.</p>`:''})():''}</section>`}
 // after a walk: pop-up with how much progress moved, then back to Dashboard and replay the S-curve
 function showWalkResult(fl){const sv=[dR,dD];dR=fl||'';dD='';const R=rptCalc();dR='';const RA=rptCalc()[0];[dR,dD]=sv;const t=R[0],ch=R.filter(r=>r.wk-r.p6>.005);
   const nf=fl?FLRS.slice(FLRS.indexOf(fl)+1).find(r=>ORDER[r].some(k=>toCheck(k).length))||FLRS.find(r=>r!==fl&&ORDER[r].some(k=>toCheck(k).length)):null;
@@ -1830,7 +1833,7 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
   animate($('#s-srp'));srpTrack(W0)}
 let hSlide=null;
 function srpTrack(W0){const t=$('#s-srp .hwt');if(!t)return;const sl=[...t.children],dots=[...document.querySelectorAll('#s-srp .hwd button')];const go=w=>sl.findIndex(e=>+e.dataset.w===w);let cur=-1,jmp=0;
-  const mark=()=>{const i=Math.round(t.scrollLeft/(t.clientWidth||1));if(i===cur)return;if(cur>=0&&!jmp)hap('sel');cur=i;sl.forEach((e,k)=>e.classList.toggle('off',k!==i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));hSlide=+sl[i]?.dataset.w};
+  const mark=()=>{const i=Math.round(t.scrollLeft/(t.clientWidth||1));if(i===cur)return;if(cur>=0&&!jmp)hap('sel');cur=i;sl.forEach((e,k)=>e.classList.toggle('off',k!==i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));hSlide=+sl[i]?.dataset.w;const pc=$('#s-srp .prc');if(pc&&+pc.dataset.w!==hSlide){pc.outerHTML=rptCard(hSlide);$('#s-srp .prc')?.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}};
   const i0=Math.max(0,go(hSlide!=null&&go(hSlide)>=0?hSlide:W0));t.scrollLeft=i0*t.clientWidth;mark();t.addEventListener('scroll',mark,{passive:true});
   t.addEventListener('scrollend',()=>jmp=0);dots.forEach((d,k)=>d.onclick=()=>(jmp=1,setTimeout(()=>jmp=0,1500),t.scrollTo({left:k*t.clientWidth,behavior:RM.matches?'auto':'smooth'})))}
 function sOpen(id,k){const f=sFinal(id),st=sSite(id),l=sLast(id),pd=sPend(id,k,st);sTmp={id,k,v:f[k],sg:st[k]?st[k].v:null};
@@ -1898,7 +1901,7 @@ async function sGenerate(){if(typeof JSZip==='undefined')return toast('Excel too
    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),dd=new Date(sCut+'T00:00'),fn=`PMX Daily SRP_${dd.getDate()} ${dd.toLocaleString('en-GB',{month:'short'})} ${dd.getFullYear()}.xlsx`;
    srpOut={blob,fn,w:W0,cut:sCut};
    // 3. history only after a valid file; keep every previous submission of this week
-   const old=SG[W0]||null,snap={w:W0,cut:sCut,v:Object.fromEntries(SIDS.map(id=>[id,sFinal(id)])),at:Date.now(),by:me||'',rev:[...(old?.rev||[]),...(old?[{v:old.v,at:old.at,by:old.by,cut:old.cut}]:[])]};
+   const old=SG[W0]||null,snap={w:W0,cut:sCut,v:Object.fromEntries(SIDS.map(id=>[id,sFinal(id)])),rpt:{dd:B.dd,r:rptRows().map(r=>({lv:r.lv,n:r.n,pl:r.pl,p6:r.p6}))},at:Date.now(),by:me||'',rev:[...(old?.rev||[]),...(old?[{v:old.v,at:old.at,by:old.by,cut:old.cut}]:[])]};
    let hok=true;if(db)try{await db.doc('srpg/'+sWid(W0)).set(snap)}catch(e){hok=false}
    if(hok){SG[W0]=snap;sMerge()}renderSrp();toast(hok?`SRP W${W0} exported · ${n} cells${old?' · previous version kept':''}`:'File ready but history NOT saved – export again');openShare()}
   catch(e){sDiff={type:'err',items:[e.message||String(e)]};renderSrp();toast('Master not compatible – nothing exported')}}
