@@ -1415,7 +1415,8 @@ function alPop(spec){const[key,kind]=spec.split('|'),lv=key.startsWith('LV:')?ke
 function alClose(){$('#alp')?.classList.remove('on')}
 function alOpen(id){const a=A.find(x=>x.id===id);if(!a)return;alClose();goTab('home');romp=a.R;oRoom=a.area;oItem=null;renderHome(false);setTimeout(()=>{const el0=document.getElementById('it-'+sid(a.id));if(!el0){openSheet(a.id);return}navTo(a.id,0);document.getElementById('it-'+sid(a.id))?.scrollIntoView({block:'center',behavior:'smooth'})},380)}
 function dRstShow(){let b=$('#dRst');const on=tab==='dash'&&!!(dR||dD||hxK||arSel||dnSel!=null||flOpen.size);if(!b){b=document.createElement('button');b.id='dRst';b.dataset.drst='';document.body.appendChild(b)}b.innerHTML=IX.reset+'Overall';b.classList.toggle('on',on)}
-function renderDash(q){const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.toggle('qm',!!q);
+let dashAnimEnd=0,dashT=0;function dashRefresh(){clearTimeout(dashT);const w=dashAnimEnd-Date.now();if(w>0){dashT=setTimeout(dashRefresh,w);return}renderDash(2)}
+function renderDash(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.toggle('qm',!!q);
   const L=A.filter(a=>(!dR||a.R===dR)&&(!dD||a.D===dD)),W=a=>Math.max(1,a.od||1),sw=L.reduce((s,a)=>s+W(a),0)||1;
   const wpc=l=>{const w=l.reduce((s,a)=>s+W(a),0);return w?l.reduce((s,a)=>s+W(a)*eff(a).pct,0)/w:0};
   const R6=rptCalc(),act=R6[0].p6,walkG=R6[0].wk-R6[0].p6,open=L.filter(isOpen),lt=L.filter(late),bl=L.filter(blk),wk=wkAgo();
@@ -1439,7 +1440,7 @@ function renderDash(q){const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.to
 
   <section class="blk"><div class="bh"><h2>Finishes per week</h2><span>done vs planned</span></div><div id="wkr"></div></section>
   <footer class="pdft2">KUL071 · PMX Malaysia · generated ${new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})} · build ${BUILD}</footer></div>`;
-  if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
+  if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
 }
 
 /* ---------- interactive charts ---------- */
@@ -1630,7 +1631,7 @@ function wkWin(){const e=nextWed2();return[addD(e,-7),e]}
 function walkWeek(){const[s0,e0]=wkWin(),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));if(!L.length)return'done';const n=L.filter(a=>inW(U[sid(a.id)])).length;return n>=L.length?'done':n?'part':'none'}
 function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG(id,w))?'part':'none',T={home:walkWeek(),srp:sd},L={done:'done this week',part:'in progress this week',none:'not done this week'};
  for(const[k,v] of Object.entries(T)){const b=document.querySelector(`.tabs [data-tab="${k}"]`);if(b){b.dataset.st=v;b.title=(k==='home'?'Site walk ':'SRP ')+L[v]}}}catch(e){}}
-function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
+function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')dashRefresh();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
 function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -2213,8 +2214,8 @@ async function boot(){
     if(me)try{const p=await user.profiles([me]);names[me]=p[me]?.name||''}catch(e){}}
   if(!db){noteMsg='Sign in to save updates.';rerender();return}
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
-  db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))renderDash()},()=>{});
-  db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))renderDash(1)},()=>{});
+  db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
+  db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpw').onSnapshot(q=>{SE={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SE[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
