@@ -1523,13 +1523,13 @@ function renderSync(){
   <div class="ex2">
    ${canAdmin?`<button class="exs" data-x="xer">⇧ New P6 XER</button>`:''}<button class="exs" data-smaster>⇧ SRP master Excel</button><button class="exs" data-blopen>🔒 P6 baseline</button>
   </div>
-  ${canAdmin?`<div class="exh">Admin</div><div class="ex2"><button class="exs" data-adm="pins">👥 Team PINs</button><button class="exs" data-adm="bk">🗄 Backup</button><button class="exs" data-adm="tg">✈ Telegram</button></div>`:''}
+  ${canAdmin?`<div class="exh">Admin</div><div class="ex2"><button class="exs" data-adm="pins">👥 Team PINs</button><button class="exs" data-adm="bk">🗄 Backup</button><button class="exs" data-adm="tg">✈ Telegram</button><button class="exs" data-rst>⟲ Reset</button></div>`:''}
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
-  ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
-  ${canAdmin?`<div class="rstl"><button data-rst>Reset</button></div>`:''}`;
+  ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}`;
 }
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset site walk data</h3><div class="sub">Activities go back to what P6 shows.</div>
-  <button class="save" data-reset="date" style="margin-top:14px">This walk date only · ${dmy(wDate)}</button>
+  <button class="save" data-reset="date" style="margin-top:14px">Site walk · ${dmy(wDate)} only</button>
+  <button class="ghost" data-rstsrp style="margin-top:8px">SRP · clear W${sWeek(sCut)} edits ›</button>
   <div class="lb" style="margin-top:16px">Everything · Planner password required</div><label class="svin"><input id="rstPin" type="password" autocomplete="current-password" placeholder="Planner password"></label><div class="sverr" id="rstErr"></div>
   <button class="ghost dng" data-rstall>Reset everything</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 async function rstAll(){const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the Planner password';return}
@@ -1601,6 +1601,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('apnoall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),false);return}
   if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>Export · SRP Excel</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP master and P6 baseline (password needed).<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
   if('rstall' in d){rstAll();return}
+  if('rstsrp' in d){if(!SIDS.some(id=>soG(id))){toast('No SRP edits this week – nothing to clear');return}closeSheet();goTab('srp');setTimeout(()=>{sClr=true;renderSrp();$('#s-srp .wrs')?.scrollIntoView({block:'center',behavior:'smooth'})},350);return}
   if('apall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),true);return}
   if(d.apok){apvSet([d.apok],true);return}
   if(d.apno){apvSet([d.apno],false);return}
