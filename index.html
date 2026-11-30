@@ -699,7 +699,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .seg4 .sc{display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:6px 0!important;border-radius:999px!important;font:800 12.5px "Plus Jakarta Sans",sans-serif;color:var(--mute)}
 .seg4 .sc small{font-size:10.5px;font-weight:700;min-height:0;color:var(--mute)}.seg4 .sc small.up{color:var(--ok)}.seg4 .sc small.dn{color:var(--r4)}
 .seg4 .sc.on,.seg4 .sc.on small{color:#fff!important}
-.rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 52px 58px 50px 34px}.rps{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.rps.neg{color:#b8232f}.rps.pos{color:#1a8a4a}
+.rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 58px 60px 50px 34px}.rps{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.rps.neg{color:#b8232f}.rps.pos{color:#1a8a4a}
 #sheet .adx{width:100%;height:46px;margin-top:14px;border-radius:14px;background:var(--line);font-weight:800}.msed{font-size:12px;font-weight:800;color:var(--navy);background:rgba(24,72,156,.1);padding:6px 12px;border-radius:99px}
 .msl{display:grid;gap:10px;margin-top:12px}.msr{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}.msr input{width:100%;box-sizing:border-box;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px inherit;background:var(--card);color:var(--ink)}.msr>input{grid-column:1/3}.msr label{font-size:11px;font-weight:700;color:var(--mute)}.msx{grid-row:1;grid-column:3;height:40px;border-radius:10px;color:#b8232f;font-weight:800}
 .adr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.qb.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.adl{display:block;margin:12px auto 0;font-size:12px;font-weight:700;color:var(--mute);text-decoration:underline}.adw{width:100%;margin-top:12px}
@@ -843,6 +843,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="shim.js?v=8"></script>
 <script>
 {
@@ -1633,11 +1634,13 @@ function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG
 function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
+const GS=()=>!RM.matches&&window.gsap||null;
 function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
-  if(t==='home')renderHome(true);if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
-  if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
+  if(t==='home'){renderHome(true);if(!tour&&!seen('t2'))setTimeout(()=>{if(tab==='home'&&!tour&&!seen('t2'))startTour(TOUR1,'t2')},600)}if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
+  const G=GS();if(G){if(dir)G.fromTo('#s-'+t,{opacity:0,x:dir*36},{opacity:1,x:0,duration:.55,ease:'power3.out',clearProps:'opacity,transform'});if(t==='dash')G.from('#s-dash .blk',{y:18,opacity:0,duration:.5,stagger:.06,ease:'power3.out',delay:.05,clearProps:'opacity,transform'})}
+  else if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
 function moveTind(){tabDots();try{dRstShow()}catch(e){}const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
 function goRoom(r){startRoom(r)}
@@ -1706,7 +1709,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if(d.apno){apvSet([d.apno],false);return}
   if(d.lan){laN=+d.lan;laMore=false;renderDash(1);return}
   if('lamr' in d){laMore=!laMore;renderDash(1);return}
-  if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);return}
+  if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);const G=GS();if(G&&!o)G.from(t.nextElementSibling.querySelectorAll('tbody tr,.rpz'),{opacity:0,y:8,duration:.35,stagger:.03,ease:'power2.out',delay:.08,clearProps:'opacity,transform'});return}
   if(d.tab){if(tour)endTour();if(d.tab===tab){toTop();return}goTab(d.tab);return}
   if('totop' in d){toTop();return}
   if('wresx' in d){closeWalkResult();return}
@@ -2206,7 +2209,7 @@ addEventListener('offline',()=>toast('No signal – updates are kept on this pho
 async function boot(){
   try{const r=await fetch('baseline.json');setBase({...(await r.json()),at:0})}catch(e){}
   try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
-  renderHome(true);goTab('dash');setTimeout(()=>{if(!seen('t2'))startTour(TOUR1,'t2')},900);
+  renderHome(true);goTab('dash');
   const W=window.claude;if(!W?.use){noteMsg='Preview – updates are not saved. Open the published app on your phone.';renderHome(false);return}
   [db,user,assets,dl,sampleFn]=await Promise.all(['db','user','assets','downloads','sample'].map(n=>W.use(n).catch(()=>null)));$('#aiBtn').hidden=true;
   if(user){me=await user.id().catch(()=>null);canAdmin=!!(await user.canEdit().catch(()=>false));if((await user.can('data.write').catch(()=>null))===false){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}
