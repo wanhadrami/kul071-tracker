@@ -790,8 +790,8 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
   <section class="scr off-r" id="s-find" style="z-index:5"></section>
   <section class="scr off-r" id="s-help" style="z-index:6"></section>
   <nav class="tabs" role="tablist"><i class="tind" aria-hidden="true"></i>
-    <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Site Walk</button>
-    <button role="tab" data-tab="dash" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</button>
+    <button role="tab" data-tab="dash" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</button>
+    <button role="tab" data-tab="home" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Site Walk</button>
     <button role="tab" data-tab="srp" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>SRP</button>
     <button role="tab" data-tab="sync" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18 2v4h-4M6 22v-4h4"/></svg>Sync</button>
   </nav>
@@ -991,7 +991,7 @@ let lastSh=null,qDet=false,phFor=null,navDir=0;function itemRow(a){const e=eff(a
     </div>`}
    ${navBar(a)}</div>`:''}</div>`}
 let flDone=null;function checkFloors(){const st={};FLRS.forEach(f=>{const tt=ORDER[f].reduce((n,k)=>n+roomOpen(k).length,0),lf=ORDER[f].reduce((n,k)=>n+toCheck(k).length,0);st[f]=tt>0&&lf===0});
-  if(flDone){const nd=FLRS.find(f=>st[f]&&!flDone[f]);if(nd&&!$('#wres')?.classList.contains('on')){flDone=st;setTimeout(()=>showWalkResult(nd),900);return}}flDone=st}
+  if(flDone){const nd=FLRS.find(f=>st[f]&&!flDone[f]);if(nd&&!$('#wres')?.classList.contains('on')){flDone=st;const wk='kwres'+today()+nd;let sh=false;try{sh=!!localStorage.getItem(wk);localStorage.setItem(wk,'1')}catch(e){}if(!sh)setTimeout(()=>showWalkResult(nd),900);return}}flDone=st}
 function renderHome(anim){if(B.acts.length)setTimeout(checkFloors,0);$('#s-home').classList.toggle('anim',!!anim);try{sessionStorage.setItem('kwalk',JSON.stringify({d:today(),oRoom,oItem,romp}))}catch(e){}
   const all=A.filter(a=>isOpen(a)||checked(a)),done=all.filter(checked).length,tot=all.length,pc=Math.round(done/Math.max(1,tot)*100);
   const R=ORDER[romp],next=R.find(k=>toCheck(k).length),started=R.some(k=>roomOpen(k).length&&toCheck(k).length<roomOpen(k).length),left=R.reduce((s,k)=>s+toCheck(k).length,0);
@@ -1510,7 +1510,7 @@ async function rstAll(){const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').text
 function rerender(){if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
-function goTab(t){$('#tipb')?.remove();const TO=['home','dash','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
   if(t==='home')renderHome(true);if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
@@ -2058,7 +2058,7 @@ function sDiffHTML(){if(!sDiff)return'';const d=sDiff;if(d.type==='err')return`<
 async function boot(){
   try{const r=await fetch('baseline.json');setBase({...(await r.json()),at:0})}catch(e){}
   try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
-  renderHome(true);setTimeout(()=>{if(!seen('t2'))startTour(TOUR1,'t2')},900);
+  renderHome(true);goTab('dash');setTimeout(()=>{if(!seen('t2'))startTour(TOUR1,'t2')},900);
   const W=window.claude;if(!W?.use){noteMsg='Preview – updates are not saved. Open the published app on your phone.';renderHome(false);return}
   [db,user,assets,dl,sampleFn]=await Promise.all(['db','user','assets','downloads','sample'].map(n=>W.use(n).catch(()=>null)));$('#aiBtn').hidden=true;
   if(user){me=await user.id().catch(()=>null);canAdmin=!!(await user.canEdit().catch(()=>false));if((await user.can('data.write').catch(()=>null))===false){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}
