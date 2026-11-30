@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 import openpyxl
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JSZIP='/opt/node-tools/node_modules/jszip/dist/jszip.min.js'
-XER=os.environ.get('QA_XER','')            # optional real 25 Nov XER for T03
+XER=os.environ.get('QA_XER') or os.path.join(ROOT,'tests','fixture_25nov.xer')  # real XER via QA_XER, else fixture from make_xer.py
 HTML=open(os.path.join(ROOT,'index.html')).read().replace("let dR='',","window.__t=c=>eval(c);let dR='',",1)
 SHEETS=['GF - ACMV','GF - Electrical Works','FF - ACMV','1F - Electrical Works ']
 R=[]
@@ -106,7 +106,7 @@ async def main():
       rec('T03','older XER keeps unresolved site update pending','ROMP4-3480' in r['p2'] and r['dd']=='2026-11-25',f"before {r['p1']} · after import data date {r['dd']} pending {r['p2']} · doc exists {r['doc']}")
       r2=await JA(pg,"""await importXer(new File([window.__x25],'25b.xer'));return A.filter(pend).map(x=>x.id)""")
       rec('T03','same-date reload keeps unmatched update pending','ROMP4-3480' in r2,f"pending after same-date reload {r2}")
-      r3=await JA(pg,"""const nb=JSON.parse(JSON.stringify(B));nb.dd='2026-12-02';nb.at=Date.now();const x=nb.acts.find(a=>a.id==='ROMP4-3480');x.st='C';x.pct=100;x.af='2026-11-27';x.as=x.as||'2026-11-20';setBase(nb);return A.filter(pend).map(a=>a.id)""")
+      r3=await JA(pg,"""const nb=JSON.parse(JSON.stringify(B));nb.dd='2026-12-02';nb.at=Date.now();const x=nb.acts.find(a=>a.id==='ROMP4-3480');x.st='C';x.pct=100;x.af=today();x.as=x.as||'2026-11-20';setBase(nb);return A.filter(pend).map(a=>a.id)""")
       rec('T03','newer XER containing the update reconciles it','ROMP4-3480' not in r3,f"pending after reconciled XER {r3}")
       await pg.context.close()
     else:rec('T03','older XER',False,'set QA_XER to the 25 Nov XER to run')

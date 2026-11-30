@@ -6,7 +6,7 @@ export default async req=>{const st=getStore('kul071-photos');const u=new URL(re
   const r=await st.getWithMetadata(id,{type:'arrayBuffer'});if(!r)return new Response('not found',{status:404});
   if(r.metadata.parts)return Response.json({parts:r.metadata.parts,type:r.metadata.type},{headers:{'x-parts':String(r.metadata.parts)}});
   return new Response(r.data,{headers:{'content-type':r.metadata.type||'image/jpeg','cache-control':'public,max-age=31536000'}})}
- if(!role(req))return deny();const buf=await req.arrayBuffer();if(buf.byteLength>5e6)return new Response('too large',{status:413});
+ if(!(await role(req)))return deny();const buf=await req.arrayBuffer();if(buf.byteLength>5e6)return new Response('too large',{status:413});
  const type=req.headers.get('content-type')||'image/jpeg',ch=u.searchParams.get('chunk');
  if(ch!=null){const i=+ch,n=+u.searchParams.get('of'),id=u.searchParams.get('id')||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   if(!/^[a-z0-9]+$/.test(id)||!(n>0&&n<=20&&i>=0&&i<n))return new Response('bad chunk',{status:400});

@@ -1,0 +1,29 @@
+import {store} from './_auth.mjs';
+// Telegram approval. Env: TG_TOKEN (BotFather), TG_CHAT (planner chat id), TG_SECRET (any random text).
+const T=()=>Netlify.env.get('TG_TOKEN'),C=()=>Netlify.env.get('TG_CHAT');
+export const tg=(m,b)=>fetch(`https://api.telegram.org/bot${T()}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const fv=u=>u.st==='C'?'Done 100%':u.st==='N'?'Not started':(u.pct??0)+'%';
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+export async function notifyDraft(k,u){if(!T()||!C()||k.length>58)return;
+ const acts=(await store().get('base/current',{type:'json'}))?.acts||[],a=acts.find(x=>x.id===u.id)||{},o=u.apv||{st:a.st,pct:a.pct};
+ const t=`📝 <b>Site walk draft</b>\n${esc(a.nm||u.id)}\n${esc(a.area||'')}\n${fv(o)} → <b>${fv(u)}</b>${u.cons?'\n⛔ '+esc(u.cons):''}${u.rm?'\n💬 '+esc(u.rm):''}\nBy ${esc(u.by||'site team')}`;
+ await tg('sendMessage',{chat_id:C(),text:t,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]}})}
+async function decide(st,k,ok,who){const p='upd/'+k,u=await st.get(p,{type:'json'});if(!u||u.ap!==false)return'Already handled';
+ if(ok){const d={...u,ap:true,apBy:who,apAt:Date.now()};delete d.apv;await st.setJSON(p,d);return'Approved'}
+ if(u.apv){const d={...u,...u.apv,ap:true};delete d.apv;await st.setJSON(p,d)}else await st.delete(p);return'Rejected'}
+export default async req=>{const u=new URL(req.url);
+ if(req.method==='GET'&&u.searchParams.has('setup')){const {role}=await import('./_auth.mjs');if((await role(req))!=='admin')return new Response('admin only',{status:403});if(!T())return Response.json({ok:false,why:'TG_TOKEN not set'});
+  const r=await tg('setWebhook',{url:u.origin+'/api/tg',secret_token:Netlify.env.get('TG_SECRET')||'',allowed_updates:['message','callback_query']});return Response.json({ok:r.ok,why:r.description,chat:!!C()})}
+ if(req.method!=='POST')return new Response('no',{status:405});
+ if((req.headers.get('x-telegram-bot-api-secret-token')||'')!==(Netlify.env.get('TG_SECRET')||''))return new Response('bad secret',{status:403});
+ const b=await req.json(),st=store();
+ if(b.message){const id=String(b.message.chat.id);await tg('sendMessage',{chat_id:id,text:C()===id?'KUL071 tracker connected. Drafts will come here.':`Your chat id: ${id}\nPut it in Netlify as TG_CHAT, then redeploy.`});return new Response('ok')}
+ const q=b.callback_query;if(!q)return new Response('ok');
+ if(String(q.message?.chat?.id)!==C()){await tg('answerCallbackQuery',{callback_query_id:q.id,text:'Not allowed'});return new Response('ok')}
+ const [op,k]=[q.data.slice(0,1),q.data.slice(2)],who=(q.from.first_name||'Planner')+' (Telegram)';let msg;
+ if(op==='A'){const {blobs}=await st.list({prefix:'upd/'});let n=0;for(const x of blobs){const v=await st.get(x.key,{type:'json'});if(v&&v.ap===false&&!v.cx&&(await decide(st,x.key.slice(4),true,who))==='Approved')n++}msg=`Approved ${n} draft${n===1?'':'s'}`}
+ else msg=await decide(st,k,op==='a',who);
+ await tg('answerCallbackQuery',{callback_query_id:q.id,text:msg});
+ await tg('editMessageText',{chat_id:q.message.chat.id,message_id:q.message.message_id,text:(q.message.text||'')+`\n\n${msg.startsWith('Approved')?'✅':msg==='Rejected'?'❌':'ℹ️'} ${msg}`}).catch(()=>{});
+ return new Response('ok')};
+export const config={path:'/api/tg'};

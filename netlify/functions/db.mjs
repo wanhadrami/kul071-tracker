@@ -1,22 +1,23 @@
-import {getStore} from '@netlify/blobs';import {role,deny} from './_auth.mjs';import {createHash} from 'node:crypto';
+import {getStore} from '@netlify/blobs';import {auth,deny} from './_auth.mjs';import {notifyDraft} from './tg.mjs';import {createHash} from 'node:crypto';
 const EH='b03ddf3ca2e714a6548e7495e2a03f5e824eaac9837cd7f159c67b90fb4b7342';
-const ADMIN_ONLY=['base/','p6sum/','p6h/'];
-export default async req=>{const r=role(req);if(!r)return deny();const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
- if(req.method==='GET'){const {blobs}=await st.list();const out={};await Promise.all(blobs.map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
+const ADMIN_ONLY=['base/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
+export default async req=>{const A=await auth(req);if(!A)return deny();const r=A.r;const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
+ if(req.method==='GET'){const {blobs}=await st.list();const out={};await Promise.all(blobs.filter(b=>!HIDDEN.some(h=>b.key.startsWith(h))).map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
  if(!path||!/^[A-Za-z0-9_\-.~:@+\/]+$/.test(path))return new Response('bad path',{status:400});
+ if(HIDDEN.some(h=>path.startsWith(h)))return new Response('not here',{status:403});
  if((path.startsWith('srpw/')||path==='srpm/master'||path==='srpm/b1')&&createHash('sha256').update(req.headers.get('x-edit')||'').digest('hex')!==EH)return new Response('password',{status:403});
  if(ADMIN_ONLY.some(p=>path.startsWith(p))&&r!=='admin')return new Response('admin only',{status:403});
- if(req.method==='PUT'){const {data}=await req.json();
+ if(req.method==='PUT'){const {data}=await req.json();let nt=false;
   const day=o=>new Date(Date.now()+8*36e5+o*864e5).toISOString().slice(0,10),T=day(1);
   if(path.startsWith('upd/')&&data&&['wd','as','af'].some(k=>data[k]&&data[k]>T))return new Response('future date',{status:403});
   if(path==='srpm/cut'&&data?.date>day(7))return new Response('future week',{status:403});
   // site walk updates by the team are drafts until the planner (admin) approves them
   if(path.startsWith('upd/')&&data&&r!=='admin'){const old=await st.get(path,{type:'json'}),K=['st','pct','as','af'],ch=!old||K.some(k=>(old[k]??'')!==(data[k]??''));
    if(old&&old.ap!==false&&data.cx&&!old.cx)return new Response('approved – planner only',{status:403});
-   if(ch){data.ap=false;if(old&&old.ap!==false)data.apv=Object.fromEntries(K.map(k=>[k,old[k]??'']));else if(old?.apv)data.apv=old.apv;else delete data.apv}
-   else{if(old.ap===false)data.ap=false;else delete data.ap;if(old.apv)data.apv=old.apv;else delete data.apv}delete data.apBy;delete data.apAt}
-  await st.setJSON(path,data);return Response.json({ok:true})}
+   if(ch){data.ap=false;nt=true;if(old&&old.ap!==false)data.apv=Object.fromEntries(K.map(k=>[k,old[k]??'']));else if(old?.apv)data.apv=old.apv;else delete data.apv}
+   else{if(old.ap===false)data.ap=false;else delete data.ap;if(old.apv)data.apv=old.apv;else delete data.apv}delete data.apBy;delete data.apAt;if(A.n)data.by=A.n}
+  await st.setJSON(path,data);if(nt)await notifyDraft(path.slice(4),data).catch(()=>{});return Response.json({ok:true})}
  if(req.method==='DELETE'){if(path.startsWith('upd/')&&r!=='admin'){const old=await st.get(path,{type:'json'});if(old&&old.ap!==false)return new Response('approved – planner only',{status:403})}await st.delete(path);return Response.json({ok:true})}
  return new Response('method',{status:405})};
 export const config={path:'/api/db'};

@@ -700,6 +700,12 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .seg4 .sc small{font-size:10.5px;font-weight:700;min-height:0;color:var(--mute)}.seg4 .sc small.up{color:var(--ok)}.seg4 .sc small.dn{color:var(--r4)}
 .seg4 .sc.on,.seg4 .sc.on small{color:#fff!important}
 .rph2,.rpr2{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px;align-items:center}.rph2.b1,.rpr2.b1{grid-template-columns:minmax(0,1fr) 54px 60px 58px 36px}.rps{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.rps.neg{color:#b8232f}.rps.pos{color:#1a8a4a}
+#sheet .adx{width:100%;height:46px;margin-top:14px;border-radius:14px;background:var(--line);font-weight:800}.msed{font-size:12px;font-weight:800;color:var(--navy);background:rgba(24,72,156,.1);padding:6px 12px;border-radius:99px}
+.msl{display:grid;gap:10px;margin-top:12px}.msr{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}.msr input{width:100%;box-sizing:border-box;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px inherit;background:var(--card);color:var(--ink)}.msr>input{grid-column:1/3}.msr label{font-size:11px;font-weight:700;color:var(--mute)}.msx{grid-row:1;grid-column:3;height:40px;border-radius:10px;color:#b8232f;font-weight:800}
+.adr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.qb.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.adl{display:block;margin:12px auto 0;font-size:12px;font-weight:700;color:var(--mute);text-decoration:underline}.adw{width:100%;margin-top:12px}
+.adlst{margin-top:12px;display:grid;gap:0}.adlst>div{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.adlst span{flex:1;min-width:0}.adlst b{display:block;font-size:14px}.adlst small{font-size:11.5px;color:var(--mute)}.adlst button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:800;font-size:12.5px;background:var(--card)}
+.adg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.adg input,.adg select,.adf input{width:100%;box-sizing:border-box;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 15px inherit;background:var(--card);color:var(--ink)}.adf{display:block;margin-top:14px;font-size:12px;font-weight:700;color:var(--mute)}.adf input{margin-top:6px}
+#kqp{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;background:#c9771a;color:#fff;font:700 12.5px/1 "Plus Jakarta Sans",system-ui;padding:9px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .hbg{display:flex;gap:8px}.hbp{font-size:12px!important;font-weight:800;letter-spacing:.04em}
 .mls{list-style:none;margin:0;padding:0}.mls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.mls li:first-child{border-top:0}.mls b{font-size:13px;line-height:1.3}.mls small{grid-column:1;color:var(--mut,#6b7280);font-size:11.5px}.mls em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(26,138,74,.12);color:#1a8a4a;white-space:nowrap}.mls em.lt{background:rgba(184,35,47,.12);color:#b8232f}.mls em.wn{background:rgba(201,119,26,.14);color:#c9771a}
 #pdfp{display:none}
@@ -809,7 +815,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="shim.js?v=4"></script>
+<script src="shim.js?v=5"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1164,9 +1170,32 @@ const MS=[['BOMBA Inspection','2026-11-05','2027-01-07'],['CCC Inspection','2026
 const dmo=s=>s?new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}):'–';
 function p6snap(){const sv=[dR,dD];dR='';dD='';const r=rptCalc()[0];[dR,dD]=sv;return r&&r.c&&B.dd?{dd:B.dd,p6:+r.p6.toFixed(3),pl:r.pl==null?null:+r.pl.toFixed(3)}:null}
 function b1PlanAt(d){if(!B1)return null;const S=rptCalc(false).S,t=S.reduce((x,a)=>x+B1.acts[a.id][2],0);return t?S.reduce((x,a)=>x+B1.acts[a.id][2]*(b1Plan(a.id,d)||0),0)/t:null}
-function milRows(){const t=dn(today());return MS.map(([nm,a,b])=>{const e=b||a,ds=dn(e)-t,win=!!b,inw=win&&t>=dn(a)&&t<=dn(e);return{nm,a,b,e,ds,win,inw,st:ds<0?'past':inw?'win':'up',chip:ds<0?(win?'Window closed':'Date passed'):inw?ds+'d left':ds+'d to go'}})}
+let MSC=null;
+function milRows(){const t=dn(today());return (MSC||MS).map(([nm,a,b])=>{const e=b||a,ds=dn(e)-t,win=!!b,inw=win&&t>=dn(a)&&t<=dn(e);return{nm,a,b,e,ds,win,inw,st:ds<0?'past':inw?'win':'up',chip:ds<0?(win?'Window closed':'Date passed'):inw?ds+'d left':ds+'d to go'}})}
+function openSh(h){$('#sheet').innerHTML=`<div class="grab"></div>${h}<button class="adx" data-shc>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
+function msRead(){return[...document.querySelectorAll('#sheet .msr')].map(r=>[r.querySelector('[name=n]').value.trim(),r.querySelector('[name=a]').value,r.querySelector('[name=b]').value])}
+function msSheet(l){l=l||(MSC||MS).map(x=>[x[0],x[1],x[2]||'']);openSh(`<h3>Milestones</h3><div class="sub">Romp 3 &amp; 4. Leave “To” empty for a single date. Fill “To” for a window.</div>
+ <div class="msl">${l.map((m,i)=>`<div class="msr"><input name="n" placeholder="Milestone" value="${esc(m[0])}"><label>From<input name="a" type="date" value="${m[1]||''}"></label><label>To<input name="b" type="date" value="${m[2]||''}"></label><button class="msx" data-msdel="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+ <div class="adr"><button class="qb" data-msadd>+ Add milestone</button><button class="qb pri" data-mssave>Save</button></div><button class="adl" data-msreset>Back to default list</button>`)}
+async function msSave(reset){const l=reset?null:msRead().filter(m=>m[0]);if(l&&l.some(m=>!m[1]||(m[2]&&m[2]<m[1])))return toast('Each milestone needs a date. “To” must be after “From”.');
+ try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);toast('Milestones saved')}catch(e){toast('Not saved – planner only')}}
+const API=(u,o)=>window.__api?window.__api(u,o):Promise.reject({message:'Only in the published app'});
+async function admSheet(k){if(k==='pins'){openSh('<h3>Team PINs</h3><div class="sub">Loading…</div>');try{admPinList(await (await API('/api/users')).json())}catch(e){openSh(`<h3>Team PINs</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
+ if(k==='bk'){openSh('<h3>Backup</h3><div class="sub">Loading…</div>');try{const l=await (await API('/api/backup')).json();openSh(`<h3>Backup</h3><div class="sub">Auto backup every Sunday 23:00. The last 12 are kept. Restore needs the planner password. A backup of the current data is made before each restore.</div>
+  <button class="qb pri adw" data-bknow>Back up now</button><div class="adlst">${l.length?l.slice(0,10).map(x=>`<div><span><b>${esc(x.slice(0,10))}</b><small>${esc(x.slice(11,13)+':'+x.slice(13,15))} · ${esc(x.slice(16)||'')}</small></span><button data-bkdl="${esc(x)}">↓</button><button data-bkrs="${esc(x)}">Restore</button></div>`).join(''):'<p class="sub">No backup yet.</p>'}</div>
+  <label class="adf">Planner password (restore only)<input id="bkpw" type="password" autocomplete="current-password"></label>`)}catch(e){openSh(`<h3>Backup</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
+ if(k==='tg')openSh(`<h3>Telegram approval</h3><div class="sub" style="line-height:1.55">Each site walk draft comes to your Telegram with Approve and Reject buttons.<br><br><b>1.</b> In Telegram, open @BotFather › /newbot. Copy the token.<br><b>2.</b> In Netlify › Environment variables, add <b>TG_TOKEN</b> = token and <b>TG_SECRET</b> = any long random text. Redeploy.<br><b>3.</b> Tap Connect below.<br><b>4.</b> Send /start to your bot. It replies with your chat id.<br><b>5.</b> Add <b>TG_CHAT</b> = chat id in Netlify. Redeploy.<br><b>6.</b> Send /start again. It says connected.</div><button class="qb pri adw" data-tgset>Connect</button><div class="sub" id="tgr"></div>`)}
+function admPinList(L){openSh(`<h3>Team PINs</h3><div class="sub">One PIN per person. The app shows each update with the person's name. When the first PIN is added, the shared team PIN stops working. Your planner PIN always works.</div>
+ <div class="adlst">${L.length?L.map(u=>`<div><span><b>${esc(u.n)}</b><small>${u.r==='admin'?'Planner':'Site team'}</small></span><button data-pinrm="${esc(u.n)}">Remove</button></div>`).join(''):'<p class="sub">No personal PINs yet. Everyone uses the team PIN.</p>'}</div>
+ <div class="adg"><input id="apn" placeholder="Name" autocomplete="off"><input id="app" placeholder="PIN (4–8 digits)" inputmode="numeric" autocomplete="off"><select id="apr"><option value="team">Site team</option><option value="admin">Planner</option></select><button class="qb pri" data-pinadd>Add</button></div>`)}
+async function admPin(m,b){if(m==='DELETE'&&!confirm(`Remove ${b.n}? Their PIN stops working.`))return;try{const r=await API('/api/users',{method:m,headers:{'content-type':'application/json'},body:JSON.stringify(b)});admPinList(await r.json());toast(m==='PUT'?'PIN added':'Removed')}catch(e){toast(e.message||'Not saved')}}
+async function admBk(k,x){try{if(k==='now'){toast('Backing up…');await API('/api/backup',{method:'POST'});toast('Backup saved');admSheet('bk');return}
+ if(k==='dl'){const r=await API('/api/backup?key='+encodeURIComponent(x));await dl.save({filename:'kul071-backup-'+x+'.json',data:await r.blob()});return}
+ const v=$('#bkpw')?.value||window.__EDIT||'';if(await sha(v)!==EH){toast('Enter the planner password');$('#bkpw')?.focus();return}if(!confirm(`Restore backup ${x}?\nAll current data is replaced. A backup of the current data is made first.`))return;
+ window.__EDIT=v;const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
+async function admTg(){$('#tgr').textContent='Connecting…';try{const r=await (await API('/api/tg?setup=1')).json();$('#tgr').textContent=r.ok?(r.chat?'Connected. Send /start to your bot to test.':'Webhook set. Now send /start to your bot to get your chat id (step 4).'):'Not connected: '+(r.why||'')}catch(e){$('#tgr').textContent='Not connected: '+(e.message||'')}}
 function milHTML(){const M=milRows();
- return`<section class="blk"><div class="bh"><h2>Milestones ${tip('Romp 3 & 4 milestones set by the planner. Window = inspection can happen between the two dates. Days count to the date or to the end of the window.')}</h2><span>Romp 3 &amp; 4</span></div>
+ return`<section class="blk"><div class="bh"><h2>Milestones ${tip('Romp 3 & 4 milestones set by the planner. Window = inspection can happen between the two dates. Days count to the date or to the end of the window.')}</h2>${canAdmin?'<button class="msed" data-msed>Edit</button>':'<span>Romp 3 &amp; 4</span>'}</div>
  <ul class="mls">${M.map(m=>`<li><b>${esc(m.nm)}</b><small>${m.win?dmo(m.a)+' – '+dmo(m.b):dmo(m.a)}${m.inw?' · in window':''}</small><em class="${m.st==='past'?'lt':m.st==='win'?'wn':''}">${m.chip}</em></li>`).join('')}</ul></section>`}
 function dashPDF(){const sv=[dR,dD];dR='';dD='';const R=rptCalc(),T=['ELE','MECH','FIRE'].map(k=>{dD=k;const x=rptCalc()[0];return x&&x.c?[k,x]:null}).filter(Boolean);dD='';const O=rptCalc()[0];[dR,dD]=sv;
  const S=R.S,f1=v=>v==null?'–':v.toFixed(1),f2=v=>v==null?'–':v.toFixed(2),va=r=>r.pl==null?0:r.p6-r.pl,sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),spi=spiV(O);
@@ -1494,6 +1523,7 @@ function renderSync(){
   <div class="ex2">
    ${canAdmin?`<button class="exs" data-x="xer">⇧ New P6 XER</button>`:''}<button class="exs" data-smaster>⇧ SRP master Excel</button><button class="exs" data-blopen>🔒 P6 baseline</button>
   </div>
+  ${canAdmin?`<div class="exh">Admin</div><div class="ex2"><button class="exs" data-adm="pins">👥 Team PINs</button><button class="exs" data-adm="bk">🗄 Backup</button><button class="exs" data-adm="tg">✈ Telegram</button></div>`:''}
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
   ${canAdmin?`<div class="rstl"><button data-rst>Reset</button></div>`:''}`;
@@ -1632,6 +1662,9 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('sreset' in d){sReset(sTmp.id);return}
   if('smaster' in d){if(!window.__EDIT)return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}
+  if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('msreset' in d){msSave(true);return}
+  if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#app').value,r:$('#apr').value});return}
+  if('bknow' in d){admBk('now');return}if(d.bkdl){admBk('dl',d.bkdl);return}if(d.bkrs){admBk('rs',d.bkrs);return}if('tgset' in d){admTg();return}if('shc' in d){closeSheet();return}
   if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(window.__EDIT)$('#b1In').click();return}
   if('sgen' in d){sGenerate().then(()=>{if(sDiff&&tab!=='srp')goTab('srp');else if(tab==='sync')renderSync()});return}
   if(d.reset){resetAsk(d.reset);return}
@@ -2055,6 +2088,10 @@ function sDiffHTML(){if(!sDiff)return'';const d=sDiff;if(d.type==='err')return`<
  <div class="qrow"><button class="qb" data-sdm>Use master values</button><button class="qb pri" data-sdw>Write app values</button></div></div>`}
 
 /* ---------- boot ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('kq',e=>{let p=$('#kqp');const n=e.detail;if(!n){p&&p.remove();return}if(!p){p=document.createElement('div');p.id='kqp';document.body.appendChild(p)}p.textContent=`⏳ ${n} update${n>1?'s':''} waiting for signal`});
+addEventListener('kqdrop',e=>toast(`${e.detail} queued update${e.detail>1?'s were':' was'} refused by the server`));
+addEventListener('offline',()=>toast('No signal – updates are kept on this phone'));addEventListener('online',()=>toast('Signal back – sending updates'));
 async function boot(){
   try{const r=await fetch('baseline.json');setBase({...(await r.json()),at:0})}catch(e){}
   try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
@@ -2066,6 +2103,7 @@ async function boot(){
   if(!db){noteMsg='Sign in to save updates.';rerender();return}
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
   db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))renderDash()},()=>{});
+  db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))renderDash(1)},()=>{});
   db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpw').onSnapshot(q=>{SE={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SE[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
