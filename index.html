@@ -1428,10 +1428,10 @@ function renderSync(){
 }
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset site walk data</h3><div class="sub">Activities go back to what P6 shows.</div>
   <button class="save" data-reset="date" style="margin-top:14px">This walk date only · ${dmy(wDate)}</button>
-  <div class="lb" style="margin-top:16px">Everything · Planner PIN required</div><label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label><div class="sverr" id="rstErr"></div>
+  <div class="lb" style="margin-top:16px">Everything · Planner password required</div><label class="svin"><input id="rstPin" type="password" autocomplete="current-password" placeholder="Planner password"></label><div class="sverr" id="rstErr"></div>
   <button class="ghost dng" data-rstall>Reset everything</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
-async function rstAll(){const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the Planner PIN';return}
-  try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong PIN';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
+async function rstAll(){const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the Planner password';return}
+  try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong password';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
   resetAsk('all')}
 
 /* ---------- nav ---------- */
