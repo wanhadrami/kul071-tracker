@@ -1096,11 +1096,15 @@ function rptHTML(R,AT){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={EL
  ${R.map((r,i)=>{const d=r.wk-r.p6,v=B1?r.p6-r.pl:0,mz=/MEZZ/.test(r.lv||'');const at=i&&AT&&AT[r.lv],op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n:(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}%</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
 </section>`}
 function rptRows(){return rptCalc(false).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv))}
-function rptCard(w){const W0=sWeek(sCut),sv=w==null||w===W0?null:SG[w]?.rpt,live=!sv,R=live?rptRows():sv?.r,f=v=>v.toFixed(2)+'%';
- const head=`<div class="bh"><h2>Progress report</h2><span>${live?`P6 ${dmy(B.dd)} · latest`:`W${w} · P6 ${dmy(sv.dd)}`}</span></div>`;
- return`<section class="blk srpb prc" data-w="${w??W0}">${head}
+function rptPlanAt(cut){if(!B1)return{};const S=B.acts.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&B1.acts[a.id]),o={};
+ ['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].forEach(lv=>{const l=S.filter(a=>!lv||a.lvl===lv),t=l.reduce((x,a)=>x+(B1.acts[a.id][2]||0),0);o[lv]=t?l.reduce((x,a)=>x+(B1.acts[a.id][2]||0)*b1Plan(a.id,cut),0)/t:null});return o}
+function rptCard(w){const W0=sWeek(sCut),live=w==null||w===W0,f=v=>v.toFixed(2)+'%';
+ let R,head;
+ if(live){R=rptRows();head=`P6 ${dmy(B.dd)}`}
+ else{const cut=SWK[w]?.cut||SG[w]?.cut,sv=SG[w]?.rpt,PL=rptPlanAt(cut);R=rptRows().map(r=>{const s=sv?.r?.find(x=>x.lv===r.lv);return{lv:r.lv,n:r.n,pl:PL[r.lv]??null,p6:s?s.p6:null,wk:null}});head=`W${w} · ${dmy(cut)}${sv?'':` ${tip('Plan is worked out from the P6 baseline for this week. Complete was not saved for this week. It is saved each time you export the SRP.')}`}`}
+ return`<section class="blk srpb prc" data-w="${live?W0:w}"><div class="bh"><h2>Progress report</h2><span>${head}</span></div>
  <div class="prt"><div class="prh"><span></span><b>Plan</b><b>Complete</b><b>Variance</b></div>
- ${R.map((r,i)=>{const v=r.pl!=null?r.p6-r.pl:null;return`<div class="prr${i?'':' tot'}"><span>${r.lv?r.n:'Construction'}</span><b>${r.pl!=null?f(r.pl):'–'}</b><b>${f(r.p6)}</b><b class="${v==null?'':v<0?'neg':'pos'}">${v==null?'–':(v>=0?'+':'')+f(v)}</b></div>`}).join('')}</div>
+ ${R.map((r,i)=>{const v=r.pl!=null&&r.p6!=null?r.p6-r.pl:null;return`<div class="prr${i?'':' tot'}"><span>${r.lv?r.n:'Construction'}</span><b>${r.pl!=null?f(r.pl):'–'}</b><b>${r.p6!=null?f(r.p6):'–'}</b><b class="${v==null?'':v<0?'neg':'pos'}">${v==null?'–':(v>=0?'+':'')+f(v)}</b></div>`}).join('')}</div>
  ${live?(()=>{const w2=R[0].wk-R[0].p6;return w2>.005?`<p class="prn">With site walk: Construction ${f(R[0].wk)} (+${w2.toFixed(2)}%) once P6 is updated.</p>`:''})():''}</section>`}
 // after a walk: pop-up with how much progress moved, then back to Dashboard and replay the S-curve
 function showWalkResult(fl){const sv=[dR,dD];dR=fl||'';dD='';const R=rptCalc();dR='';const RA=rptCalc()[0];[dR,dD]=sv;const t=R[0],ch=R.filter(r=>r.wk-r.p6>.005);
