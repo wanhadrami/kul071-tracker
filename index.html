@@ -705,6 +705,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .adr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.qb.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.adl{display:block;margin:12px auto 0;font-size:12px;font-weight:700;color:var(--mute);text-decoration:underline}.adw{width:100%;margin-top:12px}
 .adlst{margin-top:12px;display:grid;gap:0}.adlst>div{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.adlst span{flex:1;min-width:0}.adlst b{display:block;font-size:14px}.adlst small{font-size:11.5px;color:var(--mute)}.adlst button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:800;font-size:12.5px;background:var(--card)}
 .adg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.adg input,.adg select,.adf input{width:100%;box-sizing:border-box;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 15px inherit;background:var(--card);color:var(--ink)}.adf{display:block;margin-top:14px;font-size:12px;font-weight:700;color:var(--mute)}.adf input{margin-top:6px}
+.tabs button{position:relative}.tabs button[data-st]::after{content:'';position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}.tabs button[data-st=done]::after{background:#1a9a52}.tabs button[data-st=part]::after{background:#e39b17}.tabs button[data-st=none]::after{background:#d23a46}.exn{display:block;margin-top:6px;font-size:11px;font-weight:700;color:var(--mute)}
 #kqp{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;background:#c9771a;color:#fff;font:700 12.5px/1 "Plus Jakarta Sans",system-ui;padding:9px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .hbg{display:flex;gap:8px}.hbp{font-size:12px!important;font-weight:800;letter-spacing:.04em}
 .mls{list-style:none;margin:0;padding:0}.mls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.mls li:first-child{border-top:0}.mls b{font-size:13px;line-height:1.3}.mls small{grid-column:1;color:var(--mut,#6b7280);font-size:11.5px}.mls em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(26,138,74,.12);color:#1a8a4a;white-space:nowrap}.mls em.lt{background:rgba(184,35,47,.12);color:#b8232f}.mls em.wn{background:rgba(201,119,26,.14);color:#c9771a}
@@ -893,7 +894,7 @@ function apvSheet(more){const L=Object.entries(U).filter(([k,u])=>u&&u.ap===fals
  <button class="aplk" data-apmore>${more?'Hide the updates':'See the '+L.length+' update'+(L.length>1?'s':'')+' ›'}</button>
  ${more?`<div class="apl">${L.map(([k,u])=>{const a=A.find(x=>x.id===u.id),o=u.apv||{st:a.st,pct:a.pct};return`<div class="apr"><div><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${esc(names[u.by]||u.by||'')}</small><span class="apv">${fv(o)} <i>→</i> <b>${fv(u)}</b></span></div><div class="apbt"><button class="apno" data-apno="${esc(k)}">Reject</button><button class="apok" data-apok="${esc(k)}">Approve</button></div></div>`}).join('')}</div>`:''}`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on')}
-async function apvSet(keys,ok){let bad=0;for(const k of keys){const u=U[k];if(!u)continue;let d=null;if(ok){d={...u,ap:true,apBy:me||'',apAt:Date.now()};delete d.apv}else if(u.apv){d={...u,...u.apv,ap:true};delete d.apv}
+async function apvSet(keys,ok){let bad=0;for(const k of keys){const u=U[k];if(!u)continue;let d=null;if(ok){d={...u,ap:true,apBy:me||'',apAt:Date.now()};delete d.apv;if(d.hist?.length)d.hist=[...d.hist.slice(0,-1),{...d.hist[d.hist.length-1],ap:true}]}else if(u.apv){d={...u,...u.apv,ap:true};delete d.apv}
   try{if(d){U[k]=d;db&&await db.doc('upd/'+k).set(d)}else{delete U[k];db&&await db.doc('upd/'+k).delete()}}catch(e){bad++}}
  rerender();toast(bad?'Some not saved – check signal':ok?`Approved ${keys.length}`:`Rejected ${keys.length}`);apvSheet(!!$('#sheet .apl'))}
 const drafts=()=>Object.values(U).filter(u=>u&&u.ap===false&&u.pat&&!u.cx&&A.some(a=>a.id===u.id));
@@ -1099,7 +1100,7 @@ function validate(f){
 async function save(a,f,quiet){
   const e=validate(f);if(e){if(!quiet){$('#fErr').textContent=e;F.showD=true;$('.dd').classList.add('on')}vib([30,40,30]);return false}
   const key=sid(a.id),old=U[key]?{...U[key]}:null,wasOpen=isOpen(a);
-  const doc={id:a.id,wd:wDate,st:f.st,pct:f.pct,as:f.as,af:f.af,ap:canAdmin?true:false,pat:Date.now(),ev:f.ev,rm:f.rm,cons:f.cons,cown:f.cown,ph:f.ph,by:me||'',at:Date.now(),hist:[...(f.hist||[]),{t:Date.now(),by:me||'',st:f.st,pct:f.pct,ev:f.ev}].slice(-15)};
+  const doc={id:a.id,wd:wDate,st:f.st,pct:f.pct,as:f.as,af:f.af,ap:canAdmin?true:false,pat:Date.now(),ev:f.ev,rm:f.rm,cons:f.cons,cown:f.cown,ph:f.ph,by:me||'',at:Date.now(),hist:[...(f.hist||[]),{t:Date.now(),by:me||'',st:f.st,pct:f.pct,as:f.as||'',af:f.af||'',ev:f.ev,ap:!!canAdmin}].slice(-60)};
   // merge: only the fields this user changed overwrite the latest stored record (protects other people's edits)
   const base=old||{st:a.st,pct:a.pct,as:a.as||'',af:a.af||'',ev:'',rm:'',cons:'',cown:'',ph:[]},FL6=['st','pct','as','af','ev','rm','cons','cown','ph'],chg=FL6.filter(k=>JSON.stringify(doc[k]??'')!==JSON.stringify(base[k]??''));
   if(!canAdmin){if(old&&old.ap!==false)doc.apv={st:old.st,pct:old.pct,as:old.as||'',af:old.af||''};else if(old?.apv)doc.apv=old.apv}
@@ -1181,9 +1182,9 @@ async function msSave(reset){const l=reset?null:msRead().filter(m=>m[0]);if(l&&l
  try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);toast('Milestones saved')}catch(e){toast('Not saved – planner only')}}
 const API=(u,o)=>window.__api?window.__api(u,o):Promise.reject({message:'Only in the published app'});
 async function admSheet(k){if(k==='pins'){openSh('<h3>Team PINs</h3><div class="sub">Loading…</div>');try{admPinList(await (await API('/api/users')).json())}catch(e){openSh(`<h3>Team PINs</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
- if(k==='bk'){openSh('<h3>Backup</h3><div class="sub">Loading…</div>');try{const l=await (await API('/api/backup')).json();openSh(`<h3>Backup</h3><div class="sub">Auto backup every Sunday 23:00. The last 12 are kept. Restore needs the planner password. A backup of the current data is made before each restore.</div>
+ if(k==='bk'){openSh('<h3>Backup</h3><div class="sub">Loading…</div>');try{const l=await (await API('/api/backup')).json();openSh(`<h3>Backup</h3><div class="sub">Auto backup every Sunday 23:00. The last 12 are kept. Restore needs the planner PIN. A backup of the current data is made before each restore.</div>
   <button class="qb pri adw" data-bknow>Back up now</button><div class="adlst">${l.length?l.slice(0,10).map(x=>`<div><span><b>${esc(x.slice(0,10))}</b><small>${esc(x.slice(11,13)+':'+x.slice(13,15))} · ${esc(x.slice(16)||'')}</small></span><button data-bkdl="${esc(x)}">↓</button><button data-bkrs="${esc(x)}">Restore</button></div>`).join(''):'<p class="sub">No backup yet.</p>'}</div>
-  <label class="adf">Planner password (restore only)<input id="bkpw" type="password" autocomplete="current-password"></label>`)}catch(e){openSh(`<h3>Backup</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
+  ${ED()?'':'<label class="adf">Planner PIN (restore only)<input id="bkpw" type="password" inputmode="numeric" autocomplete="off"></label>'}`)}catch(e){openSh(`<h3>Backup</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
  if(k==='tg')openSh(`<h3>Telegram approval</h3><div class="sub" style="line-height:1.55">Each site walk draft comes to your Telegram with Approve and Reject buttons.<br><br><b>1.</b> In Telegram, open @BotFather › /newbot. Copy the token.<br><b>2.</b> In Netlify › Environment variables, add <b>TG_TOKEN</b> = token and <b>TG_SECRET</b> = any long random text. Redeploy.<br><b>3.</b> Tap Connect below.<br><b>4.</b> Send /start to your bot. It replies with your chat id.<br><b>5.</b> Add <b>TG_CHAT</b> = chat id in Netlify. Redeploy.<br><b>6.</b> Send /start again. It says connected.</div><button class="qb pri adw" data-tgset>Connect</button><div class="sub" id="tgr"></div>`)}
 function admPinList(L){openSh(`<h3>Team PINs</h3><div class="sub">One PIN per person. The app shows each update with the person's name. When the first PIN is added, the shared team PIN stops working. Your planner PIN always works.</div>
  <div class="adlst">${L.length?L.map(u=>`<div><span><b>${esc(u.n)}</b><small>${u.r==='admin'?'Planner':'Site team'}</small></span><button data-pinrm="${esc(u.n)}">Remove</button></div>`).join(''):'<p class="sub">No personal PINs yet. Everyone uses the team PIN.</p>'}</div>
@@ -1191,8 +1192,8 @@ function admPinList(L){openSh(`<h3>Team PINs</h3><div class="sub">One PIN per pe
 async function admPin(m,b){if(m==='DELETE'&&!confirm(`Remove ${b.n}? Their PIN stops working.`))return;try{const r=await API('/api/users',{method:m,headers:{'content-type':'application/json'},body:JSON.stringify(b)});admPinList(await r.json());toast(m==='PUT'?'PIN added':'Removed')}catch(e){toast(e.message||'Not saved')}}
 async function admBk(k,x){try{if(k==='now'){toast('Backing up…');await API('/api/backup',{method:'POST'});toast('Backup saved');admSheet('bk');return}
  if(k==='dl'){const r=await API('/api/backup?key='+encodeURIComponent(x));await dl.save({filename:'kul071-backup-'+x+'.json',data:await r.blob()});return}
- const v=$('#bkpw')?.value||window.__EDIT||'';if(await sha(v)!==EH){toast('Enter the planner password');$('#bkpw')?.focus();return}if(!confirm(`Restore backup ${x}?\nAll current data is replaced. A backup of the current data is made first.`))return;
- window.__EDIT=v;const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
+ const v=$('#bkpw')?.value||'';if(!ED()&&!(await pinOK(v))){toast('Enter the planner PIN');$('#bkpw')?.focus();return}if(!confirm(`Restore backup ${x}?\nAll current data is replaced. A backup of the current data is made first.`))return;
+ if(v)window.__EDIT=v;const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
 async function admTg(){$('#tgr').textContent='Connecting…';try{const r=await (await API('/api/tg?setup=1')).json();$('#tgr').textContent=r.ok?(r.chat?'Connected. Send /start to your bot to test.':'Webhook set. Now send /start to your bot to get your chat id (step 4).'):'Not connected: '+(r.why||'')}catch(e){$('#tgr').textContent='Not connected: '+(e.message||'')}}
 function milHTML(){const M=milRows();
  return`<section class="blk"><div class="bh"><h2>Milestones ${tip('Romp 3 & 4 milestones set by the planner. Window = inspection can happen between the two dates. Days count to the date or to the end of the window.')}</h2>${canAdmin?'<button class="msed" data-msed>Edit</button>':'<span>Romp 3 &amp; 4</span>'}</div>
@@ -1269,14 +1270,14 @@ function hapRoll(dur,delay=0){if(RM.matches||document.hidden)return;const now=Da
 function hapIOS(){if(!hapSw){hapSw=document.createElement('label');hapSw.setAttribute('aria-hidden','true');hapSw.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');hapSw.appendChild(i);document.head.appendChild(hapSw)}try{hapSw.click()}catch(e){}}
 document.addEventListener('click',e=>{if(!e.isTrusted)return;const t=e.target.closest('button,[role=tab],[data-dr],[data-dd],input[type=checkbox],input[type=radio],label');if(t&&t!==hapSw&&!t.disabled)haptic(t)},true);
 let srpOut=null;
-function openBL(){let o=$('#bl');if(!o){o=document.createElement('div');o.id='bl';document.body.appendChild(o)}const un=!!window.__EDIT,f=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function openBL(){let o=$('#bl');if(!o){o=document.createElement('div');o.id='bl';document.body.appendChild(o)}const un=ED(),f=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   o.innerHTML=`<div class="shc blc" role="dialog" aria-label="Baselines"><div class="wrh"><span class="wrk">⚑</span><div><b>Baselines</b><small>Reports use these until you replace them</small></div></div>
    <div class="blr"><span>SRP master file</span><b>${SM.name?esc(SM.name):'Not uploaded'}</b><small>${SM.at?'Uploaded '+f(SM.at)+(SM.by?' · '+esc(SM.by):''):'Needed to export the SRP Excel'}</small>${un?(SM.name?'<button data-smaster>Replace master ›</button>':'<button data-smaster>Upload master ›</button>'):''}</div>
    <div class="blr"><span>P6 baseline</span><b>${B1?esc(B1.name||'B1'):'None'}</b><small>${B1?Object.keys(B1.acts).length+' activities'+(B1.at?' · updated '+f(B1.at)+(B1.by?' · '+esc(B1.by):''):' · built-in'):''}</small>${un?'<button data-blxer>Replace baseline XER ›</button>':''}</div>
-   ${un?'':`<label class="shl">Password to change<input id="blpw" type="password" autocomplete="current-password" placeholder="Password"></label><small id="blpe" class="ble"></small><button class="wrb" data-blunlock>Unlock</button>`}
+   ${un?'':`<label class="shl">Planner PIN to change<input id="blpw" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></label><small id="blpe" class="ble"></small><button class="wrb" data-blunlock>Unlock</button>`}
    <button class="wrb2" data-blx>Close</button></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeBL(){$('#bl')?.classList.remove('on')}
-async function blUnlock(){const v=$('#blpw')?.value||'';if(await sha(v)===EH){window.__EDIT=v;openBL();renderSrp();toast('Unlocked')}else{$('#blpe').textContent='Wrong password';vib(20)}}
+async function blUnlock(){const v=$('#blpw')?.value||'';if(await pinOK(v)){window.__EDIT=v;openBL();renderSrp();toast('Unlocked')}else{$('#blpe').textContent='Wrong PIN';vib(20)}}
 function buildB1(txt){const T={};let tb=null,F=null;for(const l0 of txt.split('\n')){const l=l0.replace(/\r$/,'');if(l.startsWith('%T\t')){tb=l.slice(3);T[tb]=[]}else if(l.startsWith('%F\t'))F=l.split('\t').slice(1);else if(l.startsWith('%R\t')&&tb){const v=l.split('\t').slice(1),o={};F.forEach((k,i)=>o[k]=v[i]||'');T[tb].push(o)}}
   if(!T.TASK||!T.CALENDAR)throw new Error('Not a P6 XER (no TASK/CALENDAR)');const sd=n=>{const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.toISOString().slice(0,10)},cals={},dh={};
   for(const c of T.CALENDAR){const [dw,ex='']=c.clndr_data.split('Exceptions'),p=dw.split(/\(0\|\|(\d)\(\)\(/),d=[];for(let i=1;i<p.length;i+=2)if(p[i+1].includes('s|'))d.push(+p[i]);
@@ -1516,7 +1517,7 @@ function renderSync(){
   <div class="exh">Export</div>
   <div class="ex2">
    <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button></div>
-   <div class="exc"><span class="exl">P6 · ${wk?`from ${wk} site walk`:'site walk updates'}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button></div>
+   <div class="exc"><span class="exl">P6 · cut-off Tue ${dmy(addD(p6Cut(),-1))}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button><small class="exn">${A.filter(p6Pend).length} to P6${p6Held()?` · ${p6Held()} held for next`:''}</small></div>
    <button class="exs" data-x="out">☰ Outstanding list</button><button class="exs" data-dpdf>⎙ Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>⇪ Share last SRP</button>`:''}
   </div>
   <div class="exh">Import</div>
@@ -1530,14 +1531,18 @@ function renderSync(){
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset site walk data</h3><div class="sub">Activities go back to what P6 shows.</div>
   <button class="save" data-reset="date" style="margin-top:14px">Site walk · ${dmy(wDate)} only</button>
   <button class="ghost" data-rstsrp style="margin-top:8px">SRP · clear W${sWeek(sCut)} edits ›</button>
-  <div class="lb" style="margin-top:16px">Everything · Planner password required</div><label class="svin"><input id="rstPin" type="password" autocomplete="current-password" placeholder="Planner password"></label><div class="sverr" id="rstErr"></div>
+  <div class="lb" style="margin-top:16px">Everything${ED()?'':' · Planner PIN required'}</div>${ED()?'':'<label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label>'}<div class="sverr" id="rstErr"></div>
   <button class="ghost dng" data-rstall>Reset everything</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
-async function rstAll(){const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the Planner password';return}
-  try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong password';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
+async function rstAll(){if(ED())return resetAsk('all');const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the planner PIN';return}
+  try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong PIN';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
   resetAsk('all')}
 
 /* ---------- nav ---------- */
-function rerender(){if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
+function wkWin(){const e=nextWed2();return[addD(e,-7),e]}
+function walkWeek(){const[s0,e0]=wkWin(),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));if(!L.length)return'done';const n=L.filter(a=>inW(U[sid(a.id)])).length;return n>=L.length?'done':n?'part':'none'}
+function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG(id,w))?'part':'none',T={home:walkWeek(),srp:sd},L={done:'done this week',part:'in progress this week',none:'not done this week'};
+ for(const[k,v] of Object.entries(T)){const b=document.querySelector(`.tabs [data-tab="${k}"]`);if(b){b.dataset.st=v;b.title=(k==='home'?'Site walk ':'SRP ')+L[v]}}}catch(e){}}
+function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')renderDash();if(tab==='sync')renderSync();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
 function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1545,7 +1550,7 @@ function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
   if(t==='home')renderHome(true);if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
   if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
-function moveTind(){const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
+function moveTind(){tabDots();const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
 function goRoom(r){startRoom(r)}
 function back(){document.body.classList.remove('walking');wRoom=null;wPanel='';$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l');renderHome(false)}
@@ -1553,11 +1558,17 @@ function back(){document.body.classList.remove('walking');wRoom=null;wPanel='';$
 const serial=(s,h)=>s?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),h)/864e5+25569:null;
 async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});if(!dl)return toast('Downloads work in the published app');
   try{await dl.save({filename:name,data:buf})}catch(e){if(e?.code==='host_unavailable')toast('Open in a browser to download');else if(e?.code!=='declined')toast('Download failed')}}
-function exportP6(){if(typeof XLSX==='undefined')return toast('Excel library did not load');const P=A.filter(pend);if(!P.length)return toast('Nothing waiting for P6');
+/* P6 export holds daily updates and uses the state at the cut-off: Tuesday 23:59 before the next P6 data date (Wednesday). */
+const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>Date.parse(p6Cut()+'T00:00:00+08:00');
+function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs();if((u.at||u.pat||0)<c&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
+ const h=(u.hist||[]).filter(x=>x.t<c&&x.ap!==false).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
+const p6Pend=a=>{const v=p6Val(a);return!!v&&(v.st!==a.st||v.pct!==a.pct||(v.as||'')!==(a.as||'')||(v.af||'')!==(a.af||''))};
+const p6Held=()=>A.filter(a=>pend(a)&&(U[sid(a.id)]?.at||0)>=p6CutMs()).length;
+function exportP6(){if(typeof XLSX==='undefined')return toast('Excel library did not load');const P=A.filter(p6Pend);if(!P.length)return toast(p6Held()?'Updates after the cut-off are held for the next P6':'Nothing waiting for P6');
   const ws={},put=(r,c,cell)=>ws[XLSX.utils.encode_cell({r,c})]=cell;
   ['task_code','status_code','act_start_date','act_end_date','phys_complete_pct','remain_drtn_hr_cnt'].forEach((h,c)=>put(0,c,{t:'s',v:h}));
   ['Activity ID','Activity Status','Actual Start','Actual Finish','Physical % Complete','Remaining Duration(d)'].forEach((h,c)=>put(1,c,{t:'s',v:h}));
-  P.forEach((a,i)=>{const e=eff(a),r=i+2;put(r,0,{t:'s',v:a.id});put(r,1,{t:'s',v:P6ST[e.st]});
+  P.forEach((a,i)=>{const e=p6Val(a),r=i+2;put(r,0,{t:'s',v:a.id});put(r,1,{t:'s',v:P6ST[e.st]});
     if(e.as)put(r,2,{t:'n',v:serial(e.as,8),z:'d/m/yyyy hh:mm'});if(e.af)put(r,3,{t:'n',v:serial(e.af,17),z:'d/m/yyyy hh:mm'});
     if(a.pt==='P')put(r,4,{t:'n',v:e.pct});else put(r,5,{t:'n',v:remDur(a,e)})});
   ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:P.length+1,c:5}});ws['!cols']=[14,14,18,18,18,20].map(w=>({wch:w}));
@@ -1599,7 +1610,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('rst' in d){rstSheet();return}
   if('apmore' in d){apvSheet(!$('#sheet .apl'));return}
   if('apnoall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),false);return}
-  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>Export · SRP Excel</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP master and P6 baseline (password needed).<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
+  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>Export · SRP Excel</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP master and P6 baseline (planner PIN).<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
   if('rstall' in d){rstAll();return}
   if('rstsrp' in d){if(!SIDS.some(id=>soG(id))){toast('No SRP edits this week – nothing to clear');return}closeSheet();goTab('srp');setTimeout(()=>{sClr=true;renderSrp();$('#s-srp .wrs')?.scrollIntoView({block:'center',behavior:'smooth'})},350);return}
   if('apall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),true);return}
@@ -1661,12 +1672,12 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('sdm' in d){const D=sDiff,W0=D.W0,by={};D.items.forEach(x=>{(by[x.id]??=sFinal(x.id).slice())[x.i]=x.mv});const r=await Promise.all(Object.entries(by).map(([id,v])=>soW(id,{v,sg:[null,null,null],w:W0,at:Date.now(),by:me||'',src:'master'})));sDiff=null;renderSrp();toast(r.every(Boolean)?`Master values loaded into W${W0} – export again`:'Some rows not saved – retry');return}
   if(d.sconf){const id=d.sconf,W0=sWeek(sCut);if(soG(id)){toast('Already reviewed – tap a cell to change');return}const st=sSite(id),ok=await soW(id,{v:sFinal(id).slice(),sg:st.map(x=>x?x.v:null),w:W0,at:Date.now(),by:me||''});renderSrp();vib(6);toast(ok?SITEM[id].area+' confirmed for W'+W0:'Not saved – check signal and retry');return}
   if('sreset' in d){sReset(sTmp.id);return}
-  if('smaster' in d){if(!window.__EDIT)return openBL();$('#srpIn').click();return}
+  if('smaster' in d){if(!ED())return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}
   if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('msreset' in d){msSave(true);return}
   if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#app').value,r:$('#apr').value});return}
   if('bknow' in d){admBk('now');return}if(d.bkdl){admBk('dl',d.bkdl);return}if(d.bkrs){admBk('rs',d.bkrs);return}if('tgset' in d){admTg();return}if('shc' in d){closeSheet();return}
-  if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(window.__EDIT)$('#b1In').click();return}
+  if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(ED())$('#b1In').click();return}
   if('sgen' in d){sGenerate().then(()=>{if(sDiff&&tab!=='srp')goTab('srp');else if(tab==='sync')renderSync()});return}
   if(d.reset){resetAsk(d.reset);return}
   if(d.resetgo){resetGo(d.resetgo);return}
@@ -1943,7 +1954,8 @@ const sPlanFix=([s,f],d)=>{const c=Date.parse(d),a=Date.parse(s),b=Date.parse(f)
 const sPlan=(id,d)=>SITEM[id].plan.reduce((t,p,i)=>t+sPlanFix(p,d)*SW[i],0);
 const avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
 const p1=v=>(Math.round(v*1000)/10).toFixed(1);
-const EH='b03ddf3ca2e714a6548e7495e2a03f5e824eaac9837cd7f159c67b90fb4b7342';
+const ED=()=>canAdmin||!!window.__EDIT;
+async function pinOK(v){if(!v)return false;try{const r=await fetch('/api/whoami',{headers:{'x-pin':v}});return r.ok&&(await r.json()).role==='admin'}catch(e){return false}}
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const wPh=x=>avg(SIDS.map(id=>sPh(x.v[id]||SITEM[id].base)));
 function sHist(){const ws=Object.values(SWK).sort((a,b)=>a.w-b.w);if(!ws.length)return'';
@@ -1962,17 +1974,17 @@ function sHist(){const ws=Object.values(SWK).sort((a,b)=>a.w-b.w);if(!ws.length)
    <button class="hwr" data-hrow="${x.w}"><span class="hwk">W${x.w}</span><span class="hdt">${dmy(x.cut)}${SE[x.w]?'<i>edited</i>':''}</span><span class="hbar"><i style="width:${v*100}%"></i></span><b>${p1(v)}%</b><em class="${d>=0?'up':'dn'}">${i?(d>=0?'+':'')+p1(d):'–'}</em><span class="hed">${op?'×':'✎'}</span></button>
    ${op?hEdit(x):''}</div>`}).join('')}</div>
   ${n>3?`<button class="hmore" data-hall>${hAll?'Show latest 3 only':'Show all '+n+' weeks'}<span class="hchev ${hAll?'up':''}">▾</span></button>`:''}</div>`}
-async function hReset(w){if(!window.__EDIT){hOpen=SWK[w]?w:null;renderSrp();toast('Enter the password first, then tap Undo again');return}
+async function hReset(w){if(!ED()){hOpen=SWK[w]?w:null;renderSrp();toast('Enter the planner PIN first, then tap Undo again');return}
   const e=SE[w],g=SG[w];if(!confirm(e?`Undo your edit of W${w}? It goes back to the exported/original values.`:`Undo export of W${w}?${g.rev?.length?' The previous version comes back.':' This week goes back to draft.'}`))return;
   try{if(e){await db.doc('srpw/'+sWid(w)).delete();delete SE[w]}else if(g){const r=g.rev||[];if(r.length){const p=r[r.length-1],n={...g,v:p.v,at:p.at,by:p.by,cut:p.cut,rev:r.slice(0,-1)};await db.doc('srpg/'+sWid(w)).set(n);SG[w]=n}else{await db.doc('srpg/'+sWid(w)).delete();delete SG[w]}}
-   sMerge();hOpen=null;renderSrp();toast(`W${w} reset`)}catch(err){toast('Not reset – '+(err.message||'check password'))}}
-function hEdit(x){if(!window.__EDIT)return`<div class="hpw"><span>🔒 Enter password to edit W${x.w}</span><div><input type="password" id="hpw" placeholder="Password" autocomplete="current-password"><button data-hunlock>Unlock</button></div><small id="hpe"></small></div>`;
+   sMerge();hOpen=null;renderSrp();toast(`W${w} reset`)}catch(err){toast('Not reset – '+(err.message||'check PIN'))}}
+function hEdit(x){if(!ED())return`<div class="hpw"><span>🔒 Enter planner PIN to edit W${x.w}</span><div><input type="password" id="hpw" inputmode="numeric" placeholder="PIN" autocomplete="off"><button data-hunlock>Unlock</button></div><small id="hpe"></small></div>`;
  if(!hDraft||hDraft.w!==x.w)hDraft={w:x.w,v:Object.fromEntries(SIDS.map(id=>[id,(x.v[id]||SITEM[id].base).slice()]))};
  return`<div class="hedit">${SRP.map(s=>`<div class="hsh">${s.label}<span>1st</span><span>2nd</span><span>3rd</span></div>${s.rows.map(([r])=>{const id=s.k+r;return`<div class="her"><b>${esc(SITEM[id].area)}</b>${[0,1,2].map(k=>`<input class="hin" type="number" inputmode="decimal" min="0" max="100" step="1" data-hid="${id}" data-hk="${k}" value="${Math.round(hDraft.v[id][k]*1000)/10}">`).join('')}</div>`}).join('')}`).join('')}
   <div class="hact"><button class="ghost" data-hcancel>Cancel</button><button class="save" data-hsave>Save W${x.w}</button></div></div>`}
-async function hUnlock(){const v=$('#hpw')?.value||'';if(await sha(v)===EH){window.__EDIT=v;renderSrp();toast('Editing unlocked')}else{$('#hpe').textContent='Wrong password';vib(20)}}
+async function hUnlock(){const v=$('#hpw')?.value||'';if(await pinOK(v)){window.__EDIT=v;renderSrp();toast('Editing unlocked')}else{$('#hpe').textContent='Wrong PIN';vib(20)}}
 async function hSave(){const x=SWK[hDraft.w],doc={...x,v:hDraft.v,at:Date.now(),by:me||'',edited:true};delete doc.src;
- try{await db.doc('srpw/'+sWid(x.w)).set(doc);SE[x.w]=doc;sMerge();hOpen=null;hDraft=null;renderSrp();toast('W'+x.w+' saved')}catch(e){toast(e.message==='Not allowed'?'Password rejected':'Not saved')}}
+ try{await db.doc('srpw/'+sWid(x.w)).set(doc);SE[x.w]=doc;sMerge();hOpen=null;hDraft=null;renderSrp();toast('W'+x.w+' saved')}catch(e){toast(e.message==='Not allowed'?'PIN rejected':'Not saved')}}
 function sInfoBox(){return`<div class="blk srpb"><div class="bh"><h2>How the SRP works</h2><button class="ix" data-sinfo>×</button></div><ul class="sinl"><li>Each cell starts at last week's value.</li><li>Site walk updates suggest a new value (→). Nothing changes until you accept it.</li><li>Tap a row name to confirm it for this week, or a cell to change it.</li><li>Physical = 1st × 50% + 2nd × 30% + 3rd × 20%.</li><li>Counts GF and 1F ELE &amp; MECH only.</li></ul>
    ${[['ACMV',['Pipe · duct · drain','Equipment','Connection']],['ELE',['Containment · trunking','Cable · busduct · equip.','Final fix · termination']]].map(([t,f])=>`<div class="smp"><b>${t}</b>${f.map((x,i)=>`<span><i>${i+1}${['st','nd','rd'][i]}</i>${x}</span>`).join('')}</div>`).join('')}
    </div>`}

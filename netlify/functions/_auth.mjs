@@ -9,3 +9,5 @@ export async function auth(req){const p=req.headers.get('x-pin')||'';const A=Net
  if(T)return p===T?{r:'team',n:null}:null;return{r:A?'team':'admin',n:null}}
 export async function role(req){return (await auth(req))?.r||null}
 export const deny=()=>new Response('PIN required',{status:401});
+// Planner-only actions: the user is a planner, or x-edit carries a planner PIN.
+export async function elev(req,a){if(a?.r==='admin')return true;const p=req.headers.get('x-edit');if(!p)return false;return (await auth(new Request(req.url,{headers:{'x-pin':p}})))?.r==='admin'}

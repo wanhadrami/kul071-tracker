@@ -1,5 +1,5 @@
-import {getStore} from '@netlify/blobs';import {auth,deny,store} from './_auth.mjs';import {createHash} from 'node:crypto';
-const EH='b03ddf3ca2e714a6548e7495e2a03f5e824eaac9837cd7f159c67b90fb4b7342',KEEP=12;
+import {getStore} from '@netlify/blobs';import {auth,deny,store,elev} from './_auth.mjs';
+const KEEP=12;
 const bk=()=>getStore({name:'kul071-backup',consistency:'strong'});
 async function dump(){const st=store(),{blobs}=await st.list(),o={};await Promise.all(blobs.map(async b=>{o[b.key]=await st.get(b.key,{type:'json'})}));return o}
 export async function backup(tag){const d=await dump(),k=new Date(Date.now()+8*36e5).toISOString().slice(0,16).replace('T','_').replace(':','')+(tag?'_'+tag:''),B=bk();
@@ -10,7 +10,7 @@ export default async req=>{const u=new URL(req.url);
   const {blobs}=await B.list();return Response.json(blobs.map(b=>b.key).sort().reverse())}
  if(req.method!=='POST')return new Response('method',{status:405});
  if(!u.searchParams.has('restore'))return Response.json({key:await backup('manual')});
- if(createHash('sha256').update(req.headers.get('x-edit')||'').digest('hex')!==EH)return new Response('password',{status:403});
+ if(!(await elev(req,a)))return new Response('planner PIN',{status:403});
  const k=u.searchParams.get('restore');let data;if(k){data=(await B.get(k,{type:'json'}))?.data}else data=await req.json();
  if(!data||typeof data!=='object'||!Object.keys(data).length)return new Response('empty backup',{status:400});
  const pre=await backup('pre-restore'),st=store(),{blobs}=await st.list();for(const b of blobs)if(!(b.key in data))await st.delete(b.key);

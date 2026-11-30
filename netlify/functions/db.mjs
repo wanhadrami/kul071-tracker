@@ -1,12 +1,10 @@
-import {getStore} from '@netlify/blobs';import {auth,deny} from './_auth.mjs';import {notifyDraft} from './tg.mjs';import {createHash} from 'node:crypto';
-const EH='b03ddf3ca2e714a6548e7495e2a03f5e824eaac9837cd7f159c67b90fb4b7342';
-const ADMIN_ONLY=['base/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
+import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft} from './tg.mjs';const ADMIN_ONLY=['base/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
 export default async req=>{const A=await auth(req);if(!A)return deny();const r=A.r;const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
  if(req.method==='GET'){const {blobs}=await st.list();const out={};await Promise.all(blobs.filter(b=>!HIDDEN.some(h=>b.key.startsWith(h))).map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
  if(!path||!/^[A-Za-z0-9_\-.~:@+\/]+$/.test(path))return new Response('bad path',{status:400});
  if(HIDDEN.some(h=>path.startsWith(h)))return new Response('not here',{status:403});
- if((path.startsWith('srpw/')||path==='srpm/master'||path==='srpm/b1')&&createHash('sha256').update(req.headers.get('x-edit')||'').digest('hex')!==EH)return new Response('password',{status:403});
+ if((path.startsWith('srpw/')||path==='srpm/master'||path==='srpm/b1')&&!(await elev(req,A)))return new Response('planner PIN',{status:403});
  if(ADMIN_ONLY.some(p=>path.startsWith(p))&&r!=='admin')return new Response('admin only',{status:403});
  if(req.method==='PUT'){const {data}=await req.json();let nt=false;
   const day=o=>new Date(Date.now()+8*36e5+o*864e5).toISOString().slice(0,10),T=day(1);

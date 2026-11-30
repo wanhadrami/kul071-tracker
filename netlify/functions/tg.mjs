@@ -12,7 +12,7 @@ export async function notifyDraft(k,u,origin,photoOnly){if(!T()||!C()||k.length>
  if(photoOnly)return;
  await tg('sendMessage',{chat_id:C(),text:t,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]}})}
 async function decide(st,k,ok,who){const p='upd/'+k,u=await st.get(p,{type:'json'});if(!u||u.ap!==false)return'Already handled';
- if(ok){const d={...u,ap:true,apBy:who,apAt:Date.now()};delete d.apv;await st.setJSON(p,d);return'Approved'}
+ if(ok){const d={...u,ap:true,apBy:who,apAt:Date.now()};delete d.apv;if(d.hist?.length)d.hist=[...d.hist.slice(0,-1),{...d.hist[d.hist.length-1],ap:true}];await st.setJSON(p,d);return'Approved'}
  if(u.apv){const d={...u,...u.apv,ap:true};delete d.apv;await st.setJSON(p,d)}else await st.delete(p);return'Rejected'}
 export default async req=>{const u=new URL(req.url);
  if(req.method==='GET'&&u.searchParams.has('setup')){const {role}=await import('./_auth.mjs');if((await role(req))!=='admin')return new Response('admin only',{status:403});if(!T())return Response.json({ok:false,why:'TG_TOKEN not set'});
