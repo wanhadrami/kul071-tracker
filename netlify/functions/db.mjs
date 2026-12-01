@@ -1,6 +1,8 @@
-import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft} from './tg.mjs';const ADMIN_ONLY=['base/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
+import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft} from './tg.mjs';const ADMIN_ONLY=['base/','xerw/','xlog/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
 export default async req=>{const A=await auth(req);if(!A)return deny();const r=A.r;const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
- if(req.method==='GET'){const {blobs}=await st.list();const out={};await Promise.all(blobs.filter(b=>!HIDDEN.some(h=>b.key.startsWith(h))).map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
+ if(req.method==='GET'){const gp=u.searchParams.get('path');// one weekly XER (big, so not in the full sync)
+  if(gp){if(!/^xerw\/\d{4}-\d\d-\d\d$/.test(gp)||r!=='admin')return new Response('admin only',{status:403});return Response.json(await st.get(gp,{type:'json'}))}
+  const {blobs}=await st.list();const out={};await Promise.all(blobs.filter(b=>!HIDDEN.some(h=>b.key.startsWith(h))&&!b.key.startsWith('xerw/')).map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
  if(!path||!/^[A-Za-z0-9_\-.~:@+\/]+$/.test(path))return new Response('bad path',{status:400});
  if(HIDDEN.some(h=>path.startsWith(h)))return new Response('not here',{status:403});

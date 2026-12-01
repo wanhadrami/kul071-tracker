@@ -23,7 +23,8 @@ class Store:
     if '/_blob/' in u:
       k=u.split('/_blob/')[1];return await route.fulfill(body=s.blobs.get(k,b''),content_type='application/octet-stream')
     if '/api/db' in u:
-      if q.method=='GET':return await route.fulfill(body=json.dumps(s.d),content_type='application/json')
+      if q.method=='GET' and 'path=' in u:return await route.fulfill(body=json.dumps(s.d.get(u.split('path=')[1].replace('%2F','/'))),content_type='application/json')
+      if q.method=='GET':return await route.fulfill(body=json.dumps({k:v for k,v in s.d.items() if not k.startswith('xerw/')}),content_type='application/json')
       if q.method=='PUT':
         b=json.loads(q.post_data);
         if any(b['path'].startswith(p) for p in s.fail):return await route.fulfill(status=500,body='fail')
@@ -100,11 +101,11 @@ async def main():
     if XER:
       st=Store();pg=await page(br,st);txt=open(XER,encoding='cp1252').read()
       await pg.evaluate("t=>window.__x25=t",txt);await pg.evaluate("t=>window.__x18=t",txt.replace('2026-11-25 17:00','2026-11-18 17:00'))
-      await JA(pg,"await importXer(new File([window.__x25],'25.xer'));")
+      await JA(pg,"await importXer(new File([window.__x25],'25.xer'));await xerOk();")
       r=await JA(pg,"""const a=A.find(x=>x.id==='ROMP4-3480');const f={...eff(a),...pick(U[sid(a.id)])};f.st='C';f.pct=100;f.as=f.as||'2026-11-20';f.af=today();await save(a,f,true);
-        const p1=A.filter(pend).map(x=>x.id);await importXer(new File([window.__x18],'18.xer'));return {p1,dd:B.dd,p2:A.filter(pend).map(x=>x.id),doc:!!U[sid('ROMP4-3480')]}""")
+        const p1=A.filter(pend).map(x=>x.id);await importXer(new File([window.__x18],'18.xer'));await xerOk();return {p1,dd:B.dd,p2:A.filter(pend).map(x=>x.id),doc:!!U[sid('ROMP4-3480')]}""")
       rec('T03','older XER keeps unresolved site update pending','ROMP4-3480' in r['p2'] and r['dd']=='2026-11-25',f"before {r['p1']} · after import data date {r['dd']} pending {r['p2']} · doc exists {r['doc']}")
-      r2=await JA(pg,"""await importXer(new File([window.__x25],'25b.xer'));return A.filter(pend).map(x=>x.id)""")
+      r2=await JA(pg,"""await importXer(new File([window.__x25],'25b.xer'));await xerOk();return A.filter(pend).map(x=>x.id)""")
       rec('T03','same-date reload keeps unmatched update pending','ROMP4-3480' in r2,f"pending after same-date reload {r2}")
       r3=await JA(pg,"""const nb=JSON.parse(JSON.stringify(B));nb.dd='2026-12-02';nb.at=Date.now();const x=nb.acts.find(a=>a.id==='ROMP4-3480');x.st='C';x.pct=100;x.af=today();x.as=x.as||'2026-11-20';setBase(nb);return A.filter(pend).map(a=>a.id)""")
       rec('T03','newer XER containing the update reconciles it','ROMP4-3480' not in r3,f"pending after reconciled XER {r3}")

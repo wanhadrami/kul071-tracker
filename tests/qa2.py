@@ -19,7 +19,7 @@ def xer(dd='2026-12-02 17:00',edit=None,drop=None):
     out.append(ln)
   return '\n'.join(out).replace('2026-11-25 17:00',dd) if dd else '\n'.join(out)
 STUB="""window.XLSX={utils:{encode_cell:({r,c})=>String.fromCharCode(65+c)+(r+1),encode_range:()=>'',aoa_to_sheet:a=>({aoa:a}),book_new:()=>({S:{}}),book_append_sheet:(wb,ws,n)=>wb.S[n]=ws},write:wb=>{window.__wb=wb;return new Uint8Array(1)}};dl={save:async()=>{}};"""
-async def load(pg,txt,name):await pg.evaluate("t=>window.__xt=t",txt);return await JA(pg,f"await importXer(new File([window.__xt],'{name}'));return B.dd")
+async def load(pg,txt,name):await pg.evaluate("t=>window.__xt=t",txt);return await JA(pg,f"await importXer(new File([window.__xt],'{name}'));await xerOk();return B.dd")
 async def pend(pg):return await JA(pg,"return A.filter(pend).map(a=>a.id)")
 async def main():
   async with async_playwright() as p:
