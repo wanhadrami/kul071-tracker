@@ -1659,7 +1659,7 @@ const SLWT={f:.6,p:.2,c:.2};let SLW={},SLM={};
 function slGet(w){for(let k=w;k>w-60;k--)if(SLW['W'+k])return SLW['W'+k];return SL0}
 function slAct(v){const T=SLZ.reduce((x,z)=>x+z[1],0);return Object.entries(SLWT).reduce((x,[k,wt])=>x+wt*v[k].reduce((a,b)=>a+b,0)/T,0)*100}
 function slSheet(){const w=sWeek(cutMax()),c=slGet(w);
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting · W${w}</h3><div class="sub">Edit installed quantity per zone. Weight: footing 60% · pole 20% · cable 20%.</div>
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting · W${w}</h3><div class="sub">Edit installed quantity per zone.</div>
  <label class="ghost slx">Fill from Excel<input type="file" accept=".xlsx,.xls" id="slXl" hidden></label>
  <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} poles</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
@@ -1735,7 +1735,7 @@ function dkSL(doc,w,cut){const now=slGet(w),prev=slGet(w-1),T=SLZ.reduce((x,z)=>
    const a0=slAct(prev)/100,a1=slAct(now)/100,p0=plan(pd),p1=plan(sd);put('Plan',pc(p0),pc(p1));put('Actual',pc(a0),pc(a1));put('Delay',pc(a0-p0),pc(a1-p1));put('Forecast',prev.fc||'',now.fc||'')}
   else if(txt.includes('Footing'))R.forEach(r=>{const C=dkCells(r);if(C.length<17)return;const nm=dkT(C[1]),i=SLZ.findIndex(z=>dkK(z[0])===dkK(nm));
    if(i>=0&&SLZ[i][1]){const z=SLZ[i];[['f',4],['p',8],['c',12]].forEach(([k,c],j)=>{dkSet(C[c],now[k][i]);dkSet(C[c+1],pc(now[k][i]/z[1]));dkSet(C[c+2],dkSD(z[3+2*j]));dkSet(C[c+3],dkSD(z[4+2*j]))});dkSet(C[16],now.r[i]||'')}
-   if(dkK(nm)==='total'){dkSet(C[2],T);[['f',4,.6],['p',8,.2],['c',12,.2]].forEach(([k,c,wt])=>{const s=now[k].reduce((a,b)=>a+b,0);dkSet(C[c],s);dkSet(C[c+1],pc(wt*s/T))})}})}}
+   if(dkK(nm)==='total'){dkSet(C[2],T);[['f',4],['p',8],['c',12]].forEach(([k,c])=>{const s=now[k].reduce((a,b)=>a+b,0);dkSet(C[c],s);dkSet(C[c+1],pc(s/T))})}})}}
 function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=a?0:dkDays(a,d)/dkDays(a,b),pl=(a,b)=>pl2([a,b],cut);
  const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{r,area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
  const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
