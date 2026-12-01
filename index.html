@@ -1736,17 +1736,22 @@ function dkSL(doc,w,cut){const now=slGet(w),prev=slGet(w-1),T=SLZ.reduce((x,z)=>
   else if(txt.includes('Footing'))R.forEach(r=>{const C=dkCells(r);if(C.length<17)return;const nm=dkT(C[1]),i=SLZ.findIndex(z=>dkK(z[0])===dkK(nm));
    if(i>=0&&SLZ[i][1]){const z=SLZ[i];[['f',4],['p',8],['c',12]].forEach(([k,c],j)=>{dkSet(C[c],now[k][i]);dkSet(C[c+1],pc(now[k][i]/z[1]));dkSet(C[c+2],dkSD(z[3+2*j]));dkSet(C[c+3],dkSD(z[4+2*j]))});dkSet(C[16],now.r[i]||'')}
    if(dkK(nm)==='total'){dkSet(C[2],T);[['f',4],['p',8],['c',12]].forEach(([k,c])=>{const s=now[k].reduce((a,b)=>a+b,0);dkSet(C[c],s);dkSet(C[c+1],pc(s/T))})}})}}
+/* SRP KPI = P6 layout grouped by Level x Combine System (Scope PMX, Romp 3&4, activities with baseline):
+   Plan = Schedule % Complete (baseline), Actual = Performance % Complete, both weighted by original duration */
+const SRPKM={gfa:['GROUND FLOOR','Mech'],gfe:['GROUND FLOOR','Elec'],ffa:['FIRST FLOOR','Mech'],ffe:['FIRST FLOOR','Elec']};let SRPK={};const SRPK0={W75:{gfa:[100,93.15],gfe:[71.46,69.16],ffa:[100,97.35],ffe:[58.08,70.60]}}; /* W75 as presented */
+function srpKPI(k){const[lv,sy]=SRPKM[k],l=B.acts.filter(a=>a.lvl===lv&&a.sys===sy&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&B1&&B1.acts[a.id]),T=l.reduce((x,a)=>x+a.od,0)||1;
+ return{p:l.reduce((x,a)=>x+a.od*(b1Plan(a.id,B.dd)??0),0)/T,a:l.reduce((x,a)=>x+a.od*p6p(a,{st:a.st,pct:a.pct,src:'p6'}),0)/T,n:l.length,dd:B.dd}}
 function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=a?0:dkDays(a,d)/dkDays(a,b),pl=(a,b)=>pl2([a,b],cut);
  const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{r,area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
  const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
- const WT=[.5,.3,.2],oP=WT.reduce((x,t,i)=>x+t*sum[i].p,0),oA=WT.reduce((x,t,i)=>x+t*sum[i].a,0);
+ const WT=[.5,.3,.2],KP=srpKPI(k),oP=KP.p/100,oA=KP.a/100;
  for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
   if(txt.includes('Summary Progress')&&R.length<8){const put=(l,v)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);dkSet(C[1],dkT(C[2])||dkT(C[1]));dkSet(C[2],v)}};
    // previous column = last week (W-1): plan at last cut, actual from last week's exported SRP if saved
-   const pc=addD(cut,-7),pv=SG[sWeek(pc)]?.v,pP=WT.reduce((x,t,i)=>x+t*wm(i,o=>pl2(o.P[i],pc)),0),pA=pv?WT.reduce((x,t,i)=>x+t*wm(i,o=>(pv[k+o.r]||o.v)[i]),0):null;
+   const pc=addD(cut,-7),PK=(SRPK['W'+(sWeek(cut)-1)]||SRPK0['W'+(sWeek(cut)-1)])?.[k],pP=PK?PK[0]/100:null,pA=PK?PK[1]/100:null;
    const h=R.find(r=>dkT(r).includes('As of'));if(h){const C=dkCells(h);dkSet(C[1],`As of (${dkD2(pc)})`);dkSet(C[2],`As of (${dkD2(cut)})`)}
    const put2=(l,a,b)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);if(a!=null)dkSet(C[1],a);dkSet(C[2],b)}};
-   put2('Plan',dkP(pP),dkP(oP));put2('Actual',pA==null?'–':dkP(pA),dkP(oA));put2('Delay',pA==null?'–':dkP(pA-pP),dkP(oA-oP)); /* no saved SRP for last week -> no actual/delay; never mix weeks */const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
+   put2('Plan',pP==null?'–':dkP(pP),dkP(oP));put2('Actual',pA==null?'–':dkP(pA),dkP(oA));put2('Delay',pA==null?'–':dkP(pA-pP),dkP(oA-oP)); /* no saved SRP for last week -> no actual/delay; never mix weeks */const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
   if(!txt.includes('1st Fix'))continue;
   const hi=R.findIndex(r=>/Actual Progress %/.test(dkT(r))),H=dkCells(R[hi]).map(dkT),wi=R.findIndex(r=>dkCells(r).some(c=>dkT(c).trim()==='50%'));
   const G=['50%','30%','20%'].map(x=>dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
@@ -1822,7 +1827,7 @@ function stStyle(doc,sec){
 /* ---- build ---- */
 async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
  const sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk)),wx=$('[data-dkx]')?.checked;if(wx)await slExcel(dkW());if(!sel.size){if(!wx)toast('Tick at least one item');else closeSheet();return}if(!DK.id)return toast('No slide template yet');
- const w=dkW(),cut=cutMax(),pt=$('#dkP6t')?.value.trim()||'';P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});toast('Building slides…');
+ const w=dkW(),cut=cutMax(),pt=$('#dkP6t')?.value.trim()||'';P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});toast('Building slides…');{const o={};for(const kk of Object.keys(SRPKM)){const v=srpKPI(kk);o[kk]=[+v.p.toFixed(2),+v.a.toFixed(2)]}o.dd=B.dd;SRPK['W'+w]=o;if(db)db.doc('srpk/W'+w).set(o).catch(()=>{})}
  try{const buf=await getBlob(DK.id);if(!buf)return toast('Template missing on the server – upload it again');const z=await JSZip.loadAsync(buf),X=new DOMParser(),S=new XMLSerializer(),hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const pres=X.parseFromString(await z.file('ppt/presentation.xml').async('string'),'application/xml'),rels=X.parseFromString(await z.file('ppt/_rels/presentation.xml.rels').async('string'),'application/xml'),ct=X.parseFromString(await z.file('[Content_Types].xml').async('string'),'application/xml');
   const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')];
@@ -2539,6 +2544,7 @@ async function boot(){
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
   db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
+  db.collection('srpk').onSnapshot(q=>{SRPK={};q.docs.forEach(d=>SRPK[d.id]=d.data())},()=>{});
   db.collection('p6v').onSnapshot(q=>{P6V={};q.docs.forEach(d=>P6V[d.id]=d.data())},()=>{});
   db.doc('srpm/deck').onSnapshot(d=>{DK=d.exists?d.data():{}},()=>{});
   db.doc('slm/master').onSnapshot(d=>{SLM=d.exists?d.data():{}},()=>{});
