@@ -682,6 +682,7 @@ body.walking .totop{bottom:calc(24px + env(safe-area-inset-bottom))}
 .mb{position:relative;height:5px;border-radius:3px;background:var(--soft);margin-top:6px;max-width:150px}.mb i{display:block;height:100%;border-radius:3px;background:var(--navy2)}.mb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--late)}
 .spk{width:64px}@media(max-width:430px){.pst .spk,.pst thead th:nth-child(5){display:none}.pst thead th:nth-child(4){border-radius:0 10px 10px 0}}
 .psl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:8px;font-weight:600}.psl i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}.psl i.a{background:var(--navy2)}.psl i.b{background:var(--late);width:3px;height:10px}
+.slf{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.slf label small{display:block;font-weight:500;opacity:.6}.slf .slr{grid-column:1/-1;margin-bottom:6px;font-weight:500;font-size:13px;height:38px}.slt{margin-top:10px;font-weight:800;color:var(--navy2)}
 .psf{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.psf span{font-size:11.5px;color:var(--mute)}.psf .in{min-height:44px;padding:8px 10px}
 .fmap{width:100%;height:auto;display:block}.fr{cursor:pointer}.fr:hover rect{filter:brightness(1.06)}
 .fleg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);font-weight:700;margin-top:6px}.fleg .grad{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e7edf8,#18489c)}
@@ -1645,6 +1646,38 @@ async function psSave(){const d=$('#psDate').value,rows={};
   const doc={dd:d,rows,by:me||'',at:Date.now()};P6S[d]=doc;closeSheet();renderDash();
   if(db){try{await db.doc('p6sum/'+d).set(doc);toast('P6 figures saved')}catch(e){toast('Not saved – only the owner/editors can update P6 figures')}}}
 
+/* ---------- street lighting (weekly slide) + weekly slides pack ---------- */
+// [zone, total poles (0 = NA), feeder, footing start/end, pole start/end, cable start/end] – plan dates from SJEE programme
+const SLZ=[['Zone 1A',1,'LMP 1.4','2026-09-15','2026-09-15','2026-10-01','2026-10-01','2026-11-04','2026-11-04'],['Zone 1B',1,'LMP 1.4','2026-09-15','2026-09-15','2026-10-01','2026-10-01','2026-11-04','2026-11-04'],['Zone 2A',0],['Zone 2B',0],
+ ['Zone 3A',4,'LMP 2.2','2026-09-17','2026-09-19','2026-10-20','2026-10-20','2026-11-08','2026-11-08'],['Zone 3B',0],['Zone 4A',2,'LMP 1.4','2026-07-06','2026-09-28','2026-10-21','2026-10-22','2026-11-09','2026-11-10'],['Zone 4B',3,'LMP 1.4','2026-09-29','2026-10-30','2026-10-25','2026-10-30','2026-11-11','2026-11-11'],
+ ['Run 9-11',22,'LMP 1.4','2026-07-06','2026-08-15','2026-10-15','2026-10-25','2026-11-12','2026-11-15'],['Run 12-13',9,'LMP 2.2','2026-08-21','2026-08-31','2026-10-14','2026-10-16','2026-11-09','2026-11-09'],['Run 5-8',16,'LMP 2.2','2026-05-15','2026-10-20','2026-05-15','2026-10-20','2026-11-10','2026-11-12'],
+ ['Run 14-19',31,'LMP 2.1 & LMP 1.4','2026-08-24','2026-10-24','2026-10-16','2026-11-10','2026-11-13','2026-11-15'],['Zone 6',14,'LMP 1.4','2026-06-01','2026-10-24','2026-10-23','2026-10-24','2026-11-04','2026-11-05'],['Zone 5',6,'LMP 1.4','2026-06-01','2026-10-01','2026-10-13','2026-10-13','2026-11-06','2026-11-07']];
+const SL0={w:75,f:[1,1,0,0,4,0,2,3,22,9,12,20,3,6],p:[1,1,0,0,2,0,2,1,11,9,7,20,7,6],c:[0,0,0,0,0,0,0,0,10,0,0,0,4,6],fc:'30 Nov-26',
+ r:['Pending LMP delivery','Pending LMP delivery','No Lighting pole in that area','No Lighting pole in that area','SI to lower down footing level. In progress','No Lighting pole in that area','Pending LMP delivery','','In progress','In progress','Balance 4nos footing pending soil levelling (future expansion area)','','Balance 4nos footing pending soil levelling (island)','']};
+const SLWT={f:.6,p:.2,c:.2};let SLW={};
+function slGet(w){for(let k=w;k>w-60;k--)if(SLW['W'+k])return SLW['W'+k];return SL0}
+function slAct(v){const T=SLZ.reduce((x,z)=>x+z[1],0);return Object.entries(SLWT).reduce((x,[k,wt])=>x+wt*v[k].reduce((a,b)=>a+b,0)/T,0)*100}
+function slSheet(){const w=sWeek(cutMax()),c=slGet(w);
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting · W${w}</h3><div class="sub">Edit installed quantity per zone. Weight: footing 60% · pole 20% · cable 20%.</div>
+ <div class="slf"><span></span><span>Footing</span><span>Pole</span><span>Cable</span>${SLZ.map((z,i)=>z[1]?`<label>${esc(z[0])}<small>of ${z[1]}</small></label>${['f','p','c'].map(k=>`<input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" value="${c[k][i]}">`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
+ <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
+ <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save street lighting</button><button class="ghost" data-cancelsheet>Cancel</button>`;
+ $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
+ const tot=()=>{const v=slRead();$('#slTot').textContent=v.bad?'':`Actual ${slAct(v).toFixed(0)}% · last week ${slAct(slGet(w-1)).toFixed(0)}%`};$('#sheet').addEventListener('input',e=>{if(e.target.matches('[data-slq]'))tot()});tot()}
+function slRead(){const o={f:[],p:[],c:[],r:[],bad:''};SLZ.forEach((z,i)=>{for(const k of['f','p','c']){const v=z[1]?+($('#sl_'+k+i).value||0):0;if(!Number.isInteger(v)||v<0||v>z[1])o.bad=`${z[0]}: ${k==='f'?'footing':k==='p'?'pole':'cable'} must be 0–${z[1]}`;o[k].push(v)}o.r.push(z[1]?$('#sl_r'+i).value.trim():SL0.r[i])});return o}
+async function slSave(){const w=sWeek(cutMax()),v=slRead();if(v.bad){$('#slErr').textContent=v.bad;return}delete v.bad;
+ const doc={...v,w,fc:$('#sl_fc').value.trim(),by:me||'',at:Date.now()};SLW['W'+w]=doc;closeSheet();
+ if(db){try{await db.doc('slw/W'+w).set(doc);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`)}catch(e){toast('Not saved – try again')}}}
+// one zip for Claude: pack.json (P6 WBS %, street lighting) + latest SRP Excel
+async function slPack(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
+ const w=sWeek(cutMax()),z=new JSZip();toast('Building pack…');
+ z.file('pack.json',JSON.stringify({w,cut:cutMax(),made:new Date().toISOString(),srpExported:!!SG[w],
+  p6:{dd:B.dd,ov:ovP(B.dd),rows:rptRows().map(r=>({n:r.lv||'CONSTRUCTION',pl:r.pl,p6:r.p6}))},
+  sl:{zones:SLZ,wt:SLWT,now:slGet(w),prev:slGet(w-1)}},null,1));
+ try{if(SM.id){const b=await getBlob(SM.id);if(b)z.file(SM.name||'srp.xlsx',b)}}catch(e){}
+ const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'});
+ try{await dl.save({filename:`KUL071_W${w}_pack.zip`,data});toast(SG[w]?`Pack W${w} ready`:`Pack ready · SRP W${w} not exported yet`)}catch(e){toast('Download failed')}}
+
 /* ---------- sync ---------- */
 const xMissing=()=>Object.values(U).filter(u=>u&&u.id&&u.pat&&!u.cx&&!B.acts.some(a=>a.id===u.id));
 function renderSync(){
@@ -1659,7 +1692,7 @@ function renderSync(){
   <div class="ex2">
    <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button><small class="exn">${SG[W0]?'Exported':'Draft'} · cut-off Tue ${dsh(addD(cutMax(),-1))}</small></div>
    <div class="exc"><span class="exl">P6 · W${sWeek(p6Cut())}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button><small class="exn">${AA.filter(p6Pend).length} to P6 · cut-off Tue ${dsh(addD(p6Cut(),-1))}${p6Held()?` · ${p6Held()} held`:''}</small></div>
-   <button class="exs" data-x="out">${IX.list}Outstanding list</button><button class="exs" data-dpdf>${IX.pdf}Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>${IX.share}Share last SRP</button>`:''}
+   <button class="exs" data-pack>${IX.box}Weekly slides pack</button><button class="exs" data-slopen>${IX.list}Street lighting</button><button class="exs" data-x="out">${IX.list}Outstanding list</button><button class="exs" data-dpdf>${IX.pdf}Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>${IX.share}Share last SRP</button>`:''}
   </div>
   <div class="exh">Import</div>
   <div class="ex2">
@@ -1818,6 +1851,9 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if(d.lad!==undefined){laDay=laDay===d.lad?'':d.lad;renderDash(1);vib(4);return}
   if(d.xmore){if(d.xmore==='ex')exAll^=1;else laAll^=1;renderDash(1);return}
   if('psedit' in d){psSheet();return}
+  if('slopen' in d){slSheet();return}
+  if('slsave' in d){slSave();return}
+  if('pack' in d){slPack();return}
   if('pssave' in d){psSave();return}
   if('dd' in d){const o=chipIx('dd');dD=d.dd;renderDash(1);flowBelow(Math.sign(chipIx('dd')-o));return}
   if(d.romp){const dir=FLRS.indexOf(d.romp)>FLRS.indexOf(romp)?1:-1;if(d.romp===romp)return;romp=d.romp;const s=$('.sw');s.querySelectorAll('.flck:not(.fdk)').forEach(x=>x.remove());$('.sw>i').style.transform=`translateX(${FLRS.indexOf(romp)*100}%)`;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.romp===romp));vib(6);const out=document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2');if(!RM.matches)out.forEach(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}));
@@ -2313,6 +2349,7 @@ async function boot(){
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
   db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
+  db.collection('slw').onSnapshot(q=>{SLW={};q.docs.forEach(d=>SLW[d.id]=d.data())},()=>{});
   db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpw').onSnapshot(q=>{SE={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SE[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});

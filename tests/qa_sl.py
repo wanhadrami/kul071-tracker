@@ -1,0 +1,21 @@
+"""Street lighting sheet + weekly slides pack. Run: python3 -I tests/qa_sl.py"""
+import asyncio,json,io,zipfile,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from qa import Store,page,J,JA
+from playwright.async_api import async_playwright
+async def main():
+  async with async_playwright() as p:
+    br=await p.chromium.launch();st=Store();pg=await page(br,st)
+    await J(pg,"goTab('sync')");await pg.wait_for_timeout(500)
+    await pg.click('[data-slopen]');await pg.wait_for_timeout(300)
+    await pg.fill('#sl_c8','15');await pg.fill('#sl_r8','Cable pulling in progress')
+    tot=await pg.text_content('#slTot');await pg.click('[data-slsave]');await pg.wait_for_timeout(800)
+    k=[x for x in st.d if x.startswith('slw/')];doc=st.d[k[0]] if k else {}
+    print('saved',k,doc.get('c',[None]*9)[8],doc.get('r',[''])[8] if doc else '', '|',tot)
+    await pg.click('[data-slopen]');await pg.fill('#sl_f0','5');await pg.click('[data-slsave]');err=await pg.text_content('#slErr');print('validation:',err)
+    await J(pg,"closeSheet()")
+    async with pg.expect_download() as d:await pg.click('[data-pack]')
+    b=open(await (await d.value).path(),'rb').read();z=zipfile.ZipFile(io.BytesIO(b));pk=json.loads(z.read('pack.json'))
+    print('zip',z.namelist(),'w',pk['w'],'p6 rows',[r['n'] for r in pk['p6']['rows']],'sl c8',pk['sl']['now']['c'][8],'errs',pg.errs)
+    await br.close()
+asyncio.run(main())
