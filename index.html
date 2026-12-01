@@ -1472,7 +1472,7 @@ function renderDash(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}co
   const exc=[...bl.map(a=>({a,b:1})),...lt.filter(a=>!blk(a)).map(a=>({a,b:0}))].sort((x,y)=>(y.b-x.b)||(daysLate(y.a)-daysLate(x.a)));
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+laN-1).sort((x,y)=>x.pf<y.pf?-1:1);
   $('#s-dash').innerHTML=`<div class="pd2">
-  ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg"><button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r=R6[0],v=r.pl!=null?act-r.pl:null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${walkG>.005?`<div><small>After walk</small><b class="up">${r.wk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:(q=>q?`Overall project${q.t} · Plan <b>${q.p.toFixed(2)}%</b> · Complete <b>${q.c.toFixed(2)}%</b>`:'')(ovP(B.dd)),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:[[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
+  ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg"><button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r=R6[0],v=r.pl!=null?act-r.pl:null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${walkG>.005?`<div><small>After walk</small><b class="up">${r.wk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:(q=>q?`Overall project${q.t} · Plan <b>${q.p.toFixed(2)}%</b> · Complete <b>${q.c.toFixed(2)}%</b>`:canAdmin?'Overall project: import the XER again in Sync to show it':'')(ovP(B.dd)),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:[[lt.length,'Late','lt','late'],[bl.length,'Blocked','bk','blk'],[dn7,'Done 7d','ok','done']],tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
 <div class="lac">${laHero(la)}</div>${apvBanner()}${excHTML(exc.map(({a})=>a),bl,lt)}${rptHTML(R6,AT)}${milHTML()}
 
   <section class="blk"><div class="bh"><h2>Finishes per week</h2><span>done vs planned</span></div><div id="wkr"></div></section>
@@ -1676,7 +1676,7 @@ function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
 function goTab(t){$('#tipb')?.remove();const TO=['dash','home','srp','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
-  if(t==='home'){renderHome(true);lotJS().catch(()=>{});if(!tour&&!seen('t2'))setTimeout(()=>{if(tab==='home'&&!tour&&!seen('t2'))startTour(TOUR1,'t2')},600)}if(t==='dash')renderDash();if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
+  if(t==='home'){renderHome(true);lotJS().catch(()=>{});}if(t==='dash'){renderDash();if(!tour&&!seen('t3'))setTimeout(()=>{if(tab==='dash'&&!tour&&!seen('t3'))startTour(TOUR3,'t3')},700)}if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}vib(6);moveTind();
   if(dir&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.22,.61,.36,1)'})}
 function moveTind(){tabDots();try{dRstShow()}catch(e){}const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
@@ -1766,7 +1766,7 @@ document.addEventListener('input',ev=>{if(ev.target.id!=='qIn')return;const a=A.
 document.addEventListener('focusout',ev=>{if(ev.target.id==='qIn'){const a=A.find(x=>x.id===oItem);if(a&&ev.target.value==='')ev.target.value=qVal??eff(a).pct}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='qIn'&&ev.key==='Enter'){ev.preventDefault();ev.target.blur();document.querySelector('.it.op .qmain:not(:disabled)')?.click()}});
 document.addEventListener('change',ev=>{const q=ev.target.dataset?.qd;if(q)qStat(q+'d',ev.target.value)});
-document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-tip]');if(ti){ev.preventDefault();ev.stopPropagation();showTip(ti);return}$('#tipb')?.remove();const dp=ev.target.closest('path[data-dn]');if(dp){dnSel=dnSel===+dp.dataset.dn?null:+dp.dataset.dn;chartDonut(DL);vib(4);return}if(ev.target.closest('[data-why]')){ev.stopPropagation();whyPop();return}const alx=ev.target.closest('[data-alx]')||(ev.target.id==='alp'?ev.target:null);if(alx){alClose();return}const alo=ev.target.closest('[data-alopen]');if(alo){alOpen(alo.dataset.alopen);return}const alk=ev.target.closest('[data-al]');if(alk){alPop(alk.dataset.al);vib(4);return}const to=ev.target.closest('tr[data-open]');if(to){openSheet(to.dataset.open);return}const tr=ev.target.closest('tr[data-room],g[data-room]');if(tr){romp=ROOMS[tr.dataset.room][0];goRoom(tr.dataset.room);return}const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[data-tip]');if(tipEl){ev.preventDefault();ev.stopPropagation();showTip(tipEl);return}$('#tipb')?.remove();const dp=ev.target.closest('path[data-dn]');if(dp){dnSel=dnSel===+dp.dataset.dn?null:+dp.dataset.dn;chartDonut(DL);vib(4);return}if(ev.target.closest('[data-why]')){ev.stopPropagation();whyPop();return}const alx=ev.target.closest('[data-alx]')||(ev.target.id==='alp'?ev.target:null);if(alx){alClose();return}const alo=ev.target.closest('[data-alopen]');if(alo){alOpen(alo.dataset.alopen);return}const alk=ev.target.closest('[data-al]');if(alk){alPop(alk.dataset.al);vib(4);return}const to=ev.target.closest('tr[data-open]');if(to){openSheet(to.dataset.open);return}const tr=ev.target.closest('tr[data-room],g[data-room]');if(tr){romp=ROOMS[tr.dataset.room][0];goRoom(tr.dataset.room);return}const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
   if('apv' in d){apvSheet();return}
   if('rst' in d){rstSheet();return}
   if('apmore' in d){apvSheet(!$('#sheet .apl'));return}
@@ -1855,7 +1855,7 @@ document.addEventListener('click',async ev=>{const ti=ev.target.closest('[data-t
   if('tskip' in d){endTour();return}
   if('help' in d){openHelp();return}
   if('closehelp' in d){closeHelp();return}
-  if('tour' in d){closeHelp();if(tab!=='home')goTab('home');setTimeout(()=>startTour(TOUR1,'t2'),400);return}
+  if('tour' in d){closeHelp();if(tab!=='home')goTab('home');setTimeout(()=>startTour(TOUR3,'t3'),400);return}
   if('onbshow' in d){closeHelp();showOnb();return}
   if('hask' in d){closeHelp();aiOpen();return}
   if(d.hact){closeHelp();if(d.hact==='xer'){goTab('sync');if(canAdmin)setTimeout(()=>$('#xerIn').click(),300)}else if(d.hact==='walk'){goTab('home')}else goTab('sync');return}
@@ -1951,31 +1951,40 @@ $('#phIn').addEventListener('change',async e=>{let f=e.target.files[0];e.target.
   try{toast('Uploading photo…');const r=await assets.upload(f);F.ph.push(r.id);readF();drawSheet();toast(r.offline?'Photo kept on phone – tap Save':'Photo added – tap Save')}catch(err){toast('Upload failed')}});
 
 /* ---------- interactive guide ---------- */
-const TOUR1=[
- {s:'.cta',pre:()=>{oRoom=null;oItem=null;renderHome(false)},t:'Start here',d:'Tap Start walk. The next room opens with its activities.'},
- {s:'.wset .wsb',t:'Walk date',d:'Today by default. Tap to pick an earlier day.'},
- {s:'[data-evt]',t:'Evidence',d:'Seen on site, or Reported when the PIC told you. Tap to switch.'},
- {s:'.sw',t:'Choose floor',d:'Ground floor, First floor or Roof. A floor turns green when everything is checked.'},
- {s:'.it.op .qbig',pre:()=>{const k=ORDER[romp].find(r=>toCheck(r).length);if(k)startRoom(k)},t:'Set the progress',d:'Use − / + or tap 75% · 90% · 100%.'},
- {s:'.it.op .qmain',t:'Save',d:'Tap Save to lock the %. At 100% it becomes Done.'},
- {s:'.it.op .qse',t:'Started / Finished',d:'Tick to set the actual dates. Tap the date to change it.'},
- {s:'.it.op .qacts',t:'Quick actions',d:'No change, Blocked, Photo (stamped with PMX logo and time) or Note.'},
- {s:'.it.op .inav',t:'Move around',d:'Back and Next go through the room. Hide closes the activity.'},
- {s:'.rm .rmh',pre:()=>{oRoom=null;oItem=null;renderHome(false)},t:'Swipe a room left',d:'No change for all its activities, or Reset that room.'},
- {s:'.tabs [data-tab="srp"]',t:'SRP',d:'Site walk updates become suggestions here. A red number shows how many wait for you.'},
- {s:'.tabs [data-tab="sync"]',t:'After the walk',d:'Export the P6 update file and import it into P6.'},
- {s:'.tabs [data-tab="dash"]',t:'Dashboard',d:'Progress vs baseline, late items and the two-week look-ahead.'},
+/* One tour for the whole app, in tab order: Dashboard > Site Walk > SRP > Sync. Steps whose element is missing are skipped. */
+const TOUR3=[
+ {tab:'dash',s:'#s-dash .hxm',t:'1 · Dashboard',d:'Construction progress (PMX scope) from the last P6 XER: % complete, plan, ahead or delay, SPI and forecast finish.'},
+ {tab:'dash',s:'#s-dash .hxtc',t:'Overall project',d:'Whole P6 project (all WBS), calculated from the same XER. Same figures as the top row in P6.'},
+ {tab:'dash',s:'#s-dash .hxk',t:'Late · Blocked · Done',d:'Tap a box to see the list of activities.'},
+ {tab:'dash',s:'#s-dash .apb',t:'Confirm site walk updates',d:'Updates from the team wait here. They count only after you approve them.'},
+ {tab:'dash',s:'#s-dash .rpt',t:'Progress by floor',d:'Overall project, Construction and each floor: plan, complete, variance and SPI. Tap a floor to see its areas.'},
+ {tab:'dash',s:'#s-dash [data-dpdf]',t:'Report',d:'PDF: one A4 landscape page for the weekly report.'},
+ {tab:'dash',s:'#s-dash [data-gl]',t:'Definitions',d:'How each figure is calculated.'},
+ {tab:'home',s:'.cta',pre:()=>{oRoom=null;oItem=null;renderHome(false)},t:'2 · Site Walk',d:'Tap Start walk. The next room opens with its activities.'},
+ {tab:'home',s:'.wset .wsb',t:'Walk date',d:'Today by default. Tap to pick an earlier day.'},
+ {tab:'home',s:'[data-evt]',t:'Evidence',d:'Seen on site, or Reported when the PIC told you.'},
+ {tab:'home',s:'.sw',t:'Choose floor',d:'Ground floor, First floor or Roof. A floor turns green when everything is checked.'},
+ {tab:'home',s:'.it.op .qbig',pre:()=>{const k=ORDER[romp].find(r=>toCheck(r).length);if(k)startRoom(k)},t:'Set the progress',d:'Use − / + or tap 75% · 90% · 100%. Tap Save. At 100% it becomes Done.'},
+ {tab:'home',s:'.it.op .qacts',t:'Quick actions',d:'No change, Blocked, Photo (stamped with PMX logo and time) or Note.'},
+ {tab:'srp',s:'#s-srp .hx',pre:()=>{oRoom=null;oItem=null},t:'3 · SRP',d:'Weekly SRP % for GF/FF ELE and MECH, by quantities. Swipe to see earlier weeks.'},
+ {tab:'srp',s:'#s-srp .sgb',t:'Suggestions from site walk',d:'Site walk updates become suggestions. Accept all, or tap a cell marked → to review it.'},
+ {tab:'srp',s:'#s-srp .prc',t:'Progress report',d:'Overall project, Construction and floors, as on your weekly slide.'},
+ {tab:'srp',s:'#s-srp .sgc',t:'SRP table',d:'Tap a cell to edit it. Changes count after you confirm them.'},
+ {tab:'sync',s:'[data-x="p6"]',t:'4 · Sync',d:'After the walk: export the P6 update file and import it into P6. Cut-off Tuesday 23:59.'},
+ {tab:'sync',s:'[data-sgen]',t:'SRP Excel',d:'Export this week\'s SRP to the master Excel.'},
+ {tab:'sync',s:'[data-x="xer"]',t:'New P6 XER',d:'After the P6 update, import the new XER. You check the changes, then Confirm or Cancel.'},
+ {tab:'sync',s:'[data-xw]',t:'P6 weeks',d:'Every XER is kept by week. Fix a week by importing it again, or pick the week the dashboard uses.'},
  {s:'[data-help]',t:'Help',d:'Full guide. Replay this tour from here any time.'}];
 const TOUR2=[];
 let tour=null,ti=0;
 const MEM={};const seen=k=>{if(MEM[k])return true;try{return localStorage.getItem('kul071_v3_'+k)==='1'}catch(e){return false}},mark=k=>{MEM[k]=1;try{localStorage.setItem('kul071_v3_'+k,'1')}catch(e){}};
-function startTour(steps,key){if(tab!=='home')goTab('home');tour={steps,key};ti=0;drawTour()}
+function startTour(steps,key){tour={steps,key};ti=0;drawTour()}
 function drawTour(dir=1){const o=$('#tour');if(!tour){o.classList.remove('vis');setTimeout(()=>{if(!tour){o.className='';o.innerHTML=''}},450);return}
-  const st=tour.steps[ti];if(st.pre&&!st._ran){st._ran=1;st.pre()}
+  const st=tour.steps[ti];if(st.tab&&tab!==st.tab){goTab(st.tab);return setTimeout(()=>drawTour(dir),450)}if(st.pre&&!st._ran){st._ran=1;st.pre()}
   setTimeout(()=>{if(!tour)return;const el=document.querySelector(st.s);if(!el||el.hidden||!el.getClientRects().length){st._ran=0;ti+=dir;if(ti<0||ti>=tour.steps.length)return endTour();return drawTour(dir)}
    const first=!o.querySelector('.tc')||!o.classList.contains('vis');if(first){o.innerHTML='<div class="hole"></div><div class="tc sm"><div class="tci"></div></div>';o.className='on'}
    const hole=o.querySelector('.hole'),tc=o.querySelector('.tc'),ci=tc.querySelector('.tci');
-   const fill=()=>{ci.innerHTML=`<div class="tcs">${ti+1} / ${tour.steps.length}</div><b>${esc(st.t)}</b><p>${esc(st.d)}</p><div class="tcb"><button data-tskip>Skip</button><span></span>${ti?'<button data-tprev>Back</button>':''}<button class="pri" data-tnext>${ti===tour.steps.length-1?'Done':'Next'}</button></div>`};
+   const fill=()=>{const sec=tour.steps.filter(x=>x.tab===st.tab),TN={dash:'Dashboard',home:'Site Walk',srp:'SRP',sync:'Sync'};ci.innerHTML=`<div class="tcs">${st.tab?`${TN[st.tab]} · ${sec.indexOf(st)+1} / ${sec.length}`:`${ti+1} / ${tour.steps.length}`}</div><b>${esc(st.t)}</b><p>${esc(st.d)}</p><div class="tcb"><button data-tskip>Skip</button><span></span>${ti?'<button data-tprev>Back</button>':''}<button class="pri" data-tnext>${ti===tour.steps.length-1?'Done':'Next'}</button></div>`};
    const place=()=>{const app=$('#app').getBoundingClientRect(),r=el.getBoundingClientRect(),x=r.left-app.left-6,y=r.top-app.top-6,w=r.width+12,h=r.height+12,below=(r.top-app.top)<app.height*.55,ch=tc.offsetHeight;
      Object.assign(hole.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const ty=below?Math.min(y+h+14,app.height-ch-110):Math.max(12,y-ch-14);tc.style.transform=`translateY(${ty}px)`};
    if(first){fill();el.scrollIntoView({block:'center',behavior:'instant'});hole.style.transition=tc.style.transition='none';place();hole.offsetWidth;hole.style.transition=tc.style.transition='';requestAnimationFrame(()=>o.classList.add('vis'));return}
@@ -2036,7 +2045,7 @@ function showOnb(){si=0;$('#onb').classList.add('on');drawOnb()}
 function drawOnb(){const s=SLIDES[si],art=s.art.includes('${')?Function('return `'+s.art+'`')():s.art;
   $('#onb').innerHTML=`<button class="onbx" data-onbskip>Skip</button><div class="onbart" key="${si}">${art}</div><div class="onbt"><h2>${s.t}</h2><p>${s.d}</p></div>
   <div class="onbf"><div class="onbd">${SLIDES.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join('')}</div><div class="onbb">${si?'<button class="ob2" data-onbprev>Back</button>':''}<button class="ob1" data-onbnext>${si===SLIDES.length-1?'Start using the app':'Next'}</button></div></div>`}
-function endOnb(tourAfter){$('#onb').classList.remove('on');mark('onb');if(tourAfter&&!seen('t2'))setTimeout(()=>startTour(TOUR1,'t2'),350)}
+function endOnb(tourAfter){$('#onb').classList.remove('on');mark('onb');if(tourAfter&&!seen('t3'))setTimeout(()=>startTour(TOUR3,'t3'),350)}
 function helpSteps(){const loaded=B.at>0,walked=A.some(checked)||Object.keys(U).length>0,pendN=A.filter(pend).length;
   const plan=[['Share access with your team','Share menu on the app page › site team as Contributor, backup planner as Editor.',null,null],
    ['Load this week\'s XER',loaded?'Loaded · data date '+dmy(B.dd):'Export › Load new XER. Using the bundled 25/11 data until you do.',loaded,'xer'],
