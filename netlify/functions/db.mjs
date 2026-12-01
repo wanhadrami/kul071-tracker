@@ -6,7 +6,7 @@ export default async req=>{const A=await auth(req);if(!A)return deny();const r=A
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
  if(!path||!/^[A-Za-z0-9_\-.~:@+\/]+$/.test(path))return new Response('bad path',{status:400});
  if(HIDDEN.some(h=>path.startsWith(h)))return new Response('not here',{status:403});
- if((path.startsWith('srpw/')||path==='srpm/master'||path==='srpm/b1')&&!(await elev(req,A)))return new Response('planner PIN',{status:403});
+ if((path.startsWith('srpw/')||path==='srpm/master'||path==='srpm/b1'||path==='srpm/deck')&&!(await elev(req,A)))return new Response('planner PIN',{status:403});
  if(ADMIN_ONLY.some(p=>path.startsWith(p))&&r!=='admin')return new Response('admin only',{status:403});
  if(req.method==='PUT'){const {data}=await req.json();let nt=false;
   const day=o=>new Date(Date.now()+8*36e5+o*864e5).toISOString().slice(0,10),T=day(1);

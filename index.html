@@ -682,7 +682,8 @@ body.walking .totop{bottom:calc(24px + env(safe-area-inset-bottom))}
 .mb{position:relative;height:5px;border-radius:3px;background:var(--soft);margin-top:6px;max-width:150px}.mb i{display:block;height:100%;border-radius:3px;background:var(--navy2)}.mb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--late)}
 .spk{width:64px}@media(max-width:430px){.pst .spk,.pst thead th:nth-child(5){display:none}.pst thead th:nth-child(4){border-radius:0 10px 10px 0}}
 .psl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:8px;font-weight:600}.psl i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}.psl i.a{background:var(--navy2)}.psl i.b{background:var(--late);width:3px;height:10px}
-.slf{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.slf label small{display:block;font-weight:500;opacity:.6}.slf .slr{grid-column:1/-1;margin-bottom:6px;font-weight:500;font-size:13px;height:38px}.slx{display:flex;justify-content:center;align-items:center;margin-top:10px;cursor:pointer}.slt{margin-top:10px;font-weight:800;color:var(--navy2)}
+.slf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.slf label small{display:block;font-weight:500;opacity:.6}.slf .slr{grid-column:1/-1;margin-bottom:6px;font-weight:500;font-size:13px;height:38px}.slz{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin-top:10px}.slz small{font-weight:500;opacity:.6}.sst span{display:block;font-size:11px;font-weight:600;opacity:.65;margin-bottom:3px}.sst div{display:flex;align-items:center;gap:4px}.sst button{flex:0 0 34px;height:38px;border-radius:12px;border:0;background:var(--navy2);color:#fff;font-size:20px;font-weight:700;touch-action:manipulation}.sst .in{min-width:0;height:38px;text-align:center;padding:0}.dkl{display:grid;gap:6px;margin:14px 0}.dki{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;background:color-mix(in srgb,var(--navy2) 6%,transparent);font-size:14px}.dki input{width:20px;height:20px;accent-color:var(--navy2)}.dki em{font-style:normal;font-size:12px;font-weight:700;opacity:.6}.dki em.ok{color:var(--ok);opacity:1}.dki.off{opacity:.55}
+.slx{display:flex;justify-content:center;align-items:center;margin-top:10px;cursor:pointer}.slt{margin-top:10px;font-weight:800;color:var(--navy2)}
 .psf{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.psf span{font-size:11.5px;color:var(--mute)}.psf .in{min-height:44px;padding:8px 10px}
 .fmap{width:100%;height:auto;display:block}.fr{cursor:pointer}.fr:hover rect{filter:brightness(1.06)}
 .fleg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);font-weight:700;margin-top:6px}.fleg .grad{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e7edf8,#18489c)}
@@ -1654,18 +1655,18 @@ const SLZ=[['Zone 1A',1,'LMP 1.4','2026-09-15','2026-09-15','2026-10-01','2026-1
  ['Run 14-19',31,'LMP 2.1 & LMP 1.4','2026-08-24','2026-10-24','2026-10-16','2026-11-10','2026-11-13','2026-11-15'],['Zone 6',14,'LMP 1.4','2026-06-01','2026-10-24','2026-10-23','2026-10-24','2026-11-04','2026-11-05'],['Zone 5',6,'LMP 1.4','2026-06-01','2026-10-01','2026-10-13','2026-10-13','2026-11-06','2026-11-07']];
 const SL0={w:75,f:[1,1,0,0,4,0,2,3,22,9,12,20,3,6],p:[1,1,0,0,2,0,2,1,11,9,7,20,7,6],c:[0,0,0,0,0,0,0,0,10,0,0,0,4,6],fc:'30 Nov-26',
  r:['Pending LMP delivery','Pending LMP delivery','No Lighting pole in that area','No Lighting pole in that area','SI to lower down footing level. In progress','No Lighting pole in that area','Pending LMP delivery','','In progress','In progress','Balance 4nos footing pending soil levelling (future expansion area)','','Balance 4nos footing pending soil levelling (island)','']};
-const SLWT={f:.6,p:.2,c:.2};let SLW={};
+const SLWT={f:.6,p:.2,c:.2};let SLW={},SLM={};
 function slGet(w){for(let k=w;k>w-60;k--)if(SLW['W'+k])return SLW['W'+k];return SL0}
 function slAct(v){const T=SLZ.reduce((x,z)=>x+z[1],0);return Object.entries(SLWT).reduce((x,[k,wt])=>x+wt*v[k].reduce((a,b)=>a+b,0)/T,0)*100}
 function slSheet(){const w=sWeek(cutMax()),c=slGet(w);
  $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting · W${w}</h3><div class="sub">Edit installed quantity per zone. Weight: footing 60% · pole 20% · cable 20%.</div>
  <label class="ghost slx">Fill from Excel<input type="file" accept=".xlsx,.xls" id="slXl" hidden></label>
- <div class="slf"><span></span><span>Footing</span><span>Pole</span><span>Cable</span>${SLZ.map((z,i)=>z[1]?`<label>${esc(z[0])}<small>of ${z[1]}</small></label>${['f','p','c'].map(k=>`<input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" value="${c[k][i]}">`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
+ <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} poles</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
- <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save street lighting</button><button class="ghost" data-cancelsheet>Cancel</button>`;
+ <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save street lighting</button>${SLM.id?`<button class="ghost" data-slxl>Download Excel (your file)</button>`:''}<button class="ghost" data-cancelsheet>Cancel</button>`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
  const tot=()=>{const v=slRead();$('#slTot').textContent=v.bad?'':`Actual ${slAct(v).toFixed(0)}% · last week ${slAct(slGet(w-1)).toFixed(0)}%`};$('#sheet').addEventListener('input',e=>{if(e.target.matches('[data-slq]'))tot()});tot();
- $('#slXl').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const n=await slXl(f);$('#slErr').textContent=n?'':'No zone rows found in that file';if(n){tot();toast(`${n} zones filled – check, then Save`)}}})}
+ $('#slXl').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const n=await slXl(f);$('#slErr').textContent=n?'':'No zone rows found in that file';if(n){tot();toast(`${n} zones filled – check, then Save`);if(assets&&db)try{const r=await assets.upload(new File([f],f.name,{type:f.type||'application/octet-stream'}));SLM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('slm/master').set(SLM)}catch(e){}}}})}
 // Site_Lighting_Summary.xlsx: newest sheet (not "template"); rows by Area name; installed at Area+3 (footing), +7 (pole), +11 (cable); remark +15
 async function slXl(f){if(typeof XLSX==='undefined'){toast('Excel library did not load');return 0}
  const wb=XLSX.read(await f.arrayBuffer()),nm=wb.SheetNames.filter(x=>!/template/i.test(x)).pop()||wb.SheetNames[0],R=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:''}),key=x=>String(x).replace(/\s+/g,'').toLowerCase();let n=0;
@@ -1674,16 +1675,133 @@ function slRead(){const o={f:[],p:[],c:[],r:[],bad:''};SLZ.forEach((z,i)=>{for(c
 async function slSave(){const w=sWeek(cutMax()),v=slRead();if(v.bad){$('#slErr').textContent=v.bad;return}delete v.bad;
  const doc={...v,w,fc:$('#sl_fc').value.trim(),by:me||'',at:Date.now()};SLW['W'+w]=doc;closeSheet();
  if(db){try{await db.doc('slw/W'+w).set(doc);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`)}catch(e){toast('Not saved – try again')}}}
-// one zip for Claude: pack.json (P6 WBS %, street lighting) + latest SRP Excel
-async function slPack(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
- const w=sWeek(cutMax()),z=new JSZip();toast('Building pack…');
- z.file('pack.json',JSON.stringify({w,cut:cutMax(),made:new Date().toISOString(),srpExported:!!SG[w],
-  p6:{dd:B.dd,ov:ovP(B.dd),rows:rptRows().map(r=>({n:r.lv||'CONSTRUCTION',pl:r.pl,p6:r.p6}))},
-  sl:{zones:SLZ,wt:SLWT,now:slGet(w),prev:slGet(w-1)}},null,1));
- try{if(SM.id){const b=await getBlob(SM.id);if(b)z.file(SM.name||'srp.xlsx',b)}}catch(e){}
- const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'});
- try{await dl.save({filename:`KUL071_W${w}_pack.zip`,data});toast(SG[w]?`Pack W${w} ready`:`Pack ready · SRP W${w} not exported yet`)}catch(e){toast('Download failed')}}
+/* Weekly slides: checklist -> PPTX built in the phone from the planner's slide template (KUL071 KM-PMX weekly meeting).
+   Slides are found by their text, so the template can change slide order. Uses globals from index.html. */
+let DK={};
+const DKS=[ // id, label, slide text marker (lower case)
+ ['sl','Street lighting',t=>t.includes('street lighting')||t.includes('site overall layout')],
+ ['gfa','GF ACMV',t=>t.includes('ground floor acmv')],['gfe','GF Electrical',t=>t.includes('ground floor - electrical')],
+ ['ffa','FF ACMV',t=>t.includes('1st floor acmv')],['ffe','FF Electrical',t=>t.includes('1st floor electrical')],
+ ['p6','P6 progress summary',t=>t.includes('summary site progress romp')||t.includes('progress summary romp')],
+ ['mp','Manpower',t=>t.includes('manpower')]];
+const DKD=['Documentation (SD/MSA/WMS)','Testing & Commissioning','QAQC','Commercial','Issue / Concern'];
+const dkW=()=>sWeek(cutMax());
+function dkReady(id){const w=dkW();if(id==='sl')return!!SLW['W'+w];if(id==='p6')return!!B.dd&&B.dd>=addD(cutMax(),-7);if(id==='mp')return false;
+ const s=SRP.find(x=>x.k===id);return!!SG[w]||s.rows.some(([r])=>soG(id+r,w))}
+function dkSheet(){const w=dkW();
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Weekly slides · W${w}</h3><div class="sub">Ticked = data ready this week. Tick any other slide to generate it in advance.</div>
+ ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Upload last week\'s deck below.':' Ask the planner to upload it.'}</div>`}
+ <div class="dkl">${DKS.map(([id,l])=>{const r=dkReady(id);return`<label class="dki"><input type="checkbox" data-dk="${id}" ${r?'checked':''}><b>${l}</b><em class="${r?'ok':''}">${r?'Ready':'Not yet'}</em></label>`}).join('')}
+ <label class="dki"><input type="checkbox" data-dkx ${dkReady('sl')&&SLM.id?'checked':''}><b>Street lighting Excel (your file)</b><em class="${SLM.id?'ok':''}">${SLM.id?(dkReady('sl')?'Ready':'Last week qty'):'Fill from Excel once'}</em></label>
+ ${DKD.map(l=>`<div class="dki off"><span></span><b>${l}</b><em>Belum ada untuk W${w}</em></div>`).join('')}</div>
+ <button class="save" data-dkgo>Generate</button>
+ ${canAdmin?`<label class="ghost slx">${DK.id?'Replace':'Upload'} slide template<input type="file" accept=".pptx" id="dkUp" hidden></label>${DK.name?`<div class="dhint">Template: ${esc(DK.name)}</div>`:''}`:''}
+ <button class="ghost" data-cancelsheet>Cancel</button>`;
+ $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
+ $('#dkUp')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!assets)return;toast('Uploading template…');
+  try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));DK={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('srpm/deck').set(DK);toast('Template saved');dkSheet()}catch(e){toast('Upload failed – planner PIN needed')}})}
 
+/* ---- xml helpers ---- */
+const dkM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dkT=n=>[...n.getElementsByTagName('a:t')].map(x=>x.textContent).join('');
+function dkSet(tc,v){const d=tc.ownerDocument,P=[...tc.getElementsByTagName('a:p')];if(!P.length)return;const p=P[0];P.slice(1).forEach(x=>x.remove());
+ const R=[...p.getElementsByTagName('a:r')];let r=R[0];R.slice(1).forEach(x=>x.remove());
+ if(!r){r=d.createElementNS(p.namespaceURI,'a:r');const e=p.getElementsByTagName('a:endParaRPr')[0];if(e){const rp=d.createElementNS(p.namespaceURI,'a:rPr');for(const a of e.attributes)rp.setAttribute(a.name,a.value);for(const c of e.childNodes)rp.appendChild(c.cloneNode(true));r.appendChild(rp)}r.appendChild(d.createElementNS(p.namespaceURI,'a:t'));p.insertBefore(r,e||null)}
+ r.getElementsByTagName('a:t')[0].textContent=v==null?'':String(v)}
+const dkRows=tb=>[...tb.children].filter(x=>x.tagName==='a:tr'),dkCells=tr=>[...tr.children].filter(x=>x.tagName==='a:tc');
+const dkK=s=>String(s).replace(/\s+/g,'').toLowerCase();
+const dkDt=s=>{if(!s)return'';const d=new Date(s+'T00:00');return`${d.getDate()}-${dkM[d.getMonth()]}-${String(d.getFullYear()).slice(2)}`};
+const dkSD=s=>{const d=new Date(s+'T00:00');return`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`};
+const dkP=(x,n=2)=>(x*100).toFixed(n)+'%',dkDays=(a,b)=>(Date.parse(b)-Date.parse(a))/864e5;
+const dkD2=s=>{const d=new Date(s+'T00:00');return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(2)}`};
+function dkRoll(doc,cut,w){const mp=new Date(addD(cut,-7)+'T00:00'),sl=addD(cut,-1),cv=new Date(cut+'T00:00');
+ for(const p of doc.getElementsByTagName('a:p')){const T=[...p.getElementsByTagName('a:t')];if(!T.length)continue;const o=T.map(x=>x.textContent).join('');
+  let n=o.replace(/(Street Lighting as of )\d{1,2}\/\d{1,2}\/\d{2}( \(W)\d+(\))/i,`$1${dkD2(sl)}$2${w}$3`)
+   .replace(/(as of )\d{1,2}\/\d{1,2}\/\d{2}( \(W)\d+(\))/i,(m,a,b,c)=>/street lighting/i.test(o)?m:`${a}${dkD2(cut)}${b}${w}${c}`)
+   .replace(/(Total Manpower as of )\d{1,2} \w{3} \d{4}/,`$1${mp.getDate()} ${dkM[mp.getMonth()]} ${mp.getFullYear()}`)
+   .replace(/KUL 071 \(W\d+\)/,`KUL 071 (W${w})`).replace(/^\d{1,2} [A-Z]{3} \d{4}$/,`${String(cv.getDate()).padStart(2,'0')} ${dkM[cv.getMonth()].toUpperCase()} ${cv.getFullYear()}`);
+  if(n!==o){T[0].textContent=n;T.slice(1).forEach(x=>x.textContent='')}}}
+
+/* ---- fillers ---- */
+function dkSL(doc,w,cut){const now=slGet(w),prev=slGet(w-1),T=SLZ.reduce((x,z)=>x+z[1],0),pc=x=>Math.round(x*100)+'%';
+ const plan=d=>{const f=(a,b)=>d>=b?1:d<a?0:(dkDays(a,d)+1)/(dkDays(a,b)+1);return SLZ.reduce((x,z)=>x+(z[1]?z[1]*(.6*f(z[3],z[4])+.2*f(z[5],z[6])+.2*f(z[7],z[8])):0),0)/T};
+ for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
+  if(txt.includes('Summary Progress')){const sd=addD(cut,-1),pd=addD(sd,-7),put=(l,a,b)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){dkSet(dkCells(r)[1],a);dkSet(dkCells(r)[2],b)}};
+   dkSet(dkCells(R[0])[1],`As of (${dkD2(pd)})`);dkSet(dkCells(R[0])[2],`As of (${dkD2(sd)})`);
+   const a0=slAct(prev)/100,a1=slAct(now)/100,p0=plan(pd),p1=plan(sd);put('Plan',pc(p0),pc(p1));put('Actual',pc(a0),pc(a1));put('Delay',pc(a0-p0),pc(a1-p1));put('Forecast',prev.fc||'',now.fc||'')}
+  else if(txt.includes('Footing'))R.forEach(r=>{const C=dkCells(r);if(C.length<17)return;const nm=dkT(C[1]),i=SLZ.findIndex(z=>dkK(z[0])===dkK(nm));
+   if(i>=0&&SLZ[i][1]){const z=SLZ[i];[['f',4],['p',8],['c',12]].forEach(([k,c],j)=>{dkSet(C[c],now[k][i]);dkSet(C[c+1],pc(now[k][i]/z[1]));dkSet(C[c+2],dkSD(z[3+2*j]));dkSet(C[c+3],dkSD(z[4+2*j]))});dkSet(C[16],now.r[i]||'')}
+   if(dkK(nm)==='total'){dkSet(C[2],T);[['f',4,.6],['p',8,.2],['c',12,.2]].forEach(([k,c,wt])=>{const s=now[k].reduce((a,b)=>a+b,0);dkSet(C[c],s);dkSet(C[c+1],pc(wt*s/T))})}})}}
+function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl=(a,b)=>cut>=b?1:cut<=a?0:dkDays(a,cut)/dkDays(a,b);
+ const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
+ const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
+ const WT=[.5,.3,.2],oP=WT.reduce((x,t,i)=>x+t*sum[i].p,0),oA=WT.reduce((x,t,i)=>x+t*sum[i].a,0);
+ for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
+  if(txt.includes('Summary Progress')&&R.length<8){const put=(l,v)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);dkSet(C[1],dkT(C[2])||dkT(C[1]));dkSet(C[2],v)}};
+   const h=R.find(r=>dkT(r).includes('As of'));if(h){const C=dkCells(h);dkSet(C[1],dkT(C[2]).includes('As of')?dkT(C[2]):dkT(C[1]));dkSet(C[2],`As of (${dkD2(cut)})`)}
+   put('Plan',dkP(oP));put('Actual',dkP(oA));put('Delay',dkP(oA-oP));const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
+  if(!txt.includes('1st Fix'))continue;
+  const hi=R.findIndex(r=>/Actual Progress %/.test(dkT(r))),H=dkCells(R[hi]).map(dkT),wi=R.findIndex(r=>dkCells(r).some(c=>dkT(c).trim()==='50%'));
+  const G=['50%','30%','20%'].map(x=>dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
+  const m=R.findIndex(r=>/ROMP\s*3\s*&\s*4/i.test(dkT(dkCells(r)[1]||r)));if(m<0||G.some(g=>g<0)||PC.some(c=>c<0))continue;
+  const old=R.slice(m+1).filter(r=>dkT(dkCells(r)[1]).trim()),proto=old[0];if(!proto)continue;const keep={};old.forEach(r=>keep[dkK(dkT(dkCells(r)[1]))]=r);
+  const n0=+dkT(dkCells(R[m-1])[0])||0,MC=dkCells(R[m]);[0,1,2].forEach(i=>{dkSet(MC[PC[i]],dkP(sum[i].p));dkSet(MC[PC[i]+1],dkP(sum[i].a));dkSet(MC[PC[i]+2],dkP(sum[i].a-sum[i].p))});
+  let at=R[m];items.forEach((o,j)=>{const src=keep[dkK(o.area)],tr=(src||proto).cloneNode(true),C=dkCells(tr);
+   dkSet(C[0],n0+j+1);dkSet(C[1],o.area);dkSet(C[2],dkDt(o.P[0][0]));dkSet(C[3],dkDt(o.P[2][1]));if(!src){dkSet(C[4],'');dkSet(C[5],'')}
+   [0,1,2].forEach(i=>{const g=G[i];dkSet(C[g],dkDt(o.P[i][0]));dkSet(C[g+1],dkDt(o.P[i][1]));if(!src){dkSet(C[g+2],'');dkSet(C[g+3],'')}
+    dkSet(C[PC[i]],dkP(o.p[i]));dkSet(C[PC[i]+1],dkP(o.v[i]));dkSet(C[PC[i]+2],dkP(o.v[i]-o.p[i]))});
+   dkSet(C[last],dkP(WT.reduce((x,t,i)=>x+t*o.v[i],0)));at.after(tr);at=tr});old.forEach(r=>r.remove())}}
+function dkP6(doc){const R6=rptRows(),ov=ovP(B.dd),f=x=>x.toFixed(2)+'%';
+ for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
+  const x=/KUL071|BASELINE/.test(l)?(ov&&{p:ov.p,c:ov.c,v:ov.v}):(o=>o&&o.pl!=null?{p:o.pl,c:o.p6,v:o.p6-o.pl}:null)(R6.find(o=>(o.lv||'CONSTRUCTION')===l.trim()));
+  if(x){dkSet(C[1],f(x.p));dkSet(C[2],f(x.c));dkSet(C[3],f(x.v))}})}
+
+/* ---- build ---- */
+async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
+ const sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk)),wx=$('[data-dkx]')?.checked;if(wx)await slExcel(dkW());if(!sel.size){if(!wx)toast('Tick at least one item');else closeSheet();return}if(!DK.id)return toast('No slide template yet');
+ const w=dkW(),cut=cutMax();toast('Building slides…');
+ try{const buf=await getBlob(DK.id);if(!buf)return toast('Template missing on the server – upload it again');const z=await JSZip.loadAsync(buf),X=new DOMParser(),S=new XMLSerializer(),hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const pres=X.parseFromString(await z.file('ppt/presentation.xml').async('string'),'application/xml'),rels=X.parseFromString(await z.file('ppt/_rels/presentation.xml.rels').async('string'),'application/xml'),ct=X.parseFromString(await z.file('[Content_Types].xml').async('string'),'application/xml');
+  const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')];
+  let i=0,mp=0,dept=0,srp=['gfa','gfe','ffa','ffe'].some(k=>sel.has(k));
+  for(const sid of ids){i++;const rel=tgt(sid.getAttribute('r:id')),path='ppt/'+rel.getAttribute('Target').replace(/^\/?ppt\//,''),doc=X.parseFromString(await z.file(path).async('string'),'application/xml'),t=dkT(doc).toLowerCase();
+   let sec=i===1||t.includes('table of contents')?'keep':(DKS.find(([,,m])=>m(t))||[])[0]||(t.includes('shell 1')&&srp?'keep':null);
+   if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
+   if(sec!=='keep'&&!sel.has(sec)){sid.remove();rel.remove();z.remove(path);z.remove(path.replace('slides/','slides/_rels/')+'.rels');[...ct.getElementsByTagName('Override')].filter(o=>o.getAttribute('PartName')==='/'+path).forEach(o=>o.remove());continue}
+   if(sec==='sl')dkSL(doc,w,cut);else if(SRP.some(s=>s.k===sec))dkSRP(doc,sec,cut);else if(sec==='p6')dkP6(doc);
+   dkRoll(doc,cut,w);z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
+  z.file('ppt/presentation.xml',hd+S.serializeToString(pres).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('ppt/_rels/presentation.xml.rels',hd+S.serializeToString(rels).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('[Content_Types].xml',hd+S.serializeToString(ct).replace(/^<\?xml[^>]*\?>\s*/,''));
+  const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'}),d=new Date(cut+'T00:00'),fn=`${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getFullYear()).slice(2)}_KM-PMX_Weekly_Meeting_W${w}.pptx`;
+  await dl.save({filename:fn,data:new Blob([data],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})});closeSheet();toast(`W${w} slides ready · ${sel.size} section${sel.size>1?'s':''}`)}
+ catch(e){toast('Could not build slides – '+(e.message||e))}}
+
+
+// recompute cached formula values (iPhone preview does not recalc): SUM, AVERAGE, + - * /, %, shared formulas
+function slCalc(x){const V={},rx=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,SH={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
+ for(const m of x.matchAll(rx)){const i=m[4]||'';if(/t="(s|inlineStr|str)"/.test(m[3])||/<f/.test(i))continue;const v=(i.match(/<v>([^<]*)<\/v>/)||[])[1];if(v!=null&&v!==''&&!isNaN(+v))V[m[1]+m[2]]=+v}
+ const G=r=>V[r.replace(/\$/g,'')]||0,R=(a,b)=>{const[,c1,r1]=a.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),[,c2,r2]=b.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),o=[];for(let c=cn(c1);c<=cn(c2);c++)for(let r=+r1;r<=+r2;r++)o.push(V[cl(c)+r]||0);return o},
+  S=(...a)=>a.flat().reduce((x,y)=>x+y,0),A=(...a)=>{const f=a.flat();return f.length?S(f)/f.length:0};
+ return x.replace(rx,(all,c,r,at,inner)=>{inner=inner||'';const fm=inner.match(/<f([^>]*?)(?:\/>|>([^<]*)<\/f>)/);if(!fm)return all;let f=fm[2];const si=(fm[1].match(/si="(\d+)"/)||[])[1];
+  if(f&&si!=null)SH[si]={f,r:+r};if(!f&&si!=null&&SH[si])f=SH[si].f.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g,(a,d1,cc,d2,rr)=>d2?a:d1+cc+(+rr+(+r-SH[si].r)));if(!f)return all;
+  let v;try{v=Function('G','R','S','A','return '+f.replace(/(\$?[A-Z]+\$?\d+)(?::(\$?[A-Z]+\$?\d+))?/g,(a,p,q)=>q?`R("${p}","${q}")`:`G("${p}")`).replace(/(\d+(?:\.\d+)?|\))%/g,'$1/100').replace(/\bSUM\(/g,'S(').replace(/\bAVERAGE\(/g,'A('))(G,R,S,A)}catch(e){return all}
+  if(!isFinite(v))return all;V[c+r]=v;const nv=`<v>${+v.toFixed(12)}</v>`,ni=/<v>[^<]*<\/v>/.test(inner)?inner.replace(/<v>[^<]*<\/v>/,nv):inner.replace(fm[0],fm[0]+nv);
+  return`<c r="${c}${r}"${at.replace(/\s+t="[^"]*"/,'')}>${ni}</c>`})}
+// native Site_Lighting_Summary.xlsx: write this week's quantities into the planner's own file (newest sheet, not "template"); formulas recalc on open
+async function slExcel(w){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!SLM.id)return toast('Use "Fill from Excel" once so the app keeps your street lighting file');
+ const v=slGet(w),buf=await getBlob(SLM.id);if(!buf)return toast('Street lighting file missing – fill from Excel again');const z=await JSZip.loadAsync(buf);
+ const wb=await z.file('xl/workbook.xml').async('string'),rels=await z.file('xl/_rels/workbook.xml.rels').async('string');
+ const sh=[...wb.matchAll(/<sheet [^>]*?name="([^"]*)"[^>]*?r:id="([^"]+)"/g)].filter(m=>!/template/i.test(m[1])).pop();if(!sh)return toast('No week sheet in the file');
+ const tg=(rels.match(new RegExp('Id="'+sh[2]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+sh[2]+'"')))[1],path='xl/'+tg.replace(/^\/?xl\//,'');
+ const ss=z.file('xl/sharedStrings.xml')?[...(await z.file('xl/sharedStrings.xml').async('string')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>[...m[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(t=>t[1]).join('')):[];
+ let x=await z.file(path).async('string');const key=t=>String(t).replace(/&amp;/g,'&').replace(/\s+/g,'').toLowerCase(),col=(c,k)=>{let n=0;for(const ch of c)n=n*26+ch.charCodeAt(0)-64;n+=k;let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
+ const cells=[...x.matchAll(/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map(m=>({c:m[1],r:m[2],v:/t="s"/.test(m[3])?ss[+((m[4]||'').match(/<v>(\d+)<\/v>/)||[])[1]]:((m[4]||'').match(/<t[^>]*>([^<]*)<\/t>/)||(m[4]||'').match(/<v>([^<]*)<\/v>/)||[])[1]}));
+ let n=0;SLZ.forEach((zz,i)=>{if(!zz[1])return;const a=cells.find(c=>c.v!=null&&key(c.v)===key(zz[0]));if(!a)return;n++;
+  [['f',3],['p',7],['c',11]].forEach(([k,o])=>{[x]=sPut(x,col(a.c,o)+a.r,sNum(v[k][i]))});if(v.r[i])[x]=sPut(x,col(a.c,15)+a.r,sStr(v.r[i]))});
+ const u=cells.find(c=>/update as of/i.test(c.v||'')),dd=new Date(v.at||Date.now()),ds=`${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')}/${dd.getFullYear()}`;
+ if(u)[x]=sPut(x,u.c+u.r,sStr('Update as of: '+ds));if(!n)return toast('Zone names not found in the file');
+ z.file(path,slCalc(x));z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
+ const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'}),fn=`Site_Lighting_Summary_${ds.slice(0,2)}${ds.slice(3,5)}${ds.slice(8)}.xlsx`;
+ await dl.save({filename:fn,data});toast(`${fn} ready`)}
 /* ---------- sync ---------- */
 const xMissing=()=>Object.values(U).filter(u=>u&&u.id&&u.pat&&!u.cx&&!B.acts.some(a=>a.id===u.id));
 function renderSync(){
@@ -1698,7 +1816,7 @@ function renderSync(){
   <div class="ex2">
    <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button><small class="exn">${SG[W0]?'Exported':'Draft'} · cut-off Tue ${dsh(addD(cutMax(),-1))}</small></div>
    <div class="exc"><span class="exl">P6 · W${sWeek(p6Cut())}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button><small class="exn">${AA.filter(p6Pend).length} to P6 · cut-off Tue ${dsh(addD(p6Cut(),-1))}${p6Held()?` · ${p6Held()} held`:''}</small></div>
-   <button class="exs" data-pack>${IX.box}Weekly slides pack</button><button class="exs" data-slopen>${IX.list}Street lighting</button><button class="exs" data-x="out">${IX.list}Outstanding list</button><button class="exs" data-dpdf>${IX.pdf}Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>${IX.share}Share last SRP</button>`:''}
+   <button class="exs" data-dkopen>${IX.box}Weekly slides</button><button class="exs" data-slopen>${IX.list}Street lighting</button><button class="exs" data-x="out">${IX.list}Outstanding list</button><button class="exs" data-dpdf>${IX.pdf}Dashboard PDF</button>${srpOut?`<button class="exs" data-shopen>${IX.share}Share last SRP</button>`:''}
   </div>
   <div class="exh">Import</div>
   <div class="ex2">
@@ -1859,7 +1977,10 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('psedit' in d){psSheet();return}
   if('slopen' in d){slSheet();return}
   if('slsave' in d){slSave();return}
-  if('pack' in d){slPack();return}
+  if('dkopen' in d){dkSheet();return}
+  if('dkgo' in d){dkGo();return}
+  if('slxl' in d){slExcel(sWeek(cutMax()));return}
+  if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
   if('pssave' in d){psSave();return}
   if('dd' in d){const o=chipIx('dd');dD=d.dd;renderDash(1);flowBelow(Math.sign(chipIx('dd')-o));return}
   if(d.romp){const dir=FLRS.indexOf(d.romp)>FLRS.indexOf(romp)?1:-1;if(d.romp===romp)return;romp=d.romp;const s=$('.sw');s.querySelectorAll('.flck:not(.fdk)').forEach(x=>x.remove());$('.sw>i').style.transform=`translateX(${FLRS.indexOf(romp)*100}%)`;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.romp===romp));vib(6);const out=document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2');if(!RM.matches)out.forEach(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}));
@@ -2355,6 +2476,8 @@ async function boot(){
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
   db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
+  db.doc('srpm/deck').onSnapshot(d=>{DK=d.exists?d.data():{}},()=>{});
+  db.doc('slm/master').onSnapshot(d=>{SLM=d.exists?d.data():{}},()=>{});
   db.collection('slw').onSnapshot(q=>{SLW={};q.docs.forEach(d=>SLW[d.id]=d.data())},()=>{});
   db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
