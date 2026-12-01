@@ -682,7 +682,7 @@ body.walking .totop{bottom:calc(24px + env(safe-area-inset-bottom))}
 .mb{position:relative;height:5px;border-radius:3px;background:var(--soft);margin-top:6px;max-width:150px}.mb i{display:block;height:100%;border-radius:3px;background:var(--navy2)}.mb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--late)}
 .spk{width:64px}@media(max-width:430px){.pst .spk,.pst thead th:nth-child(5){display:none}.pst thead th:nth-child(4){border-radius:0 10px 10px 0}}
 .psl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin-top:8px;font-weight:600}.psl i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}.psl i.a{background:var(--navy2)}.psl i.b{background:var(--late);width:3px;height:10px}
-.slf{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.slf label small{display:block;font-weight:500;opacity:.6}.slf .slr{grid-column:1/-1;margin-bottom:6px;font-weight:500;font-size:13px;height:38px}.slt{margin-top:10px;font-weight:800;color:var(--navy2)}
+.slf{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.slf label small{display:block;font-weight:500;opacity:.6}.slf .slr{grid-column:1/-1;margin-bottom:6px;font-weight:500;font-size:13px;height:38px}.slx{display:flex;justify-content:center;align-items:center;margin-top:10px;cursor:pointer}.slt{margin-top:10px;font-weight:800;color:var(--navy2)}
 .psf{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px;font-size:12.5px;font-weight:700}.psf span{font-size:11.5px;color:var(--mute)}.psf .in{min-height:44px;padding:8px 10px}
 .fmap{width:100%;height:auto;display:block}.fr{cursor:pointer}.fr:hover rect{filter:brightness(1.06)}
 .fleg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);font-weight:700;margin-top:6px}.fleg .grad{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e7edf8,#18489c)}
@@ -1659,11 +1659,17 @@ function slGet(w){for(let k=w;k>w-60;k--)if(SLW['W'+k])return SLW['W'+k];return 
 function slAct(v){const T=SLZ.reduce((x,z)=>x+z[1],0);return Object.entries(SLWT).reduce((x,[k,wt])=>x+wt*v[k].reduce((a,b)=>a+b,0)/T,0)*100}
 function slSheet(){const w=sWeek(cutMax()),c=slGet(w);
  $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting · W${w}</h3><div class="sub">Edit installed quantity per zone. Weight: footing 60% · pole 20% · cable 20%.</div>
+ <label class="ghost slx">Fill from Excel<input type="file" accept=".xlsx,.xls" id="slXl" hidden></label>
  <div class="slf"><span></span><span>Footing</span><span>Pole</span><span>Cable</span>${SLZ.map((z,i)=>z[1]?`<label>${esc(z[0])}<small>of ${z[1]}</small></label>${['f','p','c'].map(k=>`<input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" value="${c[k][i]}">`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
  <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save street lighting</button><button class="ghost" data-cancelsheet>Cancel</button>`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
- const tot=()=>{const v=slRead();$('#slTot').textContent=v.bad?'':`Actual ${slAct(v).toFixed(0)}% · last week ${slAct(slGet(w-1)).toFixed(0)}%`};$('#sheet').addEventListener('input',e=>{if(e.target.matches('[data-slq]'))tot()});tot()}
+ const tot=()=>{const v=slRead();$('#slTot').textContent=v.bad?'':`Actual ${slAct(v).toFixed(0)}% · last week ${slAct(slGet(w-1)).toFixed(0)}%`};$('#sheet').addEventListener('input',e=>{if(e.target.matches('[data-slq]'))tot()});tot();
+ $('#slXl').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const n=await slXl(f);$('#slErr').textContent=n?'':'No zone rows found in that file';if(n){tot();toast(`${n} zones filled – check, then Save`)}}})}
+// Site_Lighting_Summary.xlsx: newest sheet (not "template"); rows by Area name; installed at Area+3 (footing), +7 (pole), +11 (cable); remark +15
+async function slXl(f){if(typeof XLSX==='undefined'){toast('Excel library did not load');return 0}
+ const wb=XLSX.read(await f.arrayBuffer()),nm=wb.SheetNames.filter(x=>!/template/i.test(x)).pop()||wb.SheetNames[0],R=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:''}),key=x=>String(x).replace(/\s+/g,'').toLowerCase();let n=0;
+ SLZ.forEach((z,i)=>{if(!z[1])return;let a=-1;const r=R.find(r=>(a=r.findIndex(x=>key(x)===key(z[0])))>=0);if(!r)return;n++;[['f',3],['p',7],['c',11]].forEach(([k,c])=>{const v=Number(r[a+c]);if(r[a+c]!==''&&Number.isFinite(v))$('#sl_'+k+i).value=v});if(String(r[a+15]).trim())$('#sl_r'+i).value=String(r[a+15]).trim()});return n}
 function slRead(){const o={f:[],p:[],c:[],r:[],bad:''};SLZ.forEach((z,i)=>{for(const k of['f','p','c']){const v=z[1]?+($('#sl_'+k+i).value||0):0;if(!Number.isInteger(v)||v<0||v>z[1])o.bad=`${z[0]}: ${k==='f'?'footing':k==='p'?'pole':'cable'} must be 0–${z[1]}`;o[k].push(v)}o.r.push(z[1]?$('#sl_r'+i).value.trim():SL0.r[i])});return o}
 async function slSave(){const w=sWeek(cutMax()),v=slRead();if(v.bad){$('#slErr').textContent=v.bad;return}delete v.bad;
  const doc={...v,w,fc:$('#sl_fc').value.trim(),by:me||'',at:Date.now()};SLW['W'+w]=doc;closeSheet();

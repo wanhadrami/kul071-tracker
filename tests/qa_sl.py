@@ -19,3 +19,13 @@ async def main():
     print('zip',z.namelist(),'w',pk['w'],'p6 rows',[r['n'] for r in pk['p6']['rows']],'sl c8',pk['sl']['now']['c'][8],'errs',pg.errs)
     await br.close()
 asyncio.run(main())
+async def xl():
+  async with async_playwright() as p:
+    br=await p.chromium.launch();pg=await page(br,Store());await J(pg,"goTab('sync')");await pg.wait_for_timeout(400)
+    import openpyxl;wb=openpyxl.load_workbook(os.environ.get('SL_XLSX','/tmp/sl.xlsx'),data_only=True)
+    rows={n:[[('' if c is None else (c if isinstance(c,(int,float,str)) else str(c))) for c in r] for r in wb[n].iter_rows(min_row=1,values_only=True)] for n in wb.sheetnames}
+    # stub SheetJS (CDN is blocked in tests): same shape as XLSX.read + sheet_to_json(header:1)
+    await pg.evaluate("R=>{window.XLSX={read:()=>({SheetNames:Object.keys(R),Sheets:R}),utils:{sheet_to_json:s=>s}}}",rows)
+    await pg.click('[data-slopen]');await pg.set_input_files('#slXl',os.environ.get('SL_XLSX','/tmp/sl.xlsx'));await pg.wait_for_timeout(800)
+    print('xl fill',await pg.text_content('#slTot'),await pg.input_value('#sl_c12'),await pg.input_value('#sl_r12'),pg.errs);await br.close()
+if os.environ.get('SL_XLSX') or os.path.exists('/tmp/sl.xlsx'):asyncio.run(xl())
