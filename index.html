@@ -1746,7 +1746,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
    const pc=addD(cut,-7),pv=SG[sWeek(pc)]?.v,pP=WT.reduce((x,t,i)=>x+t*wm(i,o=>pl2(o.P[i],pc)),0),pA=pv?WT.reduce((x,t,i)=>x+t*wm(i,o=>(pv[k+o.r]||o.v)[i]),0):null;
    const h=R.find(r=>dkT(r).includes('As of'));if(h){const C=dkCells(h);dkSet(C[1],`As of (${dkD2(pc)})`);dkSet(C[2],`As of (${dkD2(cut)})`)}
    const put2=(l,a,b)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);if(a!=null)dkSet(C[1],a);dkSet(C[2],b)}};
-   put2('Plan',dkP(pP),dkP(oP));put2('Actual',pA==null?null:dkP(pA),dkP(oA));put2('Delay',pA==null?null:dkP(pA-pP),dkP(oA-oP));const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
+   put2('Plan',dkP(pP),dkP(oP));put2('Actual',pA==null?'–':dkP(pA),dkP(oA));put2('Delay',pA==null?'–':dkP(pA-pP),dkP(oA-oP)); /* no saved SRP for last week -> no actual/delay; never mix weeks */const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
   if(!txt.includes('1st Fix'))continue;
   const hi=R.findIndex(r=>/Actual Progress %/.test(dkT(r))),H=dkCells(R[hi]).map(dkT),wi=R.findIndex(r=>dkCells(r).some(c=>dkT(c).trim()==='50%'));
   const G=['50%','30%','20%'].map(x=>dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
