@@ -1796,7 +1796,7 @@ function stStyle(doc,sec){
    const G=[...tb.getElementsByTagName('a:gridCol')],g=160000;if(G.length>16){G[1].setAttribute('w',+G[1].getAttribute('w')+g);G[16].setAttribute('w',+G[16].getAttribute('w')-g)}
    stTable(tb,2,{pad:27432})}
   else if(all.includes('1st Fix')){let R2=dkRows(tb);const a=dkCells(R2[2]),w=dkCells(R2[3]);
-   if(dkT(a[6]).trim()==='b'&&/%$/.test(dkT(w[6]).trim())){a.forEach((c,i)=>{const x=dkT(c).trim(),y=dkT(w[i]).trim();if(x&&y)dkSet(c,`${x} · ${y}`)});stDelRow(tb,3);R2=dkRows(tb)}
+   if(dkT(a[6]).trim()==='b'&&/%$/.test(dkT(w[6]).trim())){stDelRow(tb,3);  /* drop the fix-weight row (internal) */R2=dkRows(tb)}
    const H=dkCells(R2[3]).map(dkT),vc=H.map((h,i)=>/Variance/.test(h)?i:-1).filter(i=>i>=0),m=R2.findIndex(r=>/ROMP\s*3\s*&\s*4/i.test(dkT(dkCells(r)[1]||r))),last=H.length-1;
    R2.forEach((tr,ri)=>dkCells(tr).forEach(tc=>{const t=dkT(tc).trim();if(ri>=4&&/^-?\d+%$/.test(t))dkSet(tc,parseFloat(t).toFixed(2)+'%')}));
    stTable(tb,4,{vc,grey:m,amber:m,pad:18288});
