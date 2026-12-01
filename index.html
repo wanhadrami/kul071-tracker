@@ -1686,7 +1686,7 @@ const DKS=[ // id, label, slide text marker (lower case)
  ['gfa','GF ACMV',t=>t.includes('ground floor acmv')],['gfe','GF Electrical',t=>t.includes('ground floor - electrical')],
  ['ffa','FF ACMV',t=>t.includes('1st floor acmv')],['ffe','FF Electrical',t=>t.includes('1st floor electrical')],
  ['p6','P6 progress summary',t=>t.includes('summary site progress romp')||t.includes('progress summary romp')],
- ['mp','Manpower',t=>t.includes('manpower')]];
+ ['mp','Manpower (last data – date kept)',t=>t.includes('manpower')]];
 const DKD=['Documentation (SD/MSA/WMS)','Testing & Commissioning','QAQC','Commercial','Issue / Concern'];
 const dkW=()=>sWeek(cutMax());
 function dkReady(id){const w=dkW();if(id==='sl')return!!SLW['W'+w];if(id==='p6')return!!B.dd&&B.dd>=addD(cutMax(),-7);if(id==='mp')return false;
@@ -1723,7 +1723,6 @@ function dkRoll(doc,cut,w){const mp=new Date(addD(cut,-7)+'T00:00'),sl=addD(cut,
  for(const p of doc.getElementsByTagName('a:p')){const T=[...p.getElementsByTagName('a:t')];if(!T.length)continue;const o=T.map(x=>x.textContent).join('');
   let n=o.replace(/(Street Lighting as of )\d{1,2}\/\d{1,2}\/\d{2}( \(W)\d+(\))/i,`$1${dkD2(sl)}$2${w}$3`)
    .replace(/(as of )\d{1,2}\/\d{1,2}\/\d{2}( \(W)\d+(\))/i,(m,a,b,c)=>/street lighting/i.test(o)?m:`${a}${dkD2(cut)}${b}${w}${c}`)
-   .replace(/(Total Manpower as of )\d{1,2} \w{3} \d{4}/,`$1${mp.getDate()} ${dkM[mp.getMonth()]} ${mp.getFullYear()}`)
    .replace(/KUL 071 \(W\d+\)/,`KUL 071 (W${w})`).replace(/^\d{1,2} [A-Z]{3} \d{4}$/,`${String(cv.getDate()).padStart(2,'0')} ${dkM[cv.getMonth()].toUpperCase()} ${cv.getFullYear()}`);
   if(n!==o){T[0].textContent=n;T.slice(1).forEach(x=>x.textContent='')}}}
 
