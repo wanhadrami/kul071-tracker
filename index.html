@@ -1732,14 +1732,17 @@ function dkSL(doc,w,cut){const now=slGet(w),prev=slGet(w-1),T=SLZ.reduce((x,z)=>
   else if(txt.includes('Footing'))R.forEach(r=>{const C=dkCells(r);if(C.length<17)return;const nm=dkT(C[1]),i=SLZ.findIndex(z=>dkK(z[0])===dkK(nm));
    if(i>=0&&SLZ[i][1]){const z=SLZ[i];[['f',4],['p',8],['c',12]].forEach(([k,c],j)=>{dkSet(C[c],now[k][i]);dkSet(C[c+1],pc(now[k][i]/z[1]));dkSet(C[c+2],dkSD(z[3+2*j]));dkSet(C[c+3],dkSD(z[4+2*j]))});dkSet(C[16],now.r[i]||'')}
    if(dkK(nm)==='total'){dkSet(C[2],T);[['f',4,.6],['p',8,.2],['c',12,.2]].forEach(([k,c,wt])=>{const s=now[k].reduce((a,b)=>a+b,0);dkSet(C[c],s);dkSet(C[c+1],pc(wt*s/T))})}})}}
-function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl=(a,b)=>cut>=b?1:cut<=a?0:dkDays(a,cut)/dkDays(a,b);
- const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
+function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=a?0:dkDays(a,d)/dkDays(a,b),pl=(a,b)=>pl2([a,b],cut);
+ const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{r,area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
  const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
  const WT=[.5,.3,.2],oP=WT.reduce((x,t,i)=>x+t*sum[i].p,0),oA=WT.reduce((x,t,i)=>x+t*sum[i].a,0);
  for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
   if(txt.includes('Summary Progress')&&R.length<8){const put=(l,v)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);dkSet(C[1],dkT(C[2])||dkT(C[1]));dkSet(C[2],v)}};
-   const h=R.find(r=>dkT(r).includes('As of'));if(h){const C=dkCells(h);dkSet(C[1],dkT(C[2]).includes('As of')?dkT(C[2]):dkT(C[1]));dkSet(C[2],`As of (${dkD2(cut)})`)}
-   put('Plan',dkP(oP));put('Actual',dkP(oA));put('Delay',dkP(oA-oP));const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
+   // previous column = last week (W-1): plan at last cut, actual from last week's exported SRP if saved
+   const pc=addD(cut,-7),pv=SG[sWeek(pc)]?.v,pP=WT.reduce((x,t,i)=>x+t*wm(i,o=>pl2(o.P[i],pc)),0),pA=pv?WT.reduce((x,t,i)=>x+t*wm(i,o=>(pv[k+o.r]||o.v)[i]),0):null;
+   const h=R.find(r=>dkT(r).includes('As of'));if(h){const C=dkCells(h);dkSet(C[1],`As of (${dkD2(pc)})`);dkSet(C[2],`As of (${dkD2(cut)})`)}
+   const put2=(l,a,b)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);if(a!=null)dkSet(C[1],a);dkSet(C[2],b)}};
+   put2('Plan',dkP(pP),dkP(oP));put2('Actual',pA==null?null:dkP(pA),dkP(oA));put2('Delay',pA==null?null:dkP(pA-pP),dkP(oA-oP));const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
   if(!txt.includes('1st Fix'))continue;
   const hi=R.findIndex(r=>/Actual Progress %/.test(dkT(r))),H=dkCells(R[hi]).map(dkT),wi=R.findIndex(r=>dkCells(r).some(c=>dkT(c).trim()==='50%'));
   const G=['50%','30%','20%'].map(x=>dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
@@ -1756,6 +1759,58 @@ function dkP6(doc){const R6=rptRows(),ov=ovP(B.dd),f=x=>x.toFixed(2)+'%';
   const x=/KUL071|BASELINE/.test(l)?(ov&&{p:ov.p,c:ov.c,v:ov.v}):(o=>o&&o.pl!=null?{p:o.pl,c:o.p6,v:o.p6-o.pl}:null)(R6.find(o=>(o.lv||'CONSTRUCTION')===l.trim()));
   if(x){dkSet(C[1],f(x.p));dkSet(C[2],f(x.c));dkSet(C[3],f(x.v))}})}
 
+/* ---- v3 house style (applied after data fill): modern table look, same structure/data ---- */
+const ST={navy:'142F63',navy2:'18489C',hd2:'1F4A8F',ink:'1F2937',mute:'8A94A6',zeb:'F4F6FA',tint:'E8EEF8',line:'D5DCE8',red:'C62828',green:'1E7D32',amb:'FFF7E0',amb2:'FFFBEF',sec:'DCE5F3',font:'Aptos'};
+const stA='http://schemas.openxmlformats.org/drawingml/2006/main',stE=(d,n,at={})=>{const e=d.createElementNS(stA,'a:'+n);for(const k in at)e.setAttribute(k,at[k]);return e},stKids=(e,n)=>[...e.children].filter(x=>x.tagName==='a:'+n);
+function stFill(d,hex){const f=stE(d,'solidFill');f.appendChild(stE(d,'srgbClr',{val:hex}));return f}
+function stRun(r,o){const d=r.ownerDocument;let p=stKids(r,'rPr')[0];if(!p){p=stE(d,'rPr',{lang:'en-US'});r.insertBefore(p,r.firstChild)}
+ if(o.b!=null)p.setAttribute('b',o.b?'1':'0');if(o.i!=null)p.setAttribute('i',o.i?'1':'0');if(o.sz)p.setAttribute('sz',Math.round(o.sz*100));if(o.spc!=null)p.setAttribute('spc',o.spc);p.setAttribute('u','none');
+ if(o.c){[...p.children].filter(x=>/^a:(solidFill|noFill|gradFill)$/.test(x.tagName)).forEach(x=>x.remove());const ln=stKids(p,'ln')[0];p.insertBefore(stFill(d,o.c),ln?ln.nextSibling:p.firstChild)}
+ stKids(p,'latin').forEach(x=>x.remove());const nx=[...p.children].find(x=>/^a:(ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)$/.test(x.tagName));p.insertBefore(stE(d,'latin',{typeface:ST.font}),nx||null)}
+const stRuns=n=>[...n.getElementsByTagName('a:r')],stSz=r=>+(stKids(r,'rPr')[0]?.getAttribute('sz')||0)/100;
+function stCell(tc,hex,pad){const d=tc.ownerDocument;let p=stKids(tc,'tcPr')[0];if(!p){p=stE(d,'tcPr');tc.appendChild(p)}
+ [...p.children].filter(x=>/^a:(ln[LRTB]|solidFill|noFill|gradFill|pattFill)$/.test(x.tagName)).forEach(x=>x.remove());const first=p.firstChild;
+ for(const s of['L','R','T','B']){const l=stE(d,'ln'+s,{w:'6350'});l.appendChild(stFill(d,ST.line));p.insertBefore(l,first)}p.insertBefore(stFill(d,hex),first);
+ if(pad)for(const a of['marL','marR'])if(+(p.getAttribute(a)??91440)<pad)p.setAttribute(a,pad)}
+const stPct=/^\s*-?\d+(\.\d+)?%\s*$/;
+function stTable(tb,hdr,o={}){const R=dkRows(tb);R.forEach((tr,ri)=>dkCells(tr).forEach((tc,ci)=>{const t=dkT(tc).trim();
+  if(ri<hdr){stCell(tc,ri?ST.hd2:ST.navy,o.pad);stRuns(tc).forEach(r=>stRun(r,{b:1,c:'FFFFFF'}));return}
+  let band=(ri-hdr)%2?ST.zeb:'FFFFFF';if(o.amber!=null&&ri>=o.amber)band=(ri-hdr)%2?ST.amb:ST.amb2;if(o.label&&ci===0)band=ST.tint;stCell(tc,band,o.pad);
+  const col=o.grey!=null&&ri<o.grey?ST.mute:ST.ink,v=stPct.test(t)&&(o.vc||[]).includes(ci)?parseFloat(t):null;
+  stRuns(tc).forEach(r=>stRun(r,v==null?{c:col}:{c:v<0?ST.red:v>0?ST.green:ST.mute,b:v!==0}))}))}
+function stDelRow(tb,d){const R=dkRows(tb);for(let r=0;r<d;r++)dkCells(R[r]).forEach(tc=>{const rs=+(tc.getAttribute('rowSpan')||1);if(r+rs>d){rs-1>1?tc.setAttribute('rowSpan',rs-1):tc.removeAttribute('rowSpan')}});R[d].remove()}
+function stMergeH(tb,r,c,txt){const C=dkCells(dkRows(tb)[r]);C[c].setAttribute('gridSpan','2');C[c+1].setAttribute('hMerge','1');dkSet(C[c],txt);dkSet(C[c+1],'')}
+function stStyle(doc,sec){
+ for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),all=dkT(tb);
+  if(all.includes('Summary Progress')&&R.length<=7){const h=dkT(dkCells(R[0])[0]).trim()?1:2;
+   if(h===2){const C=dkCells(R[0]);if(dkT(C[1]).trim()&&dkT(C[1]).trim()===dkT(C[2]).trim())stMergeH(tb,0,1,dkT(C[1]).trim())}
+   stTable(tb,h,{label:1});dkRows(tb).forEach((tr,ri)=>{if(ri<h)return;const C=dkCells(tr),dl=dkT(C[0]).startsWith('Delay');
+    [1,2].forEach(ci=>{const t=dkT(C[ci]).trim(),v=dl&&stPct.test(t)?parseFloat(t):null;stRuns(C[ci]).forEach(r=>stRun(r,v!=null?{c:v<0?ST.red:ST.green,b:1}:ci===1?{c:ST.mute}:{b:1}))})})}
+  else if(all.includes('Footing')){if(!dkRows(tb)[2]||!dkCells(dkRows(tb)[2]).map(dkT).join('').replace(/[\s ]/g,''))stDelRow(tb,2);
+   const R2=dkRows(tb),c2=dkCells(R2[0])[2];if(!dkT(c2).replace(/[\s ]/g,'')){c2.setAttribute('rowSpan','2');dkCells(R2[1])[2].setAttribute('vMerge','1');dkSet(c2,'Units');stRuns(c2).forEach(r=>stRun(r,{sz:7}))}
+   const G=[...tb.getElementsByTagName('a:gridCol')],g=160000;if(G.length>16){G[1].setAttribute('w',+G[1].getAttribute('w')+g);G[16].setAttribute('w',+G[16].getAttribute('w')-g)}
+   stTable(tb,2,{pad:27432})}
+  else if(all.includes('1st Fix')){let R2=dkRows(tb);const a=dkCells(R2[2]),w=dkCells(R2[3]);
+   if(dkT(a[6]).trim()==='b'&&/%$/.test(dkT(w[6]).trim())){a.forEach((c,i)=>{const x=dkT(c).trim(),y=dkT(w[i]).trim();if(x&&y)dkSet(c,`${x} · ${y}`)});stDelRow(tb,3);R2=dkRows(tb)}
+   const H=dkCells(R2[3]).map(dkT),vc=H.map((h,i)=>/Variance/.test(h)?i:-1).filter(i=>i>=0),m=R2.findIndex(r=>/ROMP\s*3\s*&\s*4/i.test(dkT(dkCells(r)[1]||r))),last=H.length-1;
+   R2.forEach((tr,ri)=>dkCells(tr).forEach(tc=>{const t=dkT(tc).trim();if(ri>=4&&/^-?\d+%$/.test(t))dkSet(tc,parseFloat(t).toFixed(2)+'%')}));
+   stTable(tb,4,{vc,grey:m,amber:m,pad:18288});
+   R2.forEach((tr,ri)=>dkCells(tr).forEach((tc,ci)=>{const dte=/^\d{1,2}-[A-Za-z]{3}(-\d{2})?$/.test(dkT(tc).trim());stRuns(tc).forEach(r=>stRun(r,{sz:dte?5:5.5,spc:-15}));
+    if(ri>=4&&ci===last)stRuns(tc).forEach(r=>stRun(r,{b:1}));if(ri===4||ri===m){stCell(tc,ST.sec,18288);stRuns(tc).forEach(r=>stRun(r,{b:1,c:ST.navy}))}}))}
+  else if(all.includes('% Variance')){stTable(tb,1,{vc:[3]});dkCells(dkRows(tb)[0]).forEach(c=>stRuns(c).forEach(r=>stRun(r,{sz:10})));if(dkRows(tb)[1])dkCells(dkRows(tb)[1]).forEach(c=>stRuns(c).forEach(r=>stRun(r,{b:1})))}}
+ // text boxes
+ const SW=12192000;let nid=900;
+ for(const sp of [...doc.getElementsByTagName('p:sp')]){const tx=sp.getElementsByTagName('p:txBody')[0];if(!tx)continue;const t=dkT(tx).trim().toLowerCase();if(!t)continue;
+  stRuns(tx).forEach(r=>stRun(r,{}));
+  if(t.includes('summary of installation progress')||t.includes('progress summary romp'))stRuns(tx).forEach(r=>stRun(r,{c:ST.navy2,b:1}));
+  const pr=sp.getElementsByTagName('p:spPr')[0],x=pr?.getElementsByTagName('a:off')[0],ex=pr?.getElementsByTagName('a:ext')[0];
+  if(t.startsWith('disclaimer')){stRuns(tx).forEach(r=>{const s=stSz(r);stRun(r,{c:ST.mute,i:1,...(s?{sz:Math.max(7,s-2)}:{})})});const bp=tx.getElementsByTagName('a:bodyPr')[0];bp?.setAttribute('wrap','square');
+   if(x&&ex&&+x.getAttribute('x')+ +ex.getAttribute('cx')>SW-150000)ex.setAttribute('cx',SW-150000-+x.getAttribute('x'))}
+  if((t.startsWith('reason of delay')||t.startsWith('delays due to'))&&pr&&x&&ex){const d=doc;[...pr.children].filter(e=>/^a:(solidFill|noFill|ln)$/.test(e.tagName)).forEach(e=>e.remove());
+   const geom=[...pr.children].find(e=>/^a:(prstGeom|custGeom)$/.test(e.tagName));const at=geom?geom.nextSibling:null;pr.insertBefore(stFill(d,'F4F6FA'),at);const ln=stE(d,'ln',{w:'9525'});ln.appendChild(stFill(d,ST.line));pr.insertBefore(ln,at?.nextSibling??null);
+   const P='http://schemas.openxmlformats.org/presentationml/2006/main',acc=new DOMParser().parseFromString(`<p:sp xmlns:p="${P}" xmlns:a="${stA}"><p:nvSpPr><p:cNvPr id="${nid++}" name="Accent"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x.getAttribute('x')}" y="${x.getAttribute('y')}"/><a:ext cx="38100" cy="${ex.getAttribute('cy')}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${ST.navy2}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`,'application/xml').documentElement;
+   sp.parentNode.insertBefore(d.importNode(acc,true),sp.nextSibling)}}}
+
 /* ---- build ---- */
 async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
  const sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk)),wx=$('[data-dkx]')?.checked;if(wx)await slExcel(dkW());if(!sel.size){if(!wx)toast('Tick at least one item');else closeSheet();return}if(!DK.id)return toast('No slide template yet');
@@ -1769,7 +1824,7 @@ async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did n
    if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
    if(sec!=='keep'&&!sel.has(sec)){sid.remove();rel.remove();z.remove(path);z.remove(path.replace('slides/','slides/_rels/')+'.rels');[...ct.getElementsByTagName('Override')].filter(o=>o.getAttribute('PartName')==='/'+path).forEach(o=>o.remove());continue}
    if(sec==='sl')dkSL(doc,w,cut);else if(SRP.some(s=>s.k===sec))dkSRP(doc,sec,cut);else if(sec==='p6')dkP6(doc);
-   dkRoll(doc,cut,w);z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
+   dkRoll(doc,cut,w);if(sec!=='keep'&&sec!=='mp')try{stStyle(doc,sec)}catch(e){console.warn('style',e)}z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
   z.file('ppt/presentation.xml',hd+S.serializeToString(pres).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('ppt/_rels/presentation.xml.rels',hd+S.serializeToString(rels).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('[Content_Types].xml',hd+S.serializeToString(ct).replace(/^<\?xml[^>]*\?>\s*/,''));
   const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'}),d=new Date(cut+'T00:00'),fn=`${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getFullYear()).slice(2)}_KM-PMX_Weekly_Meeting_W${w}.pptx`;
   await dl.save({filename:fn,data:new Blob([data],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})});closeSheet();toast(`W${w} slides ready · ${sel.size} section${sel.size>1?'s':''}`)}
