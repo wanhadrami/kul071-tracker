@@ -15,6 +15,8 @@ async def main():
     for k in ['gfa','gfe','ffa','ffe','p6']:
       e=await pg.query_selector(f'[data-dk="{k}"]')
       if not await e.is_checked():await e.check()
+    await pg.click('.dkp summary');await pg.fill('#dkP6t','KUL071 Draft Baseline Rev.3 (Romp3 & Romp 4)\t73.39%\t70.60%\t-3.31%\nCONSTRUCTION\t67.20%\t72.33%\t4.20%\nGROUND FLOOR\t73.07%\t74.04%\t0.78%\nFIRST FLOOR\t53.42%\t71.93%\t16.53%\nROOF FLOOR\t98.62%\t87.00%\t-11.62%')
+    print('p6 hint',await pg.text_content('#dkP6h'))
     async with pg.expect_download(timeout=60000) as d:await pg.click('[data-dkgo]')
     out=await (await d.value).path();open('/tmp/gen.pptx','wb').write(open(out,'rb').read());print('file',(await d.value).suggested_filename,'errs',pg.errs)
     await br.close()
