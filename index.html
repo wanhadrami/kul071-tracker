@@ -1812,11 +1812,13 @@ async function mpExcel(w){const sv=MPW['W'+w];if(!sv)return toast('Save the week
  let x=await z.file(path).async('string');const mon=new Date(sv.peak+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}).toLowerCase().replace('sept','sep');let col=null;
  for(const m of x.matchAll(/<c r="([A-Z]+)7"[^>]*t="s"[^>]*><v>(\d+)<\/v><\/c>/g)){const l=(ss[+m[2]]||'').trim().toLowerCase().replace('sept','sep').replace(/\s+/g,' ');if(l.startsWith('actual')&&l.endsWith(mon))col=m[1]}
  if(!col)return toast('Column "Actual '+mon+'" not found');
- MPC.forEach(([k,,r])=>{[x]=sPut(x,col+r,sNum(+sv.v[k]||0),{formula:true})});
+ /* month column = the week with the highest peak so far in that month (up to this week) */
+ const mk=sv.peak.slice(0,7),best=Object.values(MPW).filter(o=>o.peak&&o.peak.slice(0,7)===mk&&o.w<=w).sort((p,q)=>mpTot(q.v)-mpTot(p.v)||p.w-q.w)[0]||sv;
+ MPC.forEach(([k,,r])=>{[x]=sPut(x,col+r,sNum(+best.v[k]||0),{formula:true})});
  x=x.replace(/(<c r="([A-Z]+)42"[^>]*><f t="shared" ref="[^"]+" si="\d+">)([^<]*)(<\/f>)/g,(a,b,c,f,e)=>f.includes(c+'36')?a:b+f+'+'+c+'36'+e);/* TOTAL counts DWISOLAR */
  x=slCalc(x);z.file(path,x);await xlCharts(z,sh[1],x);z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
  const dd=new Date(sv.at),ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getFullYear()).slice(2)}`,fn=(MPM.name||'Resource_Histogramme.xlsx').replace(/_(Actual|Plan)_[\d.]+\.xlsx$|\.xlsx$/i,'')+`_Actual_${ds}.xlsx`;
- await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(`${fn} ready`)}
+ await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(best===sv?`${fn} ready`:`${fn} ready · ${mon} uses W${best.w} (highest peak this month)`)}
 /* ---- department slides: PDF pages or photos -> pictures, one per slide ---- */
 function pdfJS(){return pdfJS.p||(pdfJS.p=new Promise((res,rej)=>{const s=document.createElement('script'),B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';s.src=B+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>{pdfJS.p=null;rej(new Error('PDF tool did not load – check signal'))};document.head.appendChild(s)}))}
 async function pdfPages(f){const L=await pdfJS(),d=await L.getDocument({data:await f.arrayBuffer()}).promise,out=[];
