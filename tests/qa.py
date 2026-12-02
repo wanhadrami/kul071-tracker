@@ -27,11 +27,11 @@ class Store:
       if q.method=='GET':return await route.fulfill(body=json.dumps({k:v for k,v in s.d.items() if not k.startswith('xerw/')}),content_type='application/json')
       if q.method=='PUT':
         b=json.loads(q.post_data);
-        if any(b['path'].startswith(p) for p in s.fail):return await route.fulfill(status=500,body='fail')
+        if any(b['path'].startswith(p) for p in s.fail):return await route.fulfill(status=403,body='fail')
         s.d[b['path']]=b['data'];return await route.fulfill(body='{"ok":true}',content_type='application/json')
       if q.method=='DELETE':
         p=u.split('path=')[1];import urllib.parse;p=urllib.parse.unquote(p)
-        if any(p.startswith(x) for x in s.fail):return await route.fulfill(status=500,body='fail')
+        if any(p.startswith(x) for x in s.fail):return await route.fulfill(status=403,body='fail')
         s.d.pop(p,None);return await route.fulfill(body='{"ok":true}',content_type='application/json')
     if '/api/photo' in u and q.method=='POST':
       k='u%d'%len(s.blobs);s.blobs[k]=q.post_data_buffer;return await route.fulfill(body=json.dumps({'id':k,'url':'/_blob/'+k}),content_type='application/json')

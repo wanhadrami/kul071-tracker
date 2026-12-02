@@ -3,7 +3,11 @@
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let name=LS.get('kt_name'),pin=LS.get('kt_pin'),role=LS.get('kt_role');
 const H=()=>({'x-pin':pin||'','x-edit':window.__EDIT||'','x-user':encodeURIComponent(name||'')});
-async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),...H()}});if(r.status===401){LS.set('kt_pin','');location.reload();throw{code:'revoked'}}if(r.status===403)throw{code:'invalid_argument',message:'Not allowed'};if(!r.ok)throw{code:'unavailable',message:await r.text()};return r}
+/* every call has a time limit: weak signal inside buildings must not hang a save */
+async function api(url,opt={}){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),opt.to||15e3);let r;
+ try{r=await fetch(url,{...opt,signal:ac.signal,headers:{...(opt.headers||{}),...H(),...(opt.xh||{})}})}catch(e){throw{code:'offline'}}finally{clearTimeout(tm)}
+ if(r.status===401){if(opt.bg)throw{code:'unavailable',message:'PIN'};LS.set('kt_pin','');location.reload();throw{code:'revoked'}}
+ if(!r.ok){const m=await r.text().catch(()=>'');throw{code:r.status>=500||r.status===408||r.status===429?'unavailable':'invalid_argument',message:m||'Not allowed'}}return r}
 async function gate(){if(name&&(pin!==null))return;
  let open=false,openRole='';try{const r=await fetch('/api/whoami',{headers:{'x-pin':''}});if(r.ok){open=true;openRole=(await r.json()).role}}catch(e){}
  if(open){name=name||'Site team';pin='';LS.set('kt_name',name);LS.set('kt_pin','');return}
@@ -14,12 +18,12 @@ async function gate(){if(name&&(pin!==null))return;
 /* offline photos: kept in IndexedDB as lp_* ids until signal is back */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('kt',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const ph=async(m,...a)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('ph',m==='get'||m==='getAllKeys'?'readonly':'readwrite'),q=t.objectStore('ph')[m](...a);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
-async function upPhoto(f){const ty=f.type||'image/jpeg';if(f.size<=4e6){const r=await api('/api/photo',{method:'POST',headers:{'content-type':ty},body:f});return r.json()}
-  const C=4e6,n=Math.ceil(f.size/C);let id='',out;for(let i=0;i<n;i++){const r=await api(`/api/photo?chunk=${i}&of=${n}${id?'&id='+id:''}`,{method:'POST',headers:{'content-type':ty},body:f.slice(i*C,(i+1)*C)});out=await r.json();id=out.id}return{...out,sizeBytes:f.size}}
+async function upPhoto(f){const ty=f.type||'image/jpeg';if(f.size<=4e6){const r=await api('/api/photo',{method:'POST',headers:{'content-type':ty},body:f,to:9e4,bg:1});return r.json()}
+  const C=4e6,n=Math.ceil(f.size/C);let id='',out;for(let i=0;i<n;i++){const r=await api(`/api/photo?chunk=${i}&of=${n}${id?'&id='+id:''}`,{method:'POST',headers:{'content-type':ty},body:f.slice(i*C,(i+1)*C),to:9e4,bg:1});out=await r.json();id=out.id}return{...out,sizeBytes:f.size}}
 const swapId=(d,a,b)=>d&&Array.isArray(d.ph)&&d.ph.includes(a)?{...d,ph:d.ph.map(x=>x===a?b:x)}:null;
 async function flushPhotos(){let keys=[];try{keys=await ph('getAllKeys')}catch(e){return}for(const k of keys){
-  const used=Q.some(o=>o.d?.ph?.includes(k))||Object.values(cache).some(d=>d?.ph?.includes(k));if(!used){await ph('delete',k);continue}
-  const v=await ph('get',k);let r;try{r=await upPhoto(new File([v.blob],v.name||k+'.jpg',{type:v.blob.type||'image/jpeg'}))}catch(e){if(netErr(e)||e?.code==='unavailable')return;continue}
+  const used=Q.some(o=>o.d?.ph?.includes(k))||Object.values(cache).some(d=>d?.ph?.includes(k)),v=await ph('get',k);if(!v)continue;
+  if(!used){if(Date.now()-(v.t||0)>3*864e5)await ph('delete',k);continue}/* not saved yet: keep 3 days */let r;try{r=await upPhoto(new File([v.blob],v.name||k+'.jpg',{type:v.blob.type||'image/jpeg'}))}catch(e){if(netErr(e)||e?.code==='unavailable')return;continue}
   Q.forEach(o=>{const n=swapId(o.d,k,r.id);if(n)o.d=n});saveQ();for(const[p,d] of Object.entries(cache)){const n=swapId(d,k,r.id);if(n&&!Q.some(o=>o.p===p)){cache[p]=n;Q.push({op:'set',p,d:n});saveQ()}}
   await ph('delete',k)}}
 /* db with polling */
@@ -29,23 +33,30 @@ const snapCol=c=>{const docs=Object.keys(cache).filter(k=>k.startsWith(c+'/')&&k
 const fire=()=>subs.forEach(s=>s.kind==='doc'?s.next(snapDoc(s.p)):s.next(snapCol(s.p)));
 let sig='';async function pull(){await flush();try{const r=await api('/api/db');const all=await r.json(),n=JSON.stringify(all);if(n===sig&&!Q.length)return;sig=n;LS.set('kt_db',n);Object.keys(cache).forEach(k=>delete cache[k]);Object.assign(cache,all);Q.forEach(o=>o.op==='set'?cache[o.p]=o.d:delete cache[o.p]);fire()}catch(e){}}window.__pull=pull;
 /* offline write queue: writes wait in the phone and go out when signal is back */
-let Q=[];try{Q=JSON.parse(LS.get('kt_q')||'[]')}catch(e){}const saveQ=()=>{LS.set('kt_q',JSON.stringify(Q));window.dispatchEvent(new CustomEvent('kq',{detail:Q.length}))};
+let Q=[];try{Q=JSON.parse(LS.get('kt_q')||'[]')}catch(e){}Q.forEach(o=>o.op==='set'?cache[o.p]=o.d:delete cache[o.p]);/* reopen with no signal: queued updates still show */const saveQ=()=>{LS.set('kt_q',JSON.stringify(Q));window.dispatchEvent(new CustomEvent('kq',{detail:Q.length}))};
 const netErr=e=>e instanceof TypeError||e?.code==='offline';
-async function send(o){if(!navigator.onLine)throw{code:'offline'};if(o.op==='set')await api('/api/db',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({path:o.p,data:o.d})});else await api('/api/db?path='+encodeURIComponent(o.p),{method:'DELETE'})}
-let fl=null;function flush(){return fl||(fl=(async()=>{let dropped=0;if(navigator.onLine)await flushPhotos();while(Q.length){try{await send(Q[0])}catch(e){if(netErr(e)||e?.code==='unavailable')break;dropped++}Q.shift();saveQ()}if(dropped)window.dispatchEvent(new CustomEvent('kqdrop',{detail:dropped}))})().finally(()=>fl=null))}
-async function write(o){Q=Q.filter(x=>x.p!==o.p);if(Q.length||!navigator.onLine){Q.push(o);saveQ();flush();return}try{await send(o)}catch(e){if(!netErr(e))throw e;Q.push(o);saveQ()}}
-addEventListener('online',()=>pull());setInterval(()=>{if(Q.length||window.__lp)flush().then(()=>{if(!Q.length)pull()})},20000);setTimeout(saveQ,0);
+async function send(o){if(!navigator.onLine)throw{code:'offline'};const x={bg:1,xh:o.e?{'x-edit':o.e}:{}};
+ const r=o.op==='set'?await api('/api/db',{...x,method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({path:o.p,data:o.d})}):await api('/api/db?path='+encodeURIComponent(o.p),{...x,method:'DELETE'});
+ const j=await r.json().catch(()=>null);if(!j||!j.ok)throw{code:'unavailable',message:'no reply'}/* e.g. Wi-Fi login page */}
+/* refused updates are never deleted: kept in kt_qf until retried */
+let F=[];try{F=JSON.parse(LS.get('kt_qf')||'[]')}catch(e){}const saveF=()=>{LS.set('kt_qf',JSON.stringify(F));window.dispatchEvent(new CustomEvent('kqf',{detail:F.length}))};
+window.__qfRetry=()=>{Q.push(...F.map(o=>{delete o.err;return o}));F=[];saveF();saveQ();return flush()};window.__qf=()=>F;
+let fl=null;function flush(){return fl||(fl=(async()=>{let dropped=0;if(navigator.onLine)await flushPhotos();while(Q.length){const o=Q[0];try{await send(o)}catch(e){if(netErr(e)||e?.code==='unavailable')break;dropped++;o.err=e?.message||'refused';F.push(o);saveF()}Q.shift();saveQ()}if(dropped)window.dispatchEvent(new CustomEvent('kqdrop',{detail:dropped}))})().finally(()=>fl=null))}
+/* phone first: the update is stored before any network call. Wait max 3 s so a refusal can still show on screen. */
+async function write(o){if(window.__EDIT)o.e=window.__EDIT;Q=Q.filter(x=>x.p!==o.p);const solo=!Q.length&&navigator.onLine;Q.push(o);saveQ();
+ if(!solo){flush();return}await Promise.race([flush(),new Promise(r=>setTimeout(r,3e3))]);const i=F.indexOf(o);if(i>=0){F.splice(i,1);saveF();throw{code:'invalid_argument',message:o.err}}}
+addEventListener('online',()=>pull());try{navigator.storage?.persist?.()}catch(e){}setTimeout(saveF,0);ph('getAllKeys').then(k=>{if(k.length)window.__lp=1}).catch(()=>{});setInterval(()=>{if(Q.length||window.__lp)flush().then(()=>{if(!Q.length)pull()})},20000);setTimeout(saveQ,0);
 let timer=null;const startPoll=()=>{if(!timer){timer=1;if(Object.keys(cache).length)setTimeout(fire,0);pull()}};
 
 const docRef=p=>({id:last(p),path:p,get:async()=>{const all=await (await api('/api/db')).json();return{id:last(p),exists:p in all,data:()=>all[p],metadata:{fromCache:false,hasPendingWrites:false}}},
- set:async d=>{await write({op:'set',p,d});cache[p]=d},
+ set:async d=>{const had=p in cache,old=cache[p];cache[p]=d;try{await write({op:'set',p,d})}catch(e){if(had)cache[p]=old;else delete cache[p];throw e}},
  update:async d=>{const n={...(cache[p]||{}),...d};await docRef(p).set(n)},
- delete:async()=>{await write({op:'del',p});delete cache[p]},
+ delete:async()=>{const old=cache[p];delete cache[p];try{await write({op:'del',p})}catch(e){if(old!==undefined)cache[p]=old;throw e}},
  onSnapshot:(next)=>{const s={kind:'doc',p,next};subs.push(s);startPoll();return()=>subs.splice(subs.indexOf(s),1)}});
 const db={doc:docRef,collection:c=>({path:c,doc:id=>docRef(c+'/'+id),onSnapshot:(next)=>{const s={kind:'col',p:c,next};subs.push(s);startPoll();return()=>subs.splice(subs.indexOf(s),1)},get:async()=>{await pull();return snapCol(c)}})};
 const user={id:async()=>name,isOwner:async()=>role==='admin',canEdit:async()=>role==='admin',can:async()=>true,me:async()=>({id:name,name}),profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i}]))};
-const assets={upload:async f=>{try{if(!navigator.onLine)throw{code:'offline'};return await upPhoto(f)}catch(e){if(!netErr(e))throw e;
-  const id='lp_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await ph('put',{blob:f,name:f.name},id);window.__lp=1;window.dispatchEvent(new CustomEvent('kq',{detail:Q.length||1}));return{id,offline:true}}},list:async()=>({assets:[]}),delete:async()=>{}};
+const assets={upload:async f=>{/* photo goes to the phone first; flushPhotos uploads it after Save */
+  const id='lp_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await ph('put',{blob:f,name:f.name,t:Date.now()},id);window.__lp=1;return{id,offline:true}},list:async()=>({assets:[]}),delete:async()=>{}};
 const downloads={save:async({filename,data})=>{const x=/\.xlsx$/i.test(filename)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'',b=new Blob([data],{type:x||data.type||''});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:'saved'}}};
 const sample=async(input,opt={})=>{try{const r=await api('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input})});const {text}=await r.json();opt.onText&&opt.onText({text,delta:text});return{text,truncated:false}}catch(e){throw{code:'upstream_error',message:String(e.message||e)}}};
 const ready=(async()=>{await new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r());await gate();try{const r=await api('/api/whoami');const j=await r.json();role=j.role;LS.set('kt_role',role);if(j.name&&j.name!==name){name=j.name;LS.set('kt_name',name)}}catch(e){}})();
