@@ -691,7 +691,7 @@ body.walking .totop{bottom:calc(24px + env(safe-area-inset-bottom))}
 .dki em{font-style:normal;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:light-dark(#eef1f5,#2a3140);white-space:nowrap}.dki em.ok{background:#e3f5ea;color:#1e7a47}
 .dkgo{flex:none;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#18489c;color:#fff}
 .dkp{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--card)}.dkp summary{font-weight:800;font-size:13.5px;cursor:pointer}.dkp textarea{margin-top:8px;font-size:12px;height:auto}
-.slup{margin-top:0}.dkx{flex:none;width:30px;height:30px;border-radius:50%;color:#c0392b;font-weight:800}label.dkgo{cursor:pointer}
+.slup{margin-top:0}.mpw{overflow-x:auto;margin-top:12px;border-radius:14px;background:var(--card)}.mpt{width:100%;border-collapse:collapse;font-size:12.5px}.mpt th,.mpt td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}.mpt th{font-size:11px;font-weight:800;color:var(--mute)}.mpt th small{display:block;font-weight:600}.mpt td:first-child{text-align:left;font-weight:800;padding-left:10px;white-space:nowrap}.mpt .pk{background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy);font-weight:800}.mpt tr.tt td{font-weight:800;border-bottom:0}.mpi{width:42px;height:30px;border-radius:8px;border:1px solid var(--line);text-align:center;font:800 13px Inter,sans-serif;background:var(--card);color:var(--ink)}.dkx{flex:none;width:30px;height:30px;border-radius:50%;color:#c0392b;font-weight:800}label.dkgo{cursor:pointer}
 .wwk{margin:14px 16px 0;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:10px 10px 10px}.wwh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px}.wwh span{font-size:12px;font-weight:800;color:var(--mute)}.wwh small{font-size:11.5px;font-weight:600;color:var(--mute)}
 .wwc{display:flex;gap:5px}.wwc button{flex:1;min-width:0;padding:8px 2px;border-radius:12px;background:color-mix(in srgb,var(--navy) 7%,transparent);color:var(--ink);line-height:1.15}.wwc button b{display:block;font-size:13.5px;font-weight:800}.wwc button small{display:block;font-size:10px;font-weight:600;opacity:.65;white-space:nowrap}.wwc button.on{background:var(--navy);color:#fff}.wwc button.on small{opacity:.85}
 .wwd{position:relative;flex:none;width:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 7%,transparent);color:var(--navy)}.wwd svg{width:18px;height:18px}.wwd input{position:absolute;inset:0;opacity:0;width:100%}
@@ -1721,7 +1721,7 @@ async function slSave(){const w=slWk||sWeek(cutMax()),v=slRead();if(v.bad){$('#s
  if(db){try{await db.doc('slw/W'+w).set(doc);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`)}catch(e){toast('Not saved – try again')}}}
 /* Weekly slides: checklist -> PPTX built in the phone from the planner's slide template (KUL071 KM-PMX weekly meeting).
    Slides are found by their text, so the template can change slide order. Uses globals from index.html. */
-let DK={},P6V={},DKF={};
+let DK={},P6V={},DKF={},MPW={},MPM={};
 // P6 layout rows pasted as-is (WBS  %Plan  %Complete  %Variance) -> {proj,con,gf,ff,rf:{p,c,v}}
 function dkP6Parse(txt){const o={};for(const line of String(txt||'').split(/\n/)){const u=line.toUpperCase(),n=[...line.matchAll(/-?\d+(?:\.\d+)?(?=\s*%)/g)].map(m=>parseFloat(m[0]));
  const id=u.includes('CONSTRUCTION')?'con':u.includes('GROUND')?'gf':u.includes('FIRST')?'ff':u.includes('ROOF')?'rf':(u.includes('KUL071')||u.includes('BASELINE'))?'proj':null;if(id&&n.length>=3){const t=n.slice(-3);o[id]={p:t[0],c:t[1],v:t[2]}}}return o}
@@ -1733,15 +1733,15 @@ const DKS=[ // id, label, slide text marker (lower case)
  ['mp','Manpower (last data – date kept)',t=>t.includes('manpower')]];
 const DKD=['Documentation (SD/MSA/WMS)','Testing & Commissioning','QAQC','Commercial','Issue / Concern'];
 let dkWk=null;const dkW=()=>dkWk||sWeek(cutMax());
-function dkReady(id,w=dkW()){if(id==='sl')return!!SLW['W'+w];if(id==='p6')return!!P6V['W'+w]?.txt||(w===sWeek(cutMax())&&!!B.dd&&B.dd>=addD(cutMax(),-7));if(id==='mp')return false;
+function dkReady(id,w=dkW()){if(id==='sl')return!!SLW['W'+w];if(id==='p6')return!!P6V['W'+w]?.txt||(w===sWeek(cutMax())&&!!B.dd&&B.dd>=addD(cutMax(),-7));if(id==='mp')return!!MPW['W'+w];
  const s=SRP.find(x=>x.k===id);return!!SG[w]||(w===sWeek(cutMax())&&s.rows.some(([r])=>soG(id+r,w)))}
 function dkSrc(id,w){const W0=sWeek(cutMax()),d=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  if(id==='sl')return SLW['W'+w]?`From Street lighting · W${w} saved`:`Street lighting not saved for W${w}`;
  if(id==='p6')return P6V['W'+w]?.txt?'P6 figures pasted below':w===W0?`Calculated from P6 · data date ${dmy(B.dd)}`:`Nothing saved for W${w} · paste P6 figures below`;
- if(id==='mp')return'Copied from the template as it is';
+ if(id==='mp')return MPW['W'+w]?`Peak ${dsh(MPW['W'+w].peak)} · ${mpTot(MPW['W'+w].v)} pax`:`No chat for W${w} yet`;
  return SG[w]?`From SRP tab · exported ${d(SG[w].at)}`:w===W0?'From SRP tab · not exported yet':`SRP W${w} not exported`}
 function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
- const row=([id,l])=>{const r=dkReady(id,w),go=id==='sl'?'sl':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${r?'checked':''}><span class="dkt"><b>${l}</b><small>${dkSrc(id,w)}</small></span>${r?'<em class="ok">Ready</em>':go?`<button class="dkgo" data-dkto="${go}">Update</button>`:'<em>–</em>'}</label>`};
+ const row=([id,l])=>{const r=dkReady(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${r?'checked':''}><span class="dkt"><b>${l}</b><small>${dkSrc(id,w)}</small></span>${r?'<em class="ok">Ready</em>':go?`<button class="dkgo" data-dkto="${go}">Update</button>`:'<em>–</em>'}</label>`};
  const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};
  $('#sheet').innerHTML=`<div class="grab"></div><h3>Weekly meeting slides ${tip("Tick slides, then Generate. Each line shows where its data comes from. Slide template = last week's deck; the app updates its slides. Replace it at the bottom when the format changes.")}</h3>${wkChips(w,'dkw')}
  <div class="dsrc">Tick the slides for W${w}, then Generate. Each slide takes its data from the app section shown under it.</div>
@@ -1762,6 +1762,44 @@ function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Stre
  $('#dkUp')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!assets)return;toast('Uploading template…');
   try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));DK={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('srpm/deck').set(DK);toast('Template saved');dkSheet()}catch(e){toast('Upload failed – planner PIN needed')}})}
 
+/* ---- manpower: EHS WhatsApp chat -> daily headcount -> peak day of the week (tie: first day) -> histogram Excel ---- */
+const MPC=[['SJEE','SJEE',35],['SIGTON','SIGTON',18],['DWISOLAR','DWISOLAR',36],['YEO PLUMBER','YP Plumber',26],['MQ','MQ',40],['EI POWER','EIPT',39]],mpTot=v=>MPC.reduce((s,[k])=>s+(+v[k]||0),0);
+function mpParse(txt){const D={};for(const m of ('\n'+txt.replace(/‎/g,'')).split(/\n(?=\[\d{2}\/\d{2}\/\d{4}, )/)){const h=m.trim().match(/^\[(\d{2})\/(\d{2})\/(\d{4}), [^\]]+\] ([^:]+): ([\s\S]*)/);if(!h)continue;
+ const t=h[5].match(/total\s*manpower\s*:?\s*\*?\s*(\d+)/i);if(!t)continue;const head=h[5].trim().split('\n')[0].replace(/[*_~]/g,'').toUpperCase(),c=MPC.find(([k])=>head.includes(k));if(c)(D[`${h[3]}-${h[2]}-${h[1]}`]??={})[c[0]]=+t[1]}return D}/* a later post on the same day replaces (corrections) */
+let mpT=null;
+function mpDays(w){const s0=addD(wkCut(w),-7);return[...Array(7)].map((_,i)=>addD(s0,i))}
+function mpPeak(D,days){let pk=null,mx=-1;for(const d of days){const t=D[d]?mpTot(D[d]):-1;if(t>mx){mx=t;pk=d}}return mx>0?pk:null}
+function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],days=mpDays(w),D=mpT?mpT.D:sv?.d||{},pk=mpT?mpT.pk:sv?.peak,v=mpT?mpT.v:sv?.v;
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Manpower · W${w} ${tip('From the EHS WhatsApp group: Export chat → Without media, then upload the .zip here. The app takes the last post per contractor per day and picks the peak day of the week (on a tie, the first day). Check the peak numbers, then Save.')}</h3>
+ <div class="dsrc">${dsh(days[0])} – ${dsh(days[6])}${sv?` · saved${sv.by?' by '+esc(sv.by):''}`:''}</div>
+ <label class="save slx" style="margin-top:12px">Upload WhatsApp chat<input type="file" accept=".zip,.txt" id="mpUp" hidden></label>
+ ${pk?`<div class="mpw"><table class="mpt"><tr><th></th>${days.map(d=>`<th class="${d===pk?'pk':''}">${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'})}<small>${d.slice(8)}</small></th>`).join('')}</tr>
+  ${MPC.map(([k,l])=>`<tr><td>${l}</td>${days.map(d=>d===pk?`<td class="pk"><input class="mpi" inputmode="numeric" data-mpk="${k}" value="${v?.[k]??''}"></td>`:`<td>${D[d]?.[k]??''}</td>`).join('')}</tr>`).join('')}
+  <tr class="tt"><td>Total</td>${days.map(d=>`<td class="${d===pk?'pk':''}" ${d===pk?'id="mpTt"':''}>${d===pk?mpTot(v||{}):D[d]?mpTot(D[d]):''}</td>`).join('')}</tr></table></div>
+  <div class="dsrc ok">Peak day ${new Date(pk+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}. Correct the peak numbers if needed, then Save.</div>
+  <button class="save" data-mpsave>Save W${w}</button>`:`<div class="dsrc">${mpT?'No headcount found for this week in that chat.':'No data yet for this week.'}</div>`}
+ ${MPM.id?`<button class="ghost" data-mpxl="${w}" ${sv?'':'disabled'}>Download histogram Excel · W${w}</button>`:''}
+ ${canAdmin?`<label class="ghost slx">${MPM.id?'Replace':'Upload'} histogram Excel<input type="file" accept=".xlsx" id="mpMx" hidden></label>`:''}
+ <button class="ghost" data-cancelsheet>Close</button>`;
+ $('#sheet').classList.add('on');$('#dim').classList.add('on');
+ if(pk&&!mpT)mpT={w,D,pk,v:{...v}};
+ $('#sheet').oninput=e=>{if(e.target.matches('.mpi')&&mpT){mpT.v[e.target.dataset.mpk]=+e.target.value||0;$('#mpTt').textContent=mpTot(mpT.v)}};
+ $('#mpUp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let txt;if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const z=await JSZip.loadAsync(f),t=Object.keys(z.files).find(n=>/\.txt$/i.test(n));if(!t)return toast('No chat text in that zip');txt=await z.file(t).async('string')}else txt=await f.text();
+  const A=mpParse(txt),D2={};days.forEach(d=>{if(A[d])D2[d]=A[d]});const p=mpPeak(D2,days);mpT={w,D:D2,pk:p,v:p?MPC.reduce((o,[k])=>(o[k]=D2[p][k]||0,o),{}):null};mpSheet(w);toast(p?`${Object.keys(D2).length} days read · peak ${dsh(p)}`:'No headcount for W'+w)}catch(err){toast('Could not read chat – '+(err.message||err))}});
+ $('#mpMx')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram Excel saved');mpSheet(w)}catch(err){toast('Not saved – planner PIN needed')}})}
+async function mpSave(){if(!mpT?.pk)return;const w=mpT.w,doc={w,d:mpT.D,peak:mpT.pk,v:mpT.v,by:me||'',at:Date.now()};MPW['W'+w]=doc;try{await db.doc('mpw/W'+w).set(doc);toast(`Manpower W${w} saved · ${mpTot(doc.v)} pax`);mpT=null;mpSheet(w)}catch(e){toast('Not saved – '+(e.message||'retry'))}}
+async function mpExcel(w){const sv=MPW['W'+w];if(!sv)return toast('Save the week first');if(!MPM.id)return toast('Upload the histogram Excel first');const buf=await getBlob(MPM.id);if(!buf)return toast('Histogram Excel missing – upload it again');
+ const z=await JSZip.loadAsync(buf),wb=await z.file('xl/workbook.xml').async('string'),rels=await z.file('xl/_rels/workbook.xml.rels').async('string'),sh=[...wb.matchAll(/<sheet [^>]*?name="([^"]*)"[^>]*?r:id="([^"]+)"/g)].find(m=>/manpower include management/i.test(m[1]));if(!sh)return toast('Sheet "Manpower Include management" not found');
+ const tg=(rels.match(new RegExp('Id="'+sh[2]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('Target="([^"]+)"[^>]*Id="'+sh[2]+'"')))[1],path='xl/'+tg.replace(/^\/?xl\//,'');
+ const ss=z.file('xl/sharedStrings.xml')?[...(await z.file('xl/sharedStrings.xml').async('string')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>[...m[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(t=>t[1]).join('')):[];
+ let x=await z.file(path).async('string');const mon=new Date(sv.peak+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}).toLowerCase().replace('sept','sep');let col=null;
+ for(const m of x.matchAll(/<c r="([A-Z]+)7"[^>]*t="s"[^>]*><v>(\d+)<\/v><\/c>/g)){const l=(ss[+m[2]]||'').trim().toLowerCase().replace('sept','sep').replace(/\s+/g,' ');if(l.startsWith('actual')&&l.endsWith(mon))col=m[1]}
+ if(!col)return toast('Column "Actual '+mon+'" not found');
+ MPC.forEach(([k,,r])=>{[x]=sPut(x,col+r,sNum(+sv.v[k]||0),{formula:true})});
+ x=x.replace(/(<c r="([A-Z]+)42"[^>]*><f t="shared" ref="[^"]+" si="\d+">)([^<]*)(<\/f>)/g,(a,b,c,f,e)=>f.includes(c+'36')?a:b+f+'+'+c+'36'+e);/* TOTAL counts DWISOLAR */
+ z.file(path,slCalc(x));z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
+ const dd=new Date(sv.at),ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getFullYear()).slice(2)}`,fn=(MPM.name||'Resource_Histogramme.xlsx').replace(/_(Actual|Plan)_[\d.]+\.xlsx$|\.xlsx$/i,'')+`_Actual_${ds}.xlsx`;
+ await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(`${fn} ready`)}
 /* ---- department slides: PDF pages or photos -> pictures, one per slide ---- */
 function pdfJS(){return pdfJS.p||(pdfJS.p=new Promise((res,rej)=>{const s=document.createElement('script'),B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';s.src=B+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>{pdfJS.p=null;rej(new Error('PDF tool did not load – check signal'))};document.head.appendChild(s)}))}
 async function pdfPages(f){const L=await pdfJS(),d=await L.getDocument({data:await f.arrayBuffer()}).promise,out=[];
@@ -1930,7 +1968,7 @@ function slCalc(x){const V={},rx=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)
  const G=r=>V[r.replace(/\$/g,'')]||0,R=(a,b)=>{const[,c1,r1]=a.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),[,c2,r2]=b.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),o=[];for(let c=cn(c1);c<=cn(c2);c++)for(let r=+r1;r<=+r2;r++)o.push(V[cl(c)+r]||0);return o},
   S=(...a)=>a.flat().reduce((x,y)=>x+y,0),A=(...a)=>{const f=a.flat();return f.length?S(f)/f.length:0};
  return x.replace(rx,(all,c,r,at,inner)=>{inner=inner||'';const fm=inner.match(/<f([^>]*?)(?:\/>|>([^<]*)<\/f>)/);if(!fm)return all;let f=fm[2];const si=(fm[1].match(/si="(\d+)"/)||[])[1];
-  if(f&&si!=null)SH[si]={f,r:+r};if(!f&&si!=null&&SH[si])f=SH[si].f.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g,(a,d1,cc,d2,rr)=>d2?a:d1+cc+(+rr+(+r-SH[si].r)));if(!f)return all;
+  if(f&&si!=null)SH[si]={f,r:+r,c:cn(c)};if(!f&&si!=null&&SH[si])f=SH[si].f.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g,(a,d1,cc,d2,rr)=>(d1?d1+cc:cl(cn(cc)+cn(c)-SH[si].c))+(d2?d2+rr:(+rr+(+r-SH[si].r))));/* shared formulas shift rows and columns */if(!f)return all;
   let v;try{v=Function('G','R','S','A','return '+f.replace(/(\$?[A-Z]+\$?\d+)(?::(\$?[A-Z]+\$?\d+))?/g,(a,p,q)=>q?`R("${p}","${q}")`:`G("${p}")`).replace(/(\d+(?:\.\d+)?|\))%/g,'$1/100').replace(/\bSUM\(/g,'S(').replace(/\bAVERAGE\(/g,'A('))(G,R,S,A)}catch(e){return all}
   if(!isFinite(v))return all;V[c+r]=v;const nv=`<v>${+v.toFixed(12)}</v>`,ni=/<v>[^<]*<\/v>/.test(inner)?inner.replace(/<v>[^<]*<\/v>/,nv):inner.replace(fm[0],fm[0]+nv);
   return`<c r="${c}${r}"${at.replace(/\s+t="[^"]*"/,'')}>${ni}</c>`})}
@@ -2119,7 +2157,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if(d.xmore){if(d.xmore==='ex')exAll^=1;else laAll^=1;renderDash(1);return}
   if('psedit' in d){psSheet();return}
   if(d.wwk){const s0=d.wwk,cur=s0===wkWin(today())[0];wDate=cur?today():addD(s0,6)>today()?today():addD(s0,6);renderHome(false);vib(4);toast(cur?'This week · saves as today':`W${sWeek(addD(s0,7))} · saves as ${dmy(wDate)}`);return}
-  if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else{closeSheet();goTab('srp')}return}
+  if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if('mpsave' in d){mpSave();return}if(d.mpxl){mpExcel(+d.mpxl);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else if(d.dkto==='mp')mpSheet(dkW());else{closeSheet();goTab('srp')}return}
   if('slsave' in d){slSave();return}
   if('dkopen' in d){dkSheet();return}
   if('dkgo' in d){dkGo();return}
@@ -2631,6 +2669,7 @@ async function boot(){
   db.collection('p6v').onSnapshot(q=>{P6V={};q.docs.forEach(d=>P6V[d.id]=d.data())},()=>{});
   db.doc('srpm/deck').onSnapshot(d=>{DK=d.exists?d.data():{}},()=>{});
   db.doc('slm/master').onSnapshot(d=>{SLM=d.exists?d.data():{}},()=>{});
+  db.collection('mpw').onSnapshot(q=>{MPW={};q.docs.forEach(d=>MPW[d.id]=d.data())},()=>{});db.doc('mpm/master').onSnapshot(d=>{MPM=d.exists?d.data():{}},()=>{});
   db.collection('dkd').onSnapshot(q=>{DKF={};q.docs.forEach(d=>DKF[d.id]=d.data())},()=>{});
   db.collection('slw').onSnapshot(q=>{SLW={};q.docs.forEach(d=>SLW[d.id]=d.data())},()=>{});
   db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
