@@ -8,6 +8,7 @@ export default async req=>{const u=new URL(req.url);
  const a=await auth(req);if(!a)return deny();if(a.r!=='admin')return new Response('admin only',{status:403});const B=bk();
  if(req.method==='GET'){const k=u.searchParams.get('key');if(k){const v=await B.get(k,{type:'json'});return v?new Response(JSON.stringify(v.data),{headers:{'content-type':'application/json','content-disposition':`attachment; filename="kul071-backup-${k}.json"`}}):new Response('not found',{status:404})}
   const {blobs}=await B.list();return Response.json(blobs.map(b=>b.key).sort().reverse())}
+ if(req.method==='DELETE'){const k=u.searchParams.get('key');if(!k||!(await B.get(k,{type:'json'})))return new Response('not found',{status:404});await B.delete(k);return Response.json({ok:true})}
  if(req.method!=='POST')return new Response('method',{status:405});
  if(!u.searchParams.has('restore'))return Response.json({key:await backup('manual')});
  if(!(await elev(req,a)))return new Response('planner PIN',{status:403});
