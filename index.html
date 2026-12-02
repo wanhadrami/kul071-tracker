@@ -1703,13 +1703,13 @@ const wkCut=w=>addD(cutMax(),-7*(sWeek(cutMax())-w));
 function wkChips(cur,attr,ok){const W0=sWeek(cutMax());return`<div class="wkc">${[4,3,2,1,0].map(i=>W0-i).map(w=>`<button class="${w===cur?'on':''}" data-${attr}="${w}">W${w}<small>${dsh(addD(wkCut(w),-1))}</small>${ok&&ok(w)?'<i></i>':''}</button>`).join('')}</div>`}
 let slWk=null;
 function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW['W'+w],c=slGet(w),from=sv?null:Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k<w).sort((a,b)=>b-a)[0];
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting</h3>${wkChips(w,'slw',x=>!!SLW['W'+x])}
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting ${tip('Pick the week, change quantities, Save. Download Excel writes these quantities into your own Excel file. Upload that file once with the button at the bottom.')}</h3>${wkChips(w,'slw',x=>!!SLW['W'+x])}
  <div class="dsrc ${sv?'ok':''}">${sv?`W${w} saved${sv.by?' by '+esc(sv.by):''} · ${new Date(sv.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:`W${w} not saved yet · showing ${from?'W'+from:'W75'} quantities. Change them, then Save.`}</div>
  <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} poles</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
  <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save W${w}</button>
  ${SLM.id?`<button class="ghost" data-slxl>Download Excel · W${w}</button>`:''}
- <div class="dkh">Excel format</div><div class="dsrc">${SLM.id?`Your file: ${esc(SLM.name||'Site_Lighting_Summary.xlsx')}. The app writes the quantities above into it.`:'No Excel format file yet. Upload your Site_Lighting_Summary.xlsx once so the app can fill it every week.'}</div>
+
  ${canAdmin?`<label class="ghost slx">${SLM.id?'Replace':'Upload'} Excel format file<input type="file" accept=".xlsx" id="slFmt" hidden></label>`:''}
  <button class="ghost" data-cancelsheet>Close</button>`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
@@ -1743,7 +1743,7 @@ function dkSrc(id,w){const W0=sWeek(cutMax()),d=t=>new Date(t).toLocaleDateStrin
 function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
  const row=([id,l])=>{const r=dkReady(id,w),go=id==='sl'?'sl':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${r?'checked':''}><span class="dkt"><b>${l}</b><small>${dkSrc(id,w)}</small></span>${r?'<em class="ok">Ready</em>':go?`<button class="dkgo" data-dkto="${go}">Update</button>`:'<em>–</em>'}</label>`};
  const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Weekly meeting slides</h3>${wkChips(w,'dkw')}
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Weekly meeting slides ${tip("Tick slides, then Generate. Each line shows where its data comes from. Slide template = last week's deck; the app updates its slides. Replace it at the bottom when the format changes.")}</h3>${wkChips(w,'dkw')}
  <div class="dsrc">Tick the slides for W${w}, then Generate. Each slide takes its data from the app section shown under it.</div>
  ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Upload last week\'s deck under Setup.':' Ask the planner to upload it.'}</div>`}
  <div class="dkh">PMX slides</div><div class="dkl">${DKS.map(([id])=>row([id,lab[id]])).join('')}
@@ -1754,7 +1754,7 @@ function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Stre
  <div class="dkh">Other departments</div><div class="dkl">${DKD.map((l,i)=>{const f=DKF[`W${w}_d${i}`];return`<div class="dki${f?'':' off'}"><input type="checkbox" data-dk="d${i}" ${f?'checked':'disabled'}><span class="dkt"><b>${l}</b><small>${f?`Received · ${f.ph.length} page${f.ph.length>1?'s':''}${f.by?' · '+esc(f.by):''} · ${dsh(ymd(new Date(f.at)))}`:`Not received for W${w}`}</small></span>${f?`<button class="dkx" data-dkdrm="${i}" aria-label="Remove">✕</button>`:''}<label class="dkgo">${f?'Replace':'Upload'}<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden></label></div>`}).join('')}</div>
  <div class="dsrc">Upload the department's slides as a PDF (in PowerPoint: Export → PDF) or as photos. Each page becomes one slide, exactly as they sent it.</div>
  <button class="save" data-dkgo>Generate W${w} slides</button>
- ${canAdmin?`<div class="dkh">Setup</div><div class="dsrc">${DK.name?'Template: '+esc(DK.name):'No template yet'}. The template is last week's deck; the app updates its slides.</div><label class="ghost slx">${DK.id?'Replace':'Upload'} slide template<input type="file" accept=".pptx" id="dkUp" hidden></label>`:''}
+ ${canAdmin?`<label class="ghost slx">${DK.id?'Replace':'Upload'} slide template<input type="file" accept=".pptx" id="dkUp" hidden></label>`:''}
  <button class="ghost" data-cancelsheet>Close</button>`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
  const hint=v=>{const o=dkP6Parse(v),n=Object.keys(o).length;$('#dkP6h').textContent=n?`${n}/5 rows read`+(n<5?' – missing: '+['proj','con','gf','ff','rf'].filter(k=>!o[k]).join(', '):''):''};hint($('#dkP6t').value);$('#dkP6t').addEventListener('input',e=>hint(e.target.value));
