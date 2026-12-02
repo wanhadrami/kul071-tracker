@@ -1719,7 +1719,8 @@ async function slFileQty(f){if(typeof XLSX==='undefined')return null;const wb=XL
 async function slOfferFile(f){try{const q=await slFileQty(f);if(!q||!q.date)return;const w=sWeek(wkWin(q.date)[1]),c=slGet(w),sum=v=>['f','p','c'].map(k=>v[k].reduce((a,b)=>a+b,0)),a=sum(q),b=sum(c);
  if(SLW['W'+w]&&a.join()===b.join())return;if(a.join()===b.join()&&!SLW['W'+w])return;
  if(confirm(`Your Excel (update as of ${dmy(q.date)}) has different quantities from the app for W${w}:\n\nFooting ${a[0]} · Pole ${a[1]} · Cable ${a[2]}\nApp: Footing ${b[0]} · Pole ${b[1]} · Cable ${b[2]}\n\nSave the Excel quantities as W${w}?`)){const doc={f:q.f,p:q.p,c:q.c,r:q.r,w,fc:c.fc||'',asof:q.date,by:me||'',at:Date.now()};SLW['W'+w]=doc;await db.doc('slw/W'+w).set(doc);toast(`W${w} saved from your Excel`)}}catch(e){}}
-function slRead(){const o={f:[],p:[],c:[],r:[],bad:''};SLZ.forEach((z,i)=>{for(const k of['f','p','c']){const v=z[1]?+($('#sl_'+k+i).value||0):0;if(!Number.isInteger(v)||v<0||v>z[1])o.bad=`${z[0]}: ${k==='f'?'footing':k==='p'?'pole':'cable'} must be 0–${z[1]}`;o[k].push(v)}o.r.push(z[1]?$('#sl_r'+i).value.trim():SL0.r[i])});return o}
+function slRead(){const o={f:[],p:[],c:[],r:[],bad:''};SLZ.forEach((z,i)=>{for(const k of['f','p','c']){const v=z[1]?+($('#sl_'+k+i).value||0):0;if(!Number.isInteger(v)||v<0)o.bad=`${z[0]}: ${k==='f'?'footing':k==='p'?'pole':'cable'} must be a whole number`;o[k].push(v)}o.r.push(z[1]?$('#sl_r'+i).value.trim():SL0.r[i])});
+ const T=SLZ.reduce((x,z)=>x+z[1],0);for(const k of['f','p','c']){const n=o[k].reduce((a,b)=>a+b,0);if(n>T)o.bad=`Total ${k==='f'?'footing':k==='p'?'pole':'cable'} is ${n} – maximum ${T}`}return o}
 async function slSave(){const w=slWk||sWeek(cutMax()),v=slRead();if(v.bad){$('#slErr').textContent=v.bad;return}delete v.bad;
  const doc={...v,w,fc:$('#sl_fc').value.trim(),by:me||'',at:Date.now()};SLW['W'+w]=doc;closeSheet();
  if(db){try{await db.doc('slw/W'+w).set(doc);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`)}catch(e){toast('Not saved – try again')}}}
@@ -2190,7 +2191,9 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if(d.syw){const w=+d.syw;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}
   if('dkgo' in d){dkGo();return}
   if('slxl' in d){slExcel(slWk||sWeek(cutMax()));return}
-  if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
+  if(d.sls){const i=$('#'+d.sls),k=d.sls[3],T=SLZ.reduce((x,z)=>x+z[1],0),tot=[...document.querySelectorAll(`[id^="sl_${k}"][data-slq]`)].reduce((x,e)=>x+(+e.value||0),0);
+   if(+d.d>0&&tot>=T){toast(`Total ${k==='f'?'footing':k==='p'?'pole':'cable'} is already ${T}`);return}/* limit = total poles on site (109), not per zone */
+   i.value=Math.max(0,(+i.value||0)+(+d.d));i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
   if('pssave' in d){psSave();return}
   if('dd' in d){const o=chipIx('dd');dD=d.dd;renderDash(1);flowBelow(Math.sign(chipIx('dd')-o));return}
   if(d.romp){const dir=FLRS.indexOf(d.romp)>FLRS.indexOf(romp)?1:-1;if(d.romp===romp)return;romp=d.romp;const s=$('.sw');s.querySelectorAll('.flck:not(.fdk)').forEach(x=>x.remove());$('.sw>i').style.transform=`translateX(${FLRS.indexOf(romp)*100}%)`;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.romp===romp));vib(6);const out=document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2');if(!RM.matches)out.forEach(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}));
