@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a5c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KUL071"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>KUL071 Site Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:light-dark(#dfe6f2,#03070f)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}#app,[id^="s-"],.sheet,.fwb{overflow-x:hidden;overscroll-behavior-x:none}/* no sideways drift, no double-tap or input zoom */
 body{color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
@@ -807,7 +808,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .rpv2{text-align:right;font:800 14.5px "Plus Jakarta Sans",sans-serif;font-variant-numeric:tabular-nums}
 .eag{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:12px 4px 4px}.eag:first-child{margin-top:2px}.ardd{margin-top:12px}.ardd .tbw{margin:8px -10px 0}.ardd .pt{font-size:12px}.ardd .pt th,.ardd .pt td{padding:8px 4px!important}.ardd .pt td:first-child,.ardd .pt th:first-child{white-space:nowrap;padding-left:10px!important}.ardd .pcol>*{display:none}.ardd>summary{font-weight:800;font-size:13.5px;color:var(--navy2);cursor:pointer}.rpr2.fl{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}.rpr2.fl b::before{content:'';display:inline-block;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin:0 8px 2px 0;transition:transform .45s cubic-bezier(.3,1.2,.4,1)}.rpr2.fl.op b::before{transform:rotate(45deg)}
 .flw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.3,1.2,.4,1)}.flw>div{overflow:hidden;min-height:0}.flw.op{grid-template-rows:1fr}
-.flt2{width:calc(100% + 20px);margin:0 -10px 6px;border-collapse:collapse;font-size:12px;background:var(--card2);border-radius:12px;font-variant-numeric:tabular-nums}.flt2 th,.flt2 td{padding:7px 4px;text-align:right;border-top:1px solid var(--line)}.flt2 thead th{border-top:0;font-size:10.5px;font-weight:800;color:var(--mute)}.flt2 th:first-child{text-align:left;padding-left:12px;white-space:nowrap;font-weight:700}.flt2 td:last-child,.flt2 th:last-child{padding-right:12px}.flt2 .w{color:var(--amb,#c9771a);font-weight:800}.flt2 .x{color:var(--r4);font-weight:800}.flt2 tr.sub th,.flt2 tr.sub td{font-weight:800}.flt2 tr.arow{cursor:pointer}
+.flt2{width:100%;margin:0 0 6px;border-collapse:collapse;font-size:12px;background:var(--card2);border-radius:12px;font-variant-numeric:tabular-nums}.flt2 th,.flt2 td{padding:7px 4px;text-align:right;border-top:1px solid var(--line)}.flt2 thead th{border-top:0;font-size:10.5px;font-weight:800;color:var(--mute)}.flt2 th:first-child{text-align:left;padding-left:12px;white-space:normal;overflow-wrap:anywhere;font-weight:700;width:38%}.flt2{table-layout:fixed}.flt2 td:last-child,.flt2 th:last-child{padding-right:12px}.flt2 .w{color:var(--amb,#c9771a);font-weight:800}.flt2 .x{color:var(--r4);font-weight:800}.flt2 tr.sub th,.flt2 tr.sub td{font-weight:800}.flt2 tr.arow{cursor:pointer}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 11px Georgia,serif;opacity:.55;vertical-align:2px;margin-left:5px;cursor:pointer;flex:none}
 #tipb{position:fixed;z-index:999;background:#fff;color:#13285a;font-weight:600;font-size:12.5px;line-height:1.45;padding:10px 13px;border-radius:16px;box-shadow:0 14px 34px rgba(8,22,49,.38),0 2px 6px rgba(8,22,49,.18);opacity:0}#tipb::before{content:'';position:absolute;top:-6px;left:calc(var(--ax,50%) - 7px);width:14px;height:14px;background:#fff;border-radius:3px;transform:rotate(45deg)}#tipb.on{animation:tipPop .55s cubic-bezier(.3,1.5,.5,1) forwards}@keyframes tipPop{0%{opacity:0;transform:scale(.4)}45%{opacity:1}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
 #aiBtn{display:none!important}#s-srp .hwk{position:relative}#s-srp .hwd{position:absolute;top:30px;left:20px;right:20px;height:150px;margin:0;z-index:0;flex-wrap:nowrap}#s-srp .hwd button{height:100%}#s-srp .hwda{position:absolute;left:0;right:0;bottom:-20px;margin:0}
