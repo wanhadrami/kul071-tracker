@@ -1982,13 +1982,16 @@ async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did n
 
 
 // recompute cached formula values (iPhone preview does not recalc): SUM, AVERAGE, + - * /, %, shared formulas
-function slCalc(x){const V={},rx=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,SH={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
+function slCalc(x){for(let i=0;i<5;i++){const y=slCalc1(x);if(y===x)break;x=y}return x}/* repeat: totals above their rows */
+function slCalc1(x){const V={},rx=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,SH={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
  for(const m of x.matchAll(rx)){const i=m[4]||'';if(/t="(s|inlineStr|str|e)"/.test(m[3]))continue;/* formula cells start from their cached value: formulas it cannot evaluate (other sheets) keep it */const v=(i.match(/<v>([^<]*)<\/v>/)||[])[1];if(v!=null&&v!==''&&!isNaN(+v))V[m[1]+m[2]]=+v}
  const G=r=>V[r.replace(/\$/g,'')]||0,R=(a,b)=>{const[,c1,r1]=a.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),[,c2,r2]=b.replace(/\$/g,'').match(/([A-Z]+)(\d+)/),o=[];for(let c=cn(c1);c<=cn(c2);c++)for(let r=+r1;r<=+r2;r++)o.push(V[cl(c)+r]||0);return o},
-  S=(...a)=>a.flat().reduce((x,y)=>x+y,0),A=(...a)=>{const f=a.flat();return f.length?S(f)/f.length:0};
+  S=(...a)=>a.flat().reduce((x,y)=>x+y,0),A=(...a)=>{const f=a.flat();return f.length?S(f)/f.length:0},I=(c,a,b)=>c?a:b,MN=(...a)=>Math.min(...a.flat()),MX=(...a)=>Math.max(...a.flat()),RD=(v,n=0)=>Math.round(v*10**n)/10**n,AB=Math.abs;
  return x.replace(rx,(all,c,r,at,inner)=>{inner=inner||'';const fm=inner.match(/<f([^>]*?)(?:\/>|>([^<]*)<\/f>)/);if(!fm)return all;let f=fm[2];const si=(fm[1].match(/si="(\d+)"/)||[])[1];
   if(f&&si!=null)SH[si]={f,r:+r,c:cn(c)};if(!f&&si!=null&&SH[si])f=SH[si].f.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g,(a,d1,cc,d2,rr)=>(d1?d1+cc:cl(cn(cc)+cn(c)-SH[si].c))+(d2?d2+rr:(+rr+(+r-SH[si].r))));/* shared formulas shift rows and columns */if(!f)return all;
-  let v;try{v=Function('G','R','S','A','return '+f.replace(/(\$?[A-Z]+\$?\d+)(?::(\$?[A-Z]+\$?\d+))?/g,(a,p,q)=>q?`R("${p}","${q}")`:`G("${p}")`).replace(/(\d+(?:\.\d+)?|\))%/g,'$1/100').replace(/\bSUM\(/g,'S(').replace(/\bAVERAGE\(/g,'A('))(G,R,S,A)}catch(e){return all}
+  f=f.replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&amp;/g,'&').replace(/\(\s*,/g,'(0,').replace(/,(?=\s*[,)])/g,',0').replace(/<>/g,'!=').replace(/([^<>!=])=(?!=)/g,'$1==');
+  if(/[\w']!(?!=)|"/.test(f))return all;/* other sheets or text: keep the cached value */
+  let v;try{v=Function('G','R','S','A','I','MN','MX','RD','AB','return '+f.replace(/(\$?[A-Z]+\$?\d+)(?::(\$?[A-Z]+\$?\d+))?/g,(a,p,q)=>q?`R("${p}","${q}")`:`G("${p}")`).replace(/(\d+(?:\.\d+)?|\))%/g,'$1/100').replace(/\bSUM\(/g,'S(').replace(/\bAVERAGE\(/g,'A(').replace(/\bIF\(/g,'I(').replace(/\bMIN\(/g,'MN(').replace(/\bMAX\(/g,'MX(').replace(/\bROUND\(/g,'RD(').replace(/\bABS\(/g,'AB('))(G,R,S,A,I,MN,MX,RD,AB)}catch(e){return all}
   if(!isFinite(v))return all;V[c+r]=v;const nv=`<v>${+v.toFixed(12)}</v>`,ni=/<v>[^<]*<\/v>/.test(inner)?inner.replace(/<v>[^<]*<\/v>/,nv):inner.replace(fm[0],fm[0]+nv);
   return`<c r="${c}${r}"${at.replace(/\s+t="[^"]*"/,'')}>${ni}</c>`})}
 // native Site_Lighting_Summary.xlsx: write this week's quantities into the planner's own file (newest sheet, not "template"); formulas recalc on open
@@ -2648,15 +2651,16 @@ async function sGenerate(){if(typeof JSZip==='undefined')return toast('Excel too
    if(err.length){sDiff={type:'err',items:err};renderSrp();toast('Master not compatible – nothing exported');return}
    // 2. master differs from what the app would write → show differences, ask
    if(dif.length&&ok==='master'){sDiff={type:'diff',items:dif,W0};renderSrp();return} // app values are the source: always written
-   sDiff=null;const iss=[];let n=0;
+   sDiff=null;const iss=[];let n=0;const oldCut=sCellV(X.gfe.x,'D1'),newCut=sSer(sCut);
    for(const s of SRP){let {p,x}=X[s.k],r;
+    if(oldCut!=null)x=x.replace(/(<c r="[A-Z]+[12]"[^>]*>)(<f>[^<]*!\$?[A-Z]+\$?\d+<\/f>)<v>([^<]*)<\/v>/g,(a,h,fm,v)=>Math.abs(+v-oldCut)<1e-9?`${h}${fm}<v>${newCut}</v>`:a);/* linked cut-off cells */
     if(s.k==='gfe'){const[y,mo,d]=sCut.split('-').map(Number);[x]=sPut(x,'D1',a=>`<c r="__"${a}><f>DATE(${y},${mo},${d})</f><v>${sSer(sCut)}</v></c>`,{formula:true});[x]=sPut(x,'E1',sStr('(W'+W0+')'))}
     for(const[row] of s.rows){const id=s.k+row,f=sFinal(id),st=sSite(id);
      for(let i=0;i<3;i++){[x,r]=sPut(x,SCOL.p[i]+row,sNum(Math.round(f[i]*1000)/1000));r==='set'?n++:iss.push(s.label+' '+SCOL.p[i]+row+' '+r);
       const ds=(x.match(sRx(SCOL.s[i]+row))||[])[1]?.match(/s="(\d+)"/)?.[1],L=st[i]?.l||[];
       const as=L.map(a=>eff(a).as).filter(Boolean).sort()[0],af=f[i]>=1?L.map(a=>eff(a).af).filter(Boolean).sort().pop():null;
       if(f[i]>0&&as)[x]=sPut(x,SCOL.s[i]+row,sNum(sSer(as)),{ifEmpty:true,s:ds});if(af)[x]=sPut(x,SCOL.f[i]+row,sNum(sSer(af)),{ifEmpty:true,s:ds})}}
-    zip.file(p,x)}
+    x=slCalc(x);zip.file(p,x)}
    if(iss.length){sDiff={type:'err',items:iss};renderSrp();toast('Some cells could not be written – nothing exported');return}
    wb=/<calcPr[^>]*fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"');zip.file('xl/workbook.xml',wb);
    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),dd=new Date(sCut+'T00:00'),fn=`PMX Daily SRP_${dd.getDate()} ${dd.toLocaleString('en-GB',{month:'short'})} ${dd.getFullYear()}.xlsx`;
