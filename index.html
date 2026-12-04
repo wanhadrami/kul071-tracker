@@ -1773,7 +1773,7 @@ function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Stre
  <div class="dsrc">Tick the slides for W${w}, then Preview or Generate. Each slide takes its data from the app section shown under it.</div>
  ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Upload last week\'s deck under Setup.':' Ask the planner to upload it.'}</div>`}
  <div class="dkh">PMX slides</div><div class="dkl">${DKS.map(([id])=>row([id,lab[id]])).join('')}
- <label class="dki"><input type="checkbox" data-dkx ${dkReady('sl',w)&&SLM.id?'checked':''}><span class="dkt"><b>Street lighting Excel</b><small>${SLM.id?'Your Excel file, filled with W'+w+' quantities':'Upload the Excel format file in Street lighting first'}</small></span>${SLM.id?'<em class="ok">Ready</em>':'<button class="dkgo" data-dkto="sl">Set up</button>'}</label></div>
+ </div>
  <details class="dkp"${P6V['W'+w]?.txt?' open':''}><summary>Progress summary · use exact P6 figures (optional)</summary>
  <div class="dsrc">The app calculates the progress summary from the P6 XER. The issued deck uses the figures in P6 layout “Summary Site Progress”. To use those exactly: in P6 copy the 5 rows (Project, Construction, Ground floor, First floor, Roof floor) and paste here. Leave empty to use the app figures.</div>
  <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(P6V['W'+w]?.txt||'')}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></details>
