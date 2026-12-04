@@ -1998,9 +1998,13 @@ async function dkdUp(i,files){const w=dkW();if(!assets||!db)return toast('Upload
   const k=`W${w}_d${i}`,doc={ph,name:files[0].name,by:me||'',at:Date.now(),w,d:i};DKF[k]=doc;await db.doc('dkd/'+k).set(doc);toast(`${DKD[i]} · ${ph.length} page${ph.length>1?'s':''} added`);dkSheet()}
  catch(e){toast('Not added – '+(e.message||e))}}
 async function dkdRm(i){const w=dkW(),k=`W${w}_d${i}`;if(!confirm(`Remove ${DKD[i]} slides for W${w}?`))return;delete DKF[k];try{await db.doc('dkd/'+k).delete()}catch(e){toast('Not removed – '+(e.message||'retry'))}dkSheet()}
+/* title layout: the template's logo overlaps the title box -> move the title right of the logo; subtitles align with it */
+const STX=720213;
+async function stTitleLayout(z){let tl=null;for(const f of Object.keys(z.files).filter(f=>/^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(f))){let s=await z.file(f).async('string');
+  const s2=s.replace(/<a:off x="-82582" y="0"\/><a:ext cx="908383" cy="847417"\/>/g,'<a:off x="-60000" y="30000"/><a:ext cx="740000" cy="690334"/>');if(s2!==s)z.file(f,s2);if(!tl&&/WEEKLY PROGRESS MEETING/.test(s))tl=f.split('/').pop()}return tl}
 /* ---- v3 layout grid (before house style): every PMX slide uses the same margins, header band and footer ----
    header: subtitle under the title, Summary Progress card top-right; body: main table full width; footer: reason box, then disclaimer */
-function stLayout(doc,sec){const W=12192000,H=6858000,M=228600,TX=706006,GAP=110000,EMU=914400/72,tree=doc.getElementsByTagName('p:spTree')[0];if(!tree)return;
+function stLayout(doc,sec){const W=12192000,H=6858000,M=228600,TX=STX,GAP=110000,EMU=914400/72,tree=doc.getElementsByTagName('p:spTree')[0];if(!tree)return;
  const xf=n=>{const X=n.getElementsByTagName('a:xfrm')[0]||n.getElementsByTagName('p:xfrm')[0];if(!X)return null;const o=[...X.children].find(c=>c.tagName==='a:off'),e=[...X.children].find(c=>c.tagName==='a:ext');if(!o||!e)return null;const g=(el,a)=>+el.getAttribute(a);
   return{x:g(o,'x'),y:g(o,'y'),w:g(e,'cx'),h:g(e,'cy'),set(x,y,w,h){if(x!=null)o.setAttribute('x',Math.round(x));if(y!=null)o.setAttribute('y',Math.round(y));if(w!=null)e.setAttribute('cx',Math.round(w));if(h!=null)e.setAttribute('cy',Math.round(h))}}};
  const tx=k=>dkT(k).replace(/[\s ]+/g,' ').trim();
@@ -2015,26 +2019,30 @@ function stLayout(doc,sec){const W=12192000,H=6858000,M=228600,TX=706006,GAP=110
  const K=[...tree.children].filter(k=>/^p:(sp|graphicFrame|pic|grpSp|cxnSp)$/.test(k.tagName));
  // section divider: one empty panel + one text block -> panel centred, text centred inside it
  const pan=K.find(k=>k.tagName==='p:sp'&&!tx(k)&&(xf(k)?.w||0)>W*.8),T=K.filter(k=>tx(k));
- if(pan&&T.length===1&&K.length===2){const b=xf(pan),t=xf(T[0]);b.set((W-b.w)/2);
+ if(pan&&T.length>1&&/table of contents/i.test(T.map(tx).join(' '))){const b=xf(pan);b.set(M,null,W-2*M,H-b.y-M);return}
+ if(pan&&T.length===1&&K.length===2){const b=xf(pan);b.set(M,833364,W-2*M,H-833364-M);const bb=xf(pan),t=xf(T[0]);stRuns(T[0]).forEach(r=>stRun(r,{}));
   // width of the longest line (indent + characters), so the block sits optically centred in the panel
   const lw=Math.max(...[...T[0].getElementsByTagName('a:p')].map(p=>{const pr=stKids(p,'pPr')[0],rs=stRuns(p),sz=Math.max(12,...rs.map(stSz)),n=rs.map(r=>r.textContent).join('').trim().length;return n?(+(pr?.getAttribute('marL')||0)+(pr?.getAttribute('lvl')?457200*+pr.getAttribute('lvl'):0)+n*sz*.52*EMU):0}));
-  const w=Math.min(b.w-400000,Math.max(lw,1)+120000);body(T[0],{wrap:'none'});t.set((W-w)/2,b.y+(b.h-t.h)/2,w);return}
+  const w=Math.min(bb.w-400000,Math.max(lw,1)+120000);body(T[0],{wrap:'none'});t.set((W-w)/2,bb.y+(bb.h-t.h)/2,w);return}
+ if(sec==='mpx')K.filter(k=>k.tagName==='p:sp'&&/^manpower progress$/i.test(tx(k))).forEach(k=>{k.remove();K.splice(K.indexOf(k),1)}); // label replaced by the standard title
  if(sec==='keep'||sec==='mp')return;
  const F=K.filter(k=>k.tagName==='p:graphicFrame'&&k.getElementsByTagName('a:tbl')[0]);
  const sum=F.find(k=>dkT(k).includes('Summary Progress')&&dkRows(k.getElementsByTagName('a:tbl')[0]).length<=7),main=F.filter(k=>k!==sum).sort((a,b)=>xf(b).w*xf(b).h-xf(a).w*xf(a).h)[0];
- const S=K.filter(k=>k.tagName==='p:sp'),sub=S.find(k=>/summary of installation progress|progress summary/i.test(tx(k)))||S.find(k=>tx(k)&&xf(k)&&xf(k).y<800000&&!/^(reason|delays|disclaimer)/i.test(tx(k))),rsn=S.find(k=>/^(reason of delay|delays due to)/i.test(tx(k))),dis=S.find(k=>/^disclaimer/i.test(tx(k)));
+ const S=K.filter(k=>k.tagName==='p:sp'),sub=S.find(k=>/summary of installation progress|progress summary|total manpower as of/i.test(tx(k)))||S.find(k=>tx(k)&&xf(k)&&xf(k).y<800000&&!/^(reason|delays|disclaimer)/i.test(tx(k))),rsn=S.find(k=>/^(reason of delay|delays due to)/i.test(tx(k))),dis=S.find(k=>/^disclaimer/i.test(tx(k)));
  const SW=2900000;let hb=1150000;
  if(sum){const G=[...sum.getElementsByTagName('a:gridCol')];if(G.length===3)[1100000,900000,900000].forEach((v,i)=>G[i].setAttribute('w',v));else fitGrid(sum,SW);
   const Rw=[...sum.getElementsByTagName('a:tr')],hr=Rw.findIndex(r=>/Summary Progress/.test(dkT(r)));Rw.forEach((r,i)=>r.setAttribute('h',i<=hr?240000:205000));padEnd(sum);const h=tblH(sum);xf(sum).set(W-M-SW,90000,SW,h);hb=Math.max(hb,90000+h+40000)}
  if(sub){const t=tx(sub),right=(sum?W-M-SW:W-M)-180000,av=right-TX-91440*2;let sz=18;while(sz>14&&t.length*sz*.52*EMU>av)sz-=.5;const ln=t.length*sz*.52*EMU>av?2:1,h=Math.round(ln*sz*1.22*EMU+91440);
-  stRuns(sub).forEach(r=>{if(r.textContent)stRun(r,{sz})});[...sub.getElementsByTagName('a:br')].forEach(b=>b.remove());body(sub,{wrap:'square',anchor:'t',tIns:'45720',bIns:'45720'});xf(sub).set(TX,540000,right-TX,h);hb=Math.max(hb,540000+h)}
+  stRuns(sub).forEach(r=>{if(r.textContent)stRun(r,{sz,c:ST.navy2,b:1})});
+  // list numbering (II. with hanging indent) -> plain text aligned with the title; street lighting is item i. in the contents page
+  if(sub.getElementsByTagName('a:buAutoNum')[0]){para(sub,'l');const r0=stRuns(sub).find(r=>r.textContent);if(r0&&!/^\s*[ivx]+\.\s/i.test(r0.textContent)){const t0=r0.getElementsByTagName('a:t')[0];t0.textContent=(sec==='sl'?'i. ':'')+t0.textContent.replace(/^\s+/,'')}}[...sub.getElementsByTagName('a:br')].forEach(b=>b.remove());body(sub,{wrap:'square',anchor:'t',tIns:'45720',bIns:'45720',lIns:'0'});xf(sub).set(TX-36000,540000,right-TX+36000,h);hb=Math.max(hb,540000+h)}
  hb+=GAP;
  let fy=H-100000; // footer grows upwards from the slide bottom
  if(dis){const t=tx(dis),cw=W-2*M,ln=Math.max(1,Math.ceil(t.length*7*.5*EMU/(cw-182880))),h=Math.round(ln*7*1.25*EMU+60000);fy-=h;
   stRuns(dis).forEach(r=>{if(r.textContent)stRun(r,{sz:9})}); // house style takes 2 pt off -> 7 pt
   body(dis,{wrap:'square',anchor:'b',tIns:'0',bIns:'0'});para(dis,'r');xf(dis).set(M,fy,cw,h)}
  const wide=main&&xf(main).w>W*.7,bx=wide?M:TX+91440;
- if(main){padEnd(main);const f=xf(main);if(wide){fitGrid(main,W-2*M);f.set(M,hb,W-2*M,tblH(main)||f.h)}else f.set(bx,hb,null,tblH(main)||f.h)}
+ if(main){padEnd(main);dkRows(main.getElementsByTagName('a:tbl')[0]).slice(0,2).filter(r=>!/\d%/.test(dkT(r))).forEach(r=>dkCells(r).forEach(c=>[...c.getElementsByTagName('a:p')].forEach(p=>{let pr=stKids(p,'pPr')[0];if(!pr){pr=stE(doc,'pPr');p.insertBefore(pr,p.firstChild)}pr.setAttribute('algn','ctr')})));dkRows(main.getElementsByTagName('a:tbl')[0]).forEach(r=>{const c=dkCells(r)[0];if(!c)return;let pr=stKids(c,'tcPr')[0];if(!pr){pr=stE(doc,'tcPr');c.appendChild(pr)}if(+(pr.getAttribute('marL')??91440)<64008)pr.setAttribute('marL','64008')});const f=xf(main);if(wide){fitGrid(main,W-2*M);f.set(M,hb,W-2*M,tblH(main)||f.h)}else f.set(bx,hb,null,tblH(main)||f.h)}
  const pics=K.filter(k=>k.tagName==='p:pic');if(!main&&pics.length===1){const p=xf(pics[0]),bw=W-2*M,bh=fy-GAP-hb,r=Math.min(bw/p.w,bh/p.h),w=p.w*r,h=p.h*r;p.set((W-w)/2,hb,w,h)}
  if(rsn){const r=xf(rsn),y=(main?hb+(tblH(main)||xf(main).h):hb)+GAP,h=Math.max(300000,Math.min(r.h,fy-GAP-y)),rw=wide||!main?W-2*M:W-M-bx;body(rsn,{wrap:'square',anchor:'t',lIns:'137160',rIns:'91440'});xf(rsn).set(wide||!main?M:bx,Math.min(y,fy-GAP-h),rw,h)}}
 async function dkAddPics(z,pres,rels,ct,list){const P='http://schemas.openxmlformats.org/',pN=P+'presentationml/2006/main',rN=P+'officeDocument/2006/relationships',sz=pres.getElementsByTagName('p:sldSz')[0],W=+sz.getAttribute('cx'),H=+sz.getAttribute('cy');
@@ -2165,7 +2173,7 @@ function stStyle(doc,sec){
  const SW=12192000;let nid=900;
  for(const sp of [...doc.getElementsByTagName('p:sp')]){const tx=sp.getElementsByTagName('p:txBody')[0];if(!tx)continue;const t=dkT(tx).trim().toLowerCase();if(!t)continue;
   stRuns(tx).forEach(r=>stRun(r,{}));
-  if(t.includes('summary of installation progress')||t.includes('progress summary romp'))stRuns(tx).forEach(r=>stRun(r,{c:ST.navy2,b:1}));
+  if(t.includes('summary of installation progress')||t.includes('progress summary romp')||t.includes('total manpower as of'))stRuns(tx).forEach(r=>stRun(r,{c:ST.navy2,b:1}));
   const pr=sp.getElementsByTagName('p:spPr')[0],x=pr?.getElementsByTagName('a:off')[0],ex=pr?.getElementsByTagName('a:ext')[0];
   if(t.startsWith('disclaimer')){stRuns(tx).forEach(r=>{const s=stSz(r);stRun(r,{c:ST.mute,i:1,...(s?{sz:Math.max(7,s-2)}:{})})});const bp=tx.getElementsByTagName('a:bodyPr')[0];bp?.setAttribute('wrap','square');
    if(x&&ex&&+x.getAttribute('x')+ +ex.getAttribute('cx')>SW-150000)ex.setAttribute('cx',SW-150000-+x.getAttribute('x'))}
@@ -2180,14 +2188,15 @@ async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did n
  const w=dkW(),W0=sWeek(cutMax()),cut=wkCut(w),sc0=sCut,pt=$('#dkP6t')?.value.trim()||'';P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});toast('Building slides…');srpkSave(w,cut);
  sCut=cut;try{const buf=await getBlob(DK.id);if(!buf)return toast('Template missing on the server – upload it again');const z=await JSZip.loadAsync(buf),X=new DOMParser(),S=new XMLSerializer(),hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const pres=X.parseFromString(await z.file('ppt/presentation.xml').async('string'),'application/xml'),rels=X.parseFromString(await z.file('ppt/_rels/presentation.xml.rels').async('string'),'application/xml'),ct=X.parseFromString(await z.file('[Content_Types].xml').async('string'),'application/xml');
-  const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')];
+  const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')],tL=await stTitleLayout(z);
   let i=0,mp=0,dept=0,srp=['gfa','gfe','ffa','ffe'].some(k=>sel.has(k));
   for(const sid of ids){i++;const rel=tgt(sid.getAttribute('r:id')),path='ppt/'+rel.getAttribute('Target').replace(/^\/?ppt\//,''),doc=X.parseFromString(await z.file(path).async('string'),'application/xml'),t=dkT(doc).toLowerCase();
    let sec=i===1||t.includes('table of contents')?'keep':(DKS.find(([,,m])=>m(t))||[])[0]||(t.includes('shell 1')&&srp?'keep':null);
    if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
    if(sec!=='keep'&&!sel.has(sec)){sid.remove();rel.remove();z.remove(path);z.remove(path.replace('slides/','slides/_rels/')+'.rels');[...ct.getElementsByTagName('Override')].filter(o=>o.getAttribute('PartName')==='/'+path).forEach(o=>o.remove());continue}
    if(sec==='sl')dkSL(doc,w,cut);else if(SRP.some(s=>s.k===sec))dkSRP(doc,sec,cut);else if(sec==='p6')dkP6(doc,P6V['W'+w]?.rows||{},cut);
-   dkRoll(doc,cut,w);if(i>1)try{stLayout(doc,sec)}catch(e){console.warn('layout',e)}if(sec!=='keep'&&sec!=='mp')try{stStyle(doc,sec)}catch(e){console.warn('style',e)}z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
+   dkRoll(doc,cut,w);let lsec=sec;if(sec==='mp'&&tL&&/manpower progress/i.test(t)){const rp=path.replace('slides/','slides/_rels/')+'.rels',rr=await z.file(rp)?.async('string');if(rr&&!rr.includes(tL)){z.file(rp,rr.replace(/slideLayout\d+\.xml/,tL));lsec='mpx'}}
+   if(i>1)try{stLayout(doc,lsec)}catch(e){console.warn('layout',e)}if(sec!=='keep'&&sec!=='mp')try{stStyle(doc,sec)}catch(e){console.warn('style',e)}z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
   const dsel=DKD.map((l,i)=>sel.has('d'+i)&&DKF[`W${w}_d${i}`]?[i,DKF[`W${w}_d${i}`]]:null).filter(Boolean);
   if(sel.has('d4')&&ISS['W'+w]?.rows?.length){const im=await v4Shots([`<div class="vs">${v4Iss(w,ISS['W'+w])}</div>`]);const j=dsel.findIndex(([i])=>i===4);const it=[4,{ph:im}];if(j>=0)dsel.splice(j,0,it);else dsel.push(it)}
   if(dsel.length)await dkAddPics(z,pres,rels,ct,dsel);
