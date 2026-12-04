@@ -1998,6 +1998,45 @@ async function dkdUp(i,files){const w=dkW();if(!assets||!db)return toast('Upload
   const k=`W${w}_d${i}`,doc={ph,name:files[0].name,by:me||'',at:Date.now(),w,d:i};DKF[k]=doc;await db.doc('dkd/'+k).set(doc);toast(`${DKD[i]} · ${ph.length} page${ph.length>1?'s':''} added`);dkSheet()}
  catch(e){toast('Not added – '+(e.message||e))}}
 async function dkdRm(i){const w=dkW(),k=`W${w}_d${i}`;if(!confirm(`Remove ${DKD[i]} slides for W${w}?`))return;delete DKF[k];try{await db.doc('dkd/'+k).delete()}catch(e){toast('Not removed – '+(e.message||'retry'))}dkSheet()}
+/* ---- v3 layout grid (before house style): every PMX slide uses the same margins, header band and footer ----
+   header: subtitle under the title, Summary Progress card top-right; body: main table full width; footer: reason box, then disclaimer */
+function stLayout(doc,sec){const W=12192000,H=6858000,M=228600,TX=706006,GAP=110000,EMU=914400/72,tree=doc.getElementsByTagName('p:spTree')[0];if(!tree)return;
+ const xf=n=>{const X=n.getElementsByTagName('a:xfrm')[0]||n.getElementsByTagName('p:xfrm')[0];if(!X)return null;const o=[...X.children].find(c=>c.tagName==='a:off'),e=[...X.children].find(c=>c.tagName==='a:ext');if(!o||!e)return null;const g=(el,a)=>+el.getAttribute(a);
+  return{x:g(o,'x'),y:g(o,'y'),w:g(e,'cx'),h:g(e,'cy'),set(x,y,w,h){if(x!=null)o.setAttribute('x',Math.round(x));if(y!=null)o.setAttribute('y',Math.round(y));if(w!=null)e.setAttribute('cx',Math.round(w));if(h!=null)e.setAttribute('cy',Math.round(h))}}};
+ const tx=k=>dkT(k).replace(/[\s ]+/g,' ').trim();
+ const para=(sp,algn)=>[...sp.getElementsByTagName('a:p')].forEach(p=>{let pr=stKids(p,'pPr')[0];if(!pr){pr=stE(doc,'pPr');p.insertBefore(pr,p.firstChild)}pr.setAttribute('algn',algn);pr.removeAttribute('marL');pr.removeAttribute('indent');
+  [...pr.children].filter(e=>/^a:bu(Char|AutoNum|Font|Blip)$/.test(e.tagName)).forEach(e=>e.remove());if(!stKids(pr,'buNone')[0])pr.insertBefore(stE(doc,'buNone'),pr.firstChild)});
+ const body=(sp,at)=>{const b=sp.getElementsByTagName('a:bodyPr')[0];if(b)for(const k in at)b.setAttribute(k,at[k])};
+ // empty cells: give every paragraph an end mark the size of its text, so blank values do not inflate the row
+ const padEnd=f=>[...f.getElementsByTagName('a:p')].forEach(p=>{const s=stRuns(p).map(stSz).find(v=>v)||7,rr=stRuns(p);if(rr.length&&!rr.some(r=>r.textContent)){const t=rr[0].getElementsByTagName('a:t')[0];if(t)t.textContent='\u00a0'}let e=stKids(p,'endParaRPr')[0];if(!e){e=stE(doc,'endParaRPr',{lang:'en-US'});p.appendChild(e)}e.setAttribute('sz',Math.round(s*100))});
+ const tblH=f=>[...f.getElementsByTagName('a:tr')].reduce((s,r)=>s+ +(r.getAttribute('h')||0),0);
+ const fitGrid=(f,tw)=>{const G=[...f.getElementsByTagName('a:gridCol')],t=G.reduce((s,g)=>s+ +g.getAttribute('w'),0);if(!t)return;let acc=0;G.forEach((g,i)=>{const v=i<G.length-1?Math.round(+g.getAttribute('w')*tw/t):tw-acc;g.setAttribute('w',v);acc+=v})};
+ [...tree.children].filter(k=>k.tagName==='p:sp'&&/^Accent$/.test(k.getElementsByTagName('p:cNvPr')[0]?.getAttribute('name')||'')).forEach(k=>k.remove()); // accents from an earlier run of this deck
+ const K=[...tree.children].filter(k=>/^p:(sp|graphicFrame|pic|grpSp|cxnSp)$/.test(k.tagName));
+ // section divider: one empty panel + one text block -> panel centred, text centred inside it
+ const pan=K.find(k=>k.tagName==='p:sp'&&!tx(k)&&(xf(k)?.w||0)>W*.8),T=K.filter(k=>tx(k));
+ if(pan&&T.length===1&&K.length===2){const b=xf(pan),t=xf(T[0]);b.set((W-b.w)/2);
+  // width of the longest line (indent + characters), so the block sits optically centred in the panel
+  const lw=Math.max(...[...T[0].getElementsByTagName('a:p')].map(p=>{const pr=stKids(p,'pPr')[0],rs=stRuns(p),sz=Math.max(12,...rs.map(stSz)),n=rs.map(r=>r.textContent).join('').trim().length;return n?(+(pr?.getAttribute('marL')||0)+(pr?.getAttribute('lvl')?457200*+pr.getAttribute('lvl'):0)+n*sz*.52*EMU):0}));
+  const w=Math.min(b.w-400000,Math.max(lw,1)+120000);body(T[0],{wrap:'none'});t.set((W-w)/2,b.y+(b.h-t.h)/2,w);return}
+ if(sec==='keep'||sec==='mp')return;
+ const F=K.filter(k=>k.tagName==='p:graphicFrame'&&k.getElementsByTagName('a:tbl')[0]);
+ const sum=F.find(k=>dkT(k).includes('Summary Progress')&&dkRows(k.getElementsByTagName('a:tbl')[0]).length<=7),main=F.filter(k=>k!==sum).sort((a,b)=>xf(b).w*xf(b).h-xf(a).w*xf(a).h)[0];
+ const S=K.filter(k=>k.tagName==='p:sp'),sub=S.find(k=>/summary of installation progress|progress summary/i.test(tx(k)))||S.find(k=>tx(k)&&xf(k)&&xf(k).y<800000&&!/^(reason|delays|disclaimer)/i.test(tx(k))),rsn=S.find(k=>/^(reason of delay|delays due to)/i.test(tx(k))),dis=S.find(k=>/^disclaimer/i.test(tx(k)));
+ const SW=2900000;let hb=1150000;
+ if(sum){const G=[...sum.getElementsByTagName('a:gridCol')];if(G.length===3)[1100000,900000,900000].forEach((v,i)=>G[i].setAttribute('w',v));else fitGrid(sum,SW);
+  const Rw=[...sum.getElementsByTagName('a:tr')],hr=Rw.findIndex(r=>/Summary Progress/.test(dkT(r)));Rw.forEach((r,i)=>r.setAttribute('h',i<=hr?240000:205000));padEnd(sum);const h=tblH(sum);xf(sum).set(W-M-SW,90000,SW,h);hb=Math.max(hb,90000+h+40000)}
+ if(sub){const t=tx(sub),right=(sum?W-M-SW:W-M)-180000,av=right-TX-91440*2;let sz=18;while(sz>14&&t.length*sz*.52*EMU>av)sz-=.5;const ln=t.length*sz*.52*EMU>av?2:1,h=Math.round(ln*sz*1.22*EMU+91440);
+  stRuns(sub).forEach(r=>{if(r.textContent)stRun(r,{sz})});[...sub.getElementsByTagName('a:br')].forEach(b=>b.remove());body(sub,{wrap:'square',anchor:'t',tIns:'45720',bIns:'45720'});xf(sub).set(TX,540000,right-TX,h);hb=Math.max(hb,540000+h)}
+ hb+=GAP;
+ let fy=H-100000; // footer grows upwards from the slide bottom
+ if(dis){const t=tx(dis),cw=W-2*M,ln=Math.max(1,Math.ceil(t.length*7*.5*EMU/(cw-182880))),h=Math.round(ln*7*1.25*EMU+60000);fy-=h;
+  stRuns(dis).forEach(r=>{if(r.textContent)stRun(r,{sz:9})}); // house style takes 2 pt off -> 7 pt
+  body(dis,{wrap:'square',anchor:'b',tIns:'0',bIns:'0'});para(dis,'r');xf(dis).set(M,fy,cw,h)}
+ const wide=main&&xf(main).w>W*.7,bx=wide?M:TX+91440;
+ if(main){padEnd(main);const f=xf(main);if(wide){fitGrid(main,W-2*M);f.set(M,hb,W-2*M,tblH(main)||f.h)}else f.set(bx,hb,null,tblH(main)||f.h)}
+ const pics=K.filter(k=>k.tagName==='p:pic');if(!main&&pics.length===1){const p=xf(pics[0]),bw=W-2*M,bh=fy-GAP-hb,r=Math.min(bw/p.w,bh/p.h),w=p.w*r,h=p.h*r;p.set((W-w)/2,hb,w,h)}
+ if(rsn){const r=xf(rsn),y=(main?hb+(tblH(main)||xf(main).h):hb)+GAP,h=Math.max(300000,Math.min(r.h,fy-GAP-y)),rw=wide||!main?W-2*M:W-M-bx;body(rsn,{wrap:'square',anchor:'t',lIns:'137160',rIns:'91440'});xf(rsn).set(wide||!main?M:bx,Math.min(y,fy-GAP-h),rw,h)}}
 async function dkAddPics(z,pres,rels,ct,list){const P='http://schemas.openxmlformats.org/',pN=P+'presentationml/2006/main',rN=P+'officeDocument/2006/relationships',sz=pres.getElementsByTagName('p:sldSz')[0],W=+sz.getAttribute('cx'),H=+sz.getAttribute('cy');
  const lays=Object.keys(z.files).filter(f=>/^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(f)).sort();let lay=lays[0];for(const f of lays)if(/type="blank"/.test(await z.file(f).async('string'))){lay=f;break}
  const sl=pres.getElementsByTagName('p:sldIdLst')[0];let mx=Math.max(256,...[...sl.getElementsByTagName('p:sldId')].map(x=>+x.getAttribute('id'))),n=Math.max(0,...Object.keys(z.files).map(f=>+((f.match(/^ppt\/slides\/slide(\d+)\.xml$/)||[])[1]||0))),rid=Math.max(0,...[...rels.getElementsByTagName('Relationship')].map(r=>+((r.getAttribute('Id').match(/\d+/)||[0])[0]))),T=ct.documentElement;
@@ -2064,7 +2103,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
    put2('Plan',pP==null?'–':dkP(pP),dkP(oP));put2('Actual',pA==null?'–':dkP(pA),KP.rd?dkP(oA):'');put2('Delay',pA==null?'–':dkP(pA-pP),KP.rd?dkP(oA-oP):''); /* no saved SRP for last week -> no actual/delay; never mix weeks */const f=R.find(r=>dkT(dkCells(r)[0]).startsWith('Forecast'));if(f){const C=dkCells(f);if(!dkT(C[2]))dkSet(C[2],dkT(C[1]))}continue}
   if(!txt.includes('1st Fix'))continue;
   const hi=R.findIndex(r=>/Actual Progress %/.test(dkT(r))),H=dkCells(R[hi]).map(dkT),wi=R.findIndex(r=>dkCells(r).some(c=>dkT(c).trim()==='50%'));
-  const G=['50%','30%','20%'].map(x=>dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
+  const G=['50%','30%','20%'].map(x=>wi<0?-1:dkCells(R[wi]).findIndex(c=>dkT(c).trim()===x)),PC=G.map(g=>H.findIndex((h,j)=>j>g&&/Plan %|% Plan/.test(h))),last=H.length-1;
   const m=R.findIndex(r=>/ROMP\s*3\s*&\s*4/i.test(dkT(dkCells(r)[1]||r)));if(m<0||G.some(g=>g<0)||PC.some(c=>c<0))continue;
   const old=R.slice(m+1).filter(r=>dkT(dkCells(r)[1]).trim()),proto=old[0];if(!proto)continue;const keep={};old.forEach(r=>keep[dkK(dkT(dkCells(r)[1]))]=r);
   const n0=+dkT(dkCells(R[m-1])[0])||0,MC=dkCells(R[m]);[0,1,2].forEach(i=>{dkSet(MC[PC[i]],dkP(sum[i].p));dkSet(MC[PC[i]+1],dkP(sum[i].a));dkSet(MC[PC[i]+2],dkP(sum[i].a-sum[i].p))});
@@ -2148,7 +2187,7 @@ async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did n
    if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
    if(sec!=='keep'&&!sel.has(sec)){sid.remove();rel.remove();z.remove(path);z.remove(path.replace('slides/','slides/_rels/')+'.rels');[...ct.getElementsByTagName('Override')].filter(o=>o.getAttribute('PartName')==='/'+path).forEach(o=>o.remove());continue}
    if(sec==='sl')dkSL(doc,w,cut);else if(SRP.some(s=>s.k===sec))dkSRP(doc,sec,cut);else if(sec==='p6')dkP6(doc,P6V['W'+w]?.rows||{},cut);
-   dkRoll(doc,cut,w);if(sec!=='keep'&&sec!=='mp')try{stStyle(doc,sec)}catch(e){console.warn('style',e)}z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
+   dkRoll(doc,cut,w);if(i>1)try{stLayout(doc,sec)}catch(e){console.warn('layout',e)}if(sec!=='keep'&&sec!=='mp')try{stStyle(doc,sec)}catch(e){console.warn('style',e)}z.file(path,hd+S.serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''))}
   const dsel=DKD.map((l,i)=>sel.has('d'+i)&&DKF[`W${w}_d${i}`]?[i,DKF[`W${w}_d${i}`]]:null).filter(Boolean);
   if(sel.has('d4')&&ISS['W'+w]?.rows?.length){const im=await v4Shots([`<div class="vs">${v4Iss(w,ISS['W'+w])}</div>`]);const j=dsel.findIndex(([i])=>i===4);const it=[4,{ph:im}];if(j>=0)dsel.splice(j,0,it);else dsel.push(it)}
   if(dsel.length)await dkAddPics(z,pres,rels,ct,dsel);
