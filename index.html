@@ -1264,8 +1264,8 @@ function b1Plan(id,dd){const k=id+'|'+dd;if(k in b1Cache)return b1Cache[k];const
  return b1Cache[k]=e<=bs?0:e>bf?100:100*b1wd(bs,e,cid)/(b1wd(bs,addD(bf,1),cid)||1)}
 const RLV={R4:['GROUND FLOOR','GROUND FLOOR MEZZANINE'],R3:['FIRST FLOOR','FIRST FLOOR MEZZANINE'],RF:['ROOF FLOOR']};
 const spiV=r=>r&&r.pl>0?r.p6/r.pl:null,spiT=r=>{const v=spiV(r);return v==null?'–':v.toFixed(2)},spiC=r=>{const v=spiV(r);return v==null?'':v<.995?'neg':v>1.005?'pos':''};
-function rptCalc(useF=true,pd){pd=pd||B.dd;const fR=useF?dR:'',fD=useF?dD:'',S=B.acts.filter(a=>a.ph!=='CX'&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id])&&(!fR||RLV[fR].includes(a.lvl))&&(!fD||disc(a)===fD)),wp=(l,f,w=a=>a.od)=>{const t=l.reduce((x,a)=>x+w(a),0);return t?l.reduce((x,a)=>x+w(a)*f(a),0)/t:0};
- const out=RPT.filter(([n,lv])=>!lv||!fR||RLV[fR].includes(lv)).map(([n,lv])=>{const l=S.filter(a=>!lv||a.lvl===lv);return{n:lv?n:(fR?FL[fR]:'Construction')+(fD?' · '+fD:''),lv,c:l.length,pl:B1?wp(l,a=>b1Plan(a.id,pd),a=>B1.acts[a.id][2]):null,p6:wp(l,a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'})),wk:wp(l,a=>p6p(a,eff(a)))}});const r=out.filter((x,k)=>!k||(x.c&&!(fR&&RLV[fR].length===1)));if(r.length===2&&r[1].c===r[0].c)r.pop();r.S=S;return r}
+function rptCalc(useF=true,pd,atMs){pd=pd||B.dd;const fR=useF?dR:'',fD=useF?dD:'',S=B.acts.filter(a=>a.ph!=='CX'&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id])&&(!fR||RLV[fR].includes(a.lvl))&&(!fD||disc(a)===fD)),wp=(l,f,w=a=>a.od)=>{const t=l.reduce((x,a)=>x+w(a),0);return t?l.reduce((x,a)=>x+w(a)*f(a),0)/t:0};
+ const out=RPT.filter(([n,lv])=>!lv||!fR||RLV[fR].includes(lv)).map(([n,lv])=>{const l=S.filter(a=>!lv||a.lvl===lv);return{n:lv?n:(fR?FL[fR]:'Construction')+(fD?' · '+fD:''),lv,c:l.length,pl:B1?wp(l,a=>b1Plan(a.id,pd),a=>B1.acts[a.id][2]):null,p6:wp(l,a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'})),wk:wp(l,a=>p6p(a,atMs?effAt(a,atMs):eff(a)))}});const r=out.filter((x,k)=>!k||(x.c&&!(fR&&RLV[fR].length===1)));if(r.length===2&&r[1].c===r[0].c)r.pop();r.S=S;return r}
 /* Romp 3 & 4 milestones – set by planner. Edit this list only. [name, from, to] (to = window end, optional) */
 const MS=[['BOMBA Inspection','2026-11-05','2027-01-07'],['CCC Inspection','2026-11-05','2027-01-07'],['FEA','2027-02-21'],['Datahall HAC','2027-02-22'],['NEA','2027-03-02'],['H2C','2027-03-31'],['SC','2027-05-31'],['PCPO','2027-05-31']];
 const dmo=s=>s?new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}):'–';
@@ -1393,7 +1393,7 @@ function rptHTML(R,AT){const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={EL
   zh=zr?`<div class="rpr2${B1?' b1':''} mz rpz"><b>${zr.n.replace('Mezzanine','Mezz')}</b>${B1?`<span class="rpp">${f2(zr.pl)}%</span>`:''}<span class="rpv2">${f2(zr.p6)}%</span>${B1?`<span class="rpd ${zv<-.005?'neg':zv>.005?'pos':''}">${sg(zv)}</span><span class="rps ${spiC(zr)}">${spiT(zr)}</span>`:''}</div>${AT&&AT[zr.lv]||''}`:'',
   at=i&&AT&&((AT[r.lv]||'')+zh),op=at&&flOpen.has(r.lv);return`<${at?'button':'div'} class="rpr2${B1?' b1':''}${i?'':ov?'':' tot'}${mz?' mz':''}${at?' fl'+(op?' op':''):''}"${at?` data-flx="${r.lv}"`:''}><b>${i?r.n.replace('Mezzanine','Mezz'):(dD?TN[dD]:'Construction')}${d>.005?`<em class="rwk">Site walk ${f2(r.wk)}%</em>`:''}</b>${B1?`<span class="rpp">${f2(r.pl)}%</span>`:''}<span class="rpv2">${f2(r.p6)}%</span>${B1?`<span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}</span><span class="rps ${spiC(r)}">${spiT(r)}</span>`:''}</${at?'button':'div'}>${at?`<div class="flw${op?' op':''}"><div>${at}</div></div>`:''}`}).join('')}
 </section>`}
-function rptRows(pd){return rptCalc(false,pd).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv))}
+function rptRows(pd){return rptCalc(false,pd,pd?cutEnd(pd):0).filter(r=>['','GROUND FLOOR','FIRST FLOOR','ROOF FLOOR'].includes(r.lv))}
 /* street lighting card follows the week picked in the hero; a past week with no saved data shows nothing */
 function slCard(w){const W0=sWeek(sCut);w=w??W0;const v=SLW['W'+w],T=SLZ.reduce((x,z)=>x+z[1],0),now=w===sWeek(cutMax());
  if(!v)return now?`<section class="slcd" data-w="${w}"><button class="ghost slup" data-slopen>＋ Update street lighting · W${w}</button></section>`:`<section class="slcd" data-w="${w}" hidden></section>`;
@@ -2103,7 +2103,7 @@ const SRPKM={gfa:['GROUND FLOOR','Mech'],gfe:['GROUND FLOOR','Elec'],ffa:['FIRST
 function actReady(l,cut){const pc=addD(cut,-7);if(B.dd&&B.dd>pc)return true;return l.some(a=>{const u=U[sid(a.id)];if(!u||u.ap===false||!u.pat||u.cx)return false;const t=u.apAt||u.at;if(!t)return false;const d=ymd(new Date(t));return d>pc&&d<=cut})}
 function srpkSave(w,cut){if(!B1)return;const o={};for(const kk of Object.keys(SRPKM)){const v=srpKPI(kk,cut);o[kk]=[+v.p.toFixed(2),v.rd?+v.a.toFixed(2):null]}o.dd=B.dd;o.cut=cut;SRPK['W'+w]=o;if(db)db.doc('srpk/W'+w).set(o).catch(()=>{})}
 function srpKPI(k,pd){pd=pd||B.dd;const[lv,sy]=SRPKM[k],l=B.acts.filter(a=>a.lvl===lv&&a.sys===sy&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&B1&&B1.acts[a.id]),T=l.reduce((x,a)=>x+a.od,0)||1;
- return{p:l.reduce((x,a)=>x+a.od*(b1Plan(a.id,pd)??0),0)/T,a:l.reduce((x,a)=>x+a.od*p6p(a,eff(a)),0)/T,rd:actReady(l,pd),n:l.length,dd:B.dd}}
+ return{p:l.reduce((x,a)=>x+a.od*(b1Plan(a.id,pd)??0),0)/T,a:l.reduce((x,a)=>x+a.od*p6p(a,pd!==B.dd?effAt(a,cutEnd(pd)):eff(a)),0)/T,rd:actReady(l,pd),n:l.length,dd:B.dd}}
 function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=a?0:dkDays(a,d)/dkDays(a,b),pl=(a,b)=>pl2([a,b],cut);
  const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{r,area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
  const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
@@ -2126,7 +2126,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
    [0,1,2].forEach(i=>{const g=G[i];dkSet(C[g],dkDt(o.P[i][0]));dkSet(C[g+1],dkDt(o.P[i][1]));if(!src){dkSet(C[g+2],'');dkSet(C[g+3],'')}
     dkSet(C[PC[i]],dkP(o.p[i]));dkSet(C[PC[i]+1],dkP(o.v[i]));dkSet(C[PC[i]+2],dkP(o.v[i]-o.p[i]))});
    dkSet(C[last],dkP(WT.reduce((x,t,i)=>x+t*o.v[i],0)));at.after(tr);at=tr});old.forEach(r=>r.remove())}}
-function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov)o.proj={p:ov.p,c:pr?ov.c:null,v:pr?ov.c-ov.p:null};rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl==null)return;const rd=actReady(S.filter(a=>!r.lv||a.lvl===r.lv),cut);o[ID[r.lv]]={p:r.pl,c:rd?r.wk:null,v:rd?r.wk-r.pl:null}});return o}
+function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov)o.proj={p:ov.p,c:pr?ov.c:null,v:pr?ov.c-ov.p:null};rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl==null)return;const rd=actReady(S.filter(a=>!r.lv||a.lvl===r.lv),cut);o[ID[r.lv]]={p:r.pl,c:rd?r.wk:null,v:rd?r.wk-r.pl:null}});return o}
 function dkP6(doc,PV={},cut){const A=p6App(cut),f=x=>x==null?'':x.toFixed(2)+'%',ID={'CONSTRUCTION':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'};
  for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
   const x=A[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];
@@ -2263,7 +2263,7 @@ function renderSync(){
   <div class="exh">Export</div>
   <div class="ex2">
    <div class="exc"><span class="exl">SRP · W${W0}</span><button class="exb2 t" data-sgen>${IC.dl}<span>SRP Excel</span></button><small class="exn">${SG[W0]?'Exported':'Draft'} · cut-off Tue ${dsh(addD(sCut,-1))}</small></div>
-   <div class="exc"><span class="exl">P6 · W${sWeek(p6Cut())}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button><small class="exn">${AA.filter(p6Pend).length} to P6 · cut-off Tue ${dsh(addD(p6Cut(),-1))}${p6Held()?` · ${p6Held()} held`:''}</small></div>
+   <div class="exc"><span class="exl">P6 · W${sWeek(p6Cut())}</span><button class="exb2" data-x="p6">${IC.dl}<span>P6 file</span></button><small class="exn">${AA.filter(p6Pend).length} to P6 · cut-off Wed ${dsh(p6Cut())}${p6Held()?` · ${p6Held()} held`:''}</small></div>
   </div>
   <div class="exl">${[['data-dkopen',IX.box,'Weekly meeting slides',`W${W0} PPTX for the KM-PMX meeting`],['data-x="out"',IX.list,'Outstanding list','Open activities, Excel'],['data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share'],...(srpOut?[['data-shopen',IX.share,'Share last SRP','Send the last SRP Excel']]:[])].map(([a,i,t,d])=>`<button ${a}><span class="exi">${i}</span><span class="ext"><b>${t}</b><small>${d}</small></span><em>›</em></button>`).join('')}</div>
   <div class="exh">Import</div>
@@ -2304,8 +2304,10 @@ function back(){document.body.classList.remove('walking');wRoom=null;wPanel='';$
 const serial=(s,h)=>s?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),h)/864e5+25569:null;
 async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});if(!dl)return toast('Downloads work in the published app');
   try{await dl.save({filename:name,data:buf})}catch(e){if(e?.code==='host_unavailable')toast('Open in a browser to download');else if(e?.code!=='declined')toast('Download failed')}}
-/* P6 export holds daily updates and uses the state at the cut-off: Tuesday 23:59 before the next P6 data date (Wednesday). */
-const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>Date.parse(p6Cut()+'T00:00:00+08:00');
+/* P6 export holds daily updates and uses the state at the cut-off: Wednesday 23:59 (the Wednesday site walk belongs to that week), same cut-off as the slides and dashboard. */
+const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>cutEnd(p6Cut()),cutEnd=d=>Date.parse(d+'T23:59:59.999+08:00');
+/* progress as it stood at a moment: latest approved site walk entry up to then, else P6 */
+function effAt(a,ms){const u=U[sid(a.id)];if(u&&!u.cx){const h=(u.hist||[]).filter(x=>x.t<=ms&&x.ap!==false&&x.st!=null).pop();if(h)return{st:h.st,pct:h.pct,src:'site'};if(u.st!=null&&u.pat&&u.ap!==false&&(u.at||u.pat)<=ms&&!(u.hist||[]).length)return{st:u.st,pct:u.pct,src:'site'}}return{st:a.st,pct:a.pct,src:'p6'}}
 function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs();if(u.st!=null&&(u.at||u.pat||0)<c&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
  const h=(u.hist||[]).filter(x=>x.t<c&&x.ap!==false&&x.st!=null).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
 const p6Pend=a=>{const v=p6Val(a);return!!v&&(v.st!==a.st||v.pct!==a.pct||(v.as||'')!==(a.as||'')||(v.af||'')!==(a.af||''))};
