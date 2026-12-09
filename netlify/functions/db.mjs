@@ -1,4 +1,4 @@
-import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft} from './tg.mjs';const ADMIN_ONLY=['base/','xerw/','xlog/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
+import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft,notifyAuto,chk} from './tg.mjs';const ADMIN_ONLY=['base/','xerw/','xlog/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
 export default async req=>{const A=await auth(req);if(!A)return deny();const r=A.r;const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
  if(req.method==='GET'){const gp=u.searchParams.get('path');// one weekly XER (big, so not in the full sync)
   if(gp){if(!/^xerw\/\d{4}-\d\d-\d\d$/.test(gp)||r!=='admin')return new Response('admin only',{status:403});return Response.json(await st.get(gp,{type:'json'}))}
@@ -17,7 +17,10 @@ export default async req=>{const A=await auth(req);if(!A)return deny();const r=A
    if(old&&old.ap!==false&&data.cx&&!old.cx)return new Response('approved – planner only',{status:403});
    if(ch){data.ap=false;nt=true;}if(!ch&&old?.ap===false&&(data.ph||[]).filter(x=>!x.startsWith('lp_')).length>(old.ph||[]).filter(x=>!x.startsWith('lp_')).length)nt='ph';if(ch){if(old&&old.ap!==false)data.apv=Object.fromEntries(K.map(k=>[k,old[k]??'']));else if(old?.apv)data.apv=old.apv;else delete data.apv}
    else{if(old.ap===false)data.ap=false;else delete data.ap;if(old.apv)data.apv=old.apv;else delete data.apv}delete data.apBy;delete data.apAt;if(A.n)data.by=A.n}
-  await st.setJSON(path,data);if(nt)await notifyDraft(path.slice(4),data,u.origin,nt==='ph').catch(()=>{});return Response.json({ok:true})}
+  // auto-approve: planner switch cfg/auto; clean updates (no data-check warning) skip the draft step
+  if(nt===true&&(await st.get('cfg/auto',{type:'json'}))?.on){const b=await st.get('base/current',{type:'json'}),a=(b?.acts||[]).find(x=>x.id===data.id);
+   if(a&&!chk(a,data,null,b.dd).length){data.ap=true;data.apBy='Auto check';data.apAt=Date.now();delete data.apv;if(data.hist?.length)data.hist[data.hist.length-1].ap=true;nt='auto'}}
+  await st.setJSON(path,data);if(nt==='auto')await notifyAuto(data).catch(()=>{});else if(nt)await notifyDraft(path.slice(4),data,u.origin,nt==='ph').catch(()=>{});return Response.json({ok:true})}
  if(req.method==='DELETE'){if(path.startsWith('upd/')&&r!=='admin'){const old=await st.get(path,{type:'json'});if(old&&old.ap!==false)return new Response('approved – planner only',{status:403})}await st.delete(path);return Response.json({ok:true})}
  return new Response('method',{status:405})};
 export const config={path:'/api/db'};

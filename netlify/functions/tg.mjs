@@ -4,11 +4,16 @@ const T=()=>Netlify.env.get('TG_TOKEN'),C=()=>Netlify.env.get('TG_CHAT');
 export const tg=(m,b)=>fetch(`https://api.telegram.org/bot${T()}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const fv=u=>u.st==='C'?'Done 100%':u.st==='N'?'Not started':(u.pct??0)+'%';
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// data check, same rules as the app (dchk)
+export function chk(a,u,o,dd){o=o||u.apv||{st:a.st,pct:a.pct,as:a.as,af:a.af};const tdy=new Date(Date.now()+8*36e5).toISOString().slice(0,10),pv=o.st==='C'?100:+o.pct||0,nv=u.st==='C'?100:+u.pct||0,W=[];
+ if(nv<pv-.01)W.push(`% goes down ${pv}→${nv}`);if(nv-pv>=40)W.push(`Big jump +${Math.round(nv-pv)} pts`);if(a.st==='C'&&u.st!=='C')W.push('P6 already shows Finished');
+ if(u.st==='C'&&!u.af)W.push('Finished without a finish date');if(u.st!=='N'&&!(u.as||a.as))W.push('No actual start date');if(u.as&&u.as>tdy)W.push('Start date in the future');if(u.af&&u.af>tdy)W.push('Finish date in the future');if(u.as&&u.af&&u.af<u.as)W.push('Finish before start');
+ if(dd&&u.af&&a.st!=='C'&&u.af<new Date(Date.parse(dd)-7*864e5).toISOString().slice(0,10))W.push('Finish date before last P6 week');if(u.st==='A'&&nv>=100)W.push('100% but not marked Finished');return W}
+export async function notifyAuto(u){if(!T()||!C())return;const a=((await store().get('base/current',{type:'json'}))?.acts||[]).find(x=>x.id===u.id)||{};
+ await tg('sendMessage',{chat_id:C(),text:`✅ <b>Auto-approved</b> · data check passed\n${esc(a.nm||u.id)}\n${esc(a.area||'')}\n<b>${fv(u)}</b>${u.cons?'\n⛔ '+esc(u.cons):''}${u.rm?'\n💬 '+esc(u.rm):''}\nBy ${esc(u.by||'site team')}`,parse_mode:'HTML'})}
 export async function notifyDraft(k,u,origin,photoOnly){if(!T()||!C()||k.length>58||u.st==null)return;
  const acts=(await store().get('base/current',{type:'json'}))?.acts||[],a=acts.find(x=>x.id===u.id)||{},o=u.apv||{st:a.st,pct:a.pct};
- const tdy=new Date(Date.now()+8*36e5).toISOString().slice(0,10),pv=o.st==='C'?100:+o.pct||0,nv=u.st==='C'?100:+u.pct||0,W=[];
- if(nv<pv-.01)W.push(`% goes down ${pv}→${nv}`);if(nv-pv>=40)W.push(`Big jump +${Math.round(nv-pv)} pts`);if(a.st==='C'&&u.st!=='C')W.push('P6 already shows Finished');
- if(u.st==='C'&&!u.af)W.push('Finished without a finish date');if(u.as&&u.as>tdy)W.push('Start date in the future');if(u.af&&u.af>tdy)W.push('Finish date in the future');if(u.as&&u.af&&u.af<u.as)W.push('Finish before start');
+ const W=chk(a,u,o);
  const t=`${W.length?'⚠️':'📝'} <b>Site walk draft</b>\n${esc(a.nm||u.id)}\n${esc(a.area||'')}\n${fv(o)} → <b>${fv(u)}</b>${u.cons?'\n⛔ '+esc(u.cons):''}${u.rm?'\n💬 '+esc(u.rm):''}\nBy ${esc(u.by||'site team')}${W.length?'\n\n⚠️ Check: '+W.map(esc).join(' · '):'\n✅ Data check passed'}`;
  const kb={inline_keyboard:[[{text:'✅ Approve',callback_data:'a:'+k},{text:'❌ Reject',callback_data:'r:'+k}],[{text:'✅ Approve all drafts',callback_data:'A:'}]]},pid=(u.ph||[]).filter(x=>!x.startsWith('lp_')).pop();
  if(pid&&origin){const r=await tg('sendPhoto',{chat_id:C(),photo:origin+'/_blob/'+encodeURIComponent(pid),caption:(photoOnly?'📷 New photo\n':'')+t,parse_mode:'HTML',reply_markup:kb});if(r.ok)return}

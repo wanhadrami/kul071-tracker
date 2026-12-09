@@ -868,6 +868,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .confetti{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}.confetti i{position:absolute;width:8px;height:12px;border-radius:2px;top:45%;left:50%;animation:burst .9s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){*,.scr,.sheet{animation:none!important;transition:none!important}}
+.sgauto{display:flex;gap:12px;align-items:center;margin:12px 16px;padding:12px 14px;border-radius:14px;background:#eaf7f0;border:1px solid #bfe6cf}.sgauto i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#1f9d5a;color:#fff;font-style:normal;font-weight:700}.sgauto b{display:block;font-size:14px;color:#14532d}.sgauto small{display:block;font-size:12px;color:#3f6b52;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1006,6 +1007,9 @@ function apvSheet(more){const L=Object.entries(U).filter(([k,u])=>u&&u.ap===fals
 async function apvSet(keys,ok){let bad=0;for(const k of keys){const u=U[k];if(!u)continue;let d=null;if(ok){d={...u,ap:true,apBy:me||'',apAt:Date.now()};delete d.apv;if(d.hist?.length)d.hist=[...d.hist.slice(0,-1),{...d.hist[d.hist.length-1],ap:true}]}else if(u.apv){d={...u,...u.apv,ap:true};delete d.apv}
   try{if(d){U[k]=d;db&&await db.doc('upd/'+k).set(d)}else{delete U[k];db&&await db.doc('upd/'+k).delete()}}catch(e){bad++}}
  rerender();toast(bad?'Some not saved – check signal':ok?`Approved ${keys.length}`:`Rejected ${keys.length}`);if(ok&&!bad){const k=document.createElement('span');k.className='tck';k.textContent='✓';$('#tmsg').prepend(k);lot(k)}apvSheet(!!$('#sheet .apl'))}
+/* auto-approve (planner switch cfg/auto): a clean update (no data-check warning) skips the draft step; the server makes the same check */
+let AUTO={on:false},sAutoBusy=0;
+function autoAp(a,doc){if(canAdmin||!AUTO.on||doc.ap!==false||dchk(a,doc).length)return;doc.ap=true;doc.apBy='Auto check';doc.apAt=Date.now();delete doc.apv;const h=doc.hist?.[doc.hist.length-1];if(h)h.ap=true}
 const drafts=()=>Object.values(U).filter(u=>u&&u.ap===false&&u.pat&&!u.cx&&A.some(a=>a.id===u.id));
 const pend=a=>{const e=eff(a);return e.src==='site'&&(e.st!==a.st||e.pct!==a.pct||e.as!==a.as||e.af!==a.af)};
 const lastProg=a=>{const h=U[sid(a.id)]?.hist||[];let p=a.pct,t=0;for(const x of h){if(x.pct>p)t=x.t;p=Math.max(p,x.pct)}return t},stalled=a=>late(a)&&Date.now()-lastProg(a)>14*864e5;
@@ -1224,10 +1228,11 @@ async function save(a,f,quiet){
   // merge: only the fields this user changed overwrite the latest stored record (protects other people's edits)
   const base=old||{st:a.st,pct:a.pct,as:a.as||'',af:a.af||'',ev:'',rm:'',cons:'',cown:'',ph:[]},FL6=['st','pct','as','af','ev','rm','cons','cown','ph'],chg=FL6.filter(k=>JSON.stringify(doc[k]??'')!==JSON.stringify(base[k]??''));
   if(!canAdmin){if(old&&old.ap!==false)doc.apv={st:old.st,pct:old.pct,as:old.as||'',af:old.af||''};else if(old?.apv)doc.apv=old.apv}
+  autoAp(a,doc);
   U[key]=doc;closeSheet();rerender();
   if(f.st==='C'&&wasOpen){confetti();vib([15,30,15])}
   if(db){try{let cur=null;try{const sn=await db.doc('upd/'+key).get();cur=sn.exists?sn.data():null}catch(e){}
-    if(cur&&cur.at!==old?.at){const m={...cur,id:a.id,na:'',wd:doc.wd,pat:doc.pat,by:doc.by,at:doc.at};chg.forEach(k=>m[k]=doc[k]);m.hist=[...(cur.hist||[]),doc.hist[doc.hist.length-1]].slice(-60);Object.assign(doc,m);doc.ap=canAdmin?true:false;U[key]=doc;rerender()}
+    if(cur&&cur.at!==old?.at){const m={...cur,id:a.id,na:'',wd:doc.wd,pat:doc.pat,by:doc.by,at:doc.at};chg.forEach(k=>m[k]=doc[k]);m.hist=[...(cur.hist||[]),doc.hist[doc.hist.length-1]].slice(-60);Object.assign(doc,m);doc.ap=canAdmin?true:false;autoAp(a,doc);U[key]=doc;rerender()}
     await db.doc('upd/'+key).set(doc);U[key]=doc}catch(err){if(old)U[key]=old;else delete U[key];if(err?.code==='invalid_argument'){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}rerender();toast('Not saved – check signal and retry');return false}}
   undo=()=>{if(old){U[key]=old;db&&db.doc('upd/'+key).set(old)}else{delete U[key];db&&db.doc('upd/'+key).delete()}rerender()};
   toast(canAdmin?(f.st==='C'?'Marked done ✓':`Updated to ${f.pct}%`):'Saved as draft · waiting planner approval',true);return true}
@@ -1455,6 +1460,7 @@ let srpOut=null;
 function openBL(){let o=$('#bl');if(!o){o=document.createElement('div');o.id='bl';document.body.appendChild(o)}const un=ED(),f=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   o.innerHTML=`<div class="shc blc" role="dialog" aria-label="Baselines"><div class="wrh"><span class="wrk">⚑</span><div><b>Baselines</b><small>Reports use these until you replace them</small></div></div>
    <div class="blr"><span>SRP master file</span><b>${SM.name?esc(SM.name):'Not uploaded'}</b><small>${SM.at?'Uploaded '+f(SM.at)+(SM.by?' · '+esc(SM.by):''):'Needed to export the SRP Excel'}</small>${un?(SM.name?'<button data-smaster>Replace master ›</button>':'<button data-smaster>Upload master ›</button>'):''}</div>
+   <div class="blr"><span>Auto-approve</span><b>${AUTO.on?'On':'Off'}</b><small>${AUTO.on?'Clean site walk updates go in directly. Updates with a data-check warning still wait for you.':'Every site walk update waits for your approval.'}</small>${un?`<button data-autoap>${AUTO.on?'Turn off ›':'Turn on ›'}</button>`:''}</div>
    <div class="blr"><span>P6 baseline</span><b>${B1?esc(B1.name||'B1'):'None'}</b><small>${B1?Object.keys(B1.acts).length+' activities'+(B1.at?' · updated '+f(B1.at)+(B1.by?' · '+esc(B1.by):''):' · built-in'):''}</small>${un?'<button data-blxer>Replace baseline XER ›</button>':''}</div>
    ${un?'':`<label class="shl">Planner PIN to change<input id="blpw" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></label><small id="blpe" class="ble"></small><button class="wrb" data-blunlock>Unlock</button>`}
    <button class="wrb2" data-blx>Close</button></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
@@ -1523,7 +1529,7 @@ function whyPop(){if(!SRPNOW)try{renderSrp()}catch(e){}const sv=[dR,dD];dR='';dD
  ${rw('Actual now',`<b>${f(O.p6)}</b>`,`<b>${f(S2.a)}</b>`)}${rw('Plan now',f(O.pl),f(S2.p))}
  ${rw('Plan based on','P6 baseline (B1)','Recovery plan')}${rw('Trades','ELE · MECH · FIRE','ACMV · ELE')}${rw('Floors','GF · 1F · Roof · Mezz','GF · 1F')}
  ${rw('Data from','P6 XER + approved site walk','Weekly SRP Excel')}${rw('Weighted by','Activity duration (P6)','SRP quantities')}${rw('Used for','Overall schedule · client P6 slide','Weekly construction meeting')}
- </tbody></table><p class="whyn">Site walk updates feed both. A change shows in the Dashboard after P6 is updated, and in the SRP once the row is accepted for the week.</p></div></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
+ </tbody></table><p class="whyn">Site walk updates feed both. A change shows in the Dashboard after P6 is updated, and in the SRP once the row is accepted for the week (automatic when auto-approve is on).</p></div></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
 const ALK={all:'All activities',done:'Done',prog:'In progress',late:'Late',blk:'Blocked'};
 function alPop(spec){const[key,kind]=spec.split('|'),lv=key.startsWith('LV:')?key.slice(3):'',base=DL.filter(a=>lv?a.lvl===lv:a.area===key),
  f={all:()=>true,done:a=>!isOpen(a),prog:a=>eff(a).st==='A',late,blk}[kind]||(()=>true),l=base.filter(f).sort(kind==='late'?(x,y)=>daysLate(y)-daysLate(x):(x,y)=>eff(x).pct-eff(y).pct),
@@ -2482,6 +2488,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('sdm' in d){const D=sDiff,W0=D.W0,by={};D.items.forEach(x=>{(by[x.id]??=sFinal(x.id).slice())[x.i]=x.mv});const r=await Promise.all(Object.entries(by).map(([id,v])=>soW(id,{v,sg:[null,null,null],w:W0,at:Date.now(),by:me||'',src:'master'})));sDiff=null;renderSrp();toast(r.every(Boolean)?`Master values loaded into W${W0} – export again`:'Some rows not saved – retry');return}
   if(d.sconf){const id=d.sconf,W0=sWeek(sCut);if(soG(id)){toast('Already reviewed – tap a cell to change');return}const st=sSite(id),ok=await soW(id,{v:sFinal(id).slice(),sg:st.map(x=>x?x.v:null),w:W0,at:Date.now(),by:me||''});renderSrp();vib(6);toast(ok?sArea(id)+' confirmed for W'+W0:'Not saved – check signal and retry');return}
   if('sreset' in d){sReset(sTmp.id);return}
+  if('autoap' in d){const v={on:!AUTO.on,at:Date.now(),by:me||''};try{await db.doc('cfg/auto').set(v);AUTO=v;openBL();renderSrp();toast(v.on?'Auto-approve on':'Auto-approve off')}catch(e){toast('Not saved – planner only')}return}
   if('smaster' in d){if(!ED())return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}if('pdfsh' in d){pdfDo('sh');return}if('pdfsv' in d){pdfDo('sv');return}if('pdfvw' in d){pdfDo('vw');return}
   if(d.rsd){const sc=d.rsd,lab=sc==='day'?dmy(wDate):'this week';if(!confirm(`Undo site walk updates for ${lab}?\nEarlier weeks are not touched.`))return;closeSheet();toast('Resetting…');
@@ -2817,7 +2824,7 @@ async function hSave(){const x=SWK[hDraft.w],doc={...x,v:hDraft.v,at:Date.now(),
 function sInfoBox(){return`<div class="blk srpb"><div class="bh"><h2>How the SRP works</h2><button class="ix" data-sinfo>×</button></div><ul class="sinl"><li>Each cell starts at last week's value.</li><li>Site walk updates suggest a new value (→). Nothing changes until you accept it.</li><li>Tap a row name to confirm it for this week, or a cell to change it.</li><li>Physical = 1st × 50% + 2nd × 30% + 3rd × 20%.</li><li>Counts GF and 1F ELE &amp; MECH only.</li></ul>
    ${[['ACMV',['Pipe · duct · drain','Equipment','Connection']],['ELE',['Containment · trunking','Cable · busduct · equip.','Final fix · termination']]].map(([t,f])=>`<div class="smp"><b>${t}</b>${f.map((x,i)=>`<span><i>${i+1}${['st','nd','rd'][i]}</i>${x}</span>`).join('')}</div>`).join('')}
    </div>`}
-function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
+function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);if(AUTO.on&&ED()&&sPendAll().length&&!sAutoBusy){sAutoBusy=1;sAcceptAll(1).finally(()=>sAutoBusy=0)}
   const act=avg(SIDS.map(id=>sPh(sFinal(id)))),last=avg(SIDS.map(id=>sPh(sLast(id)))),pl=avg(SIDS.map(id=>sPlan(id,sCut)));
   const lw=Object.values(SWK).filter(x=>x.w<W0).sort((a,b)=>b.w-a.w)[0];
   const tone=d=>d>=0?'var(--ok)':'var(--r4)';
@@ -2831,7 +2838,8 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
   ${hOpen&&SWK[hOpen]?`<div class="blk srpb hwedit"><div class="bh"><h2>Edit W${hOpen}</h2><button class="ix" data-hrow="${hOpen}">×</button></div>${hEdit(SWK[hOpen])}</div>`:''}
   ${sInfo?sInfoBox()+'<button class="whyq" data-why>Why is the SRP % different from the Dashboard?</button>':''}
   ${apvBanner()}${rptCard()}${slCard()}
-  ${(()=>{const P=sPendAll();if(!P.length)return'';const V={};SIDS.forEach(id=>V[id]=sFinal(id).slice());P.forEach(([id,k,v])=>V[id][k]=v);
+  ${AUTO.on?`<div class="sgauto"><i>✓</i><span><b>SRP fills itself</b><small>Approved site walk goes in automatically${sPendAll().length&&!ED()?' · '+sPendAll().length+' waiting for the planner to open the SRP':''}</small></span></div>`:''}
+  ${(()=>{const P=AUTO.on?[]:sPendAll();if(!P.length)return'';const V={};SIDS.forEach(id=>V[id]=sFinal(id).slice());P.forEach(([id,k,v])=>V[id][k]=v);
     const now=avg(SIDS.map(id=>sPh(sFinal(id))))*100,aft=avg(SIDS.map(id=>sPh(V[id])))*100,fl=[['GF',x=>x.startsWith('gf')],['1F',x=>x.startsWith('ff')]].map(([n,f])=>{const ii=SIDS.filter(f);return[n,avg(ii.map(id=>sPh(sFinal(id))))*100,avg(ii.map(id=>sPh(V[id])))*100]});
     return`<div class="sgb"><div><b>${P.length} suggestion${P.length>1?'s':''} from site walk</b><span>Tap a cell marked → to review it.</span>
 </div><div class="sgbb"><button class="rj" data-srejall>Reject all</button><button data-sacc>Accept all</button></div><div class="sgf"><div class="sgt"><small>If you accept all</small><b>${now.toFixed(2)}% <i>→</i> ${aft.toFixed(2)}%</b><em>+${(aft-now).toFixed(2)}%</em></div>${fl.map(([n,a,b])=>`<div><small>${n}</small><b>${a.toFixed(1)} → ${b.toFixed(1)}%</b></div>`).join('')}</div></div>`})()}
@@ -2874,9 +2882,9 @@ async function sSaveCell(){const {id,k,v}=sTmp,f=sFinal(id).slice(),o=soG(id),W0
 async function sReject(list){const W0=sWeek(sCut),by={};list.forEach(([id,k,v])=>{const o=soG(id),b=by[id]??={v:sFinal(id).slice(),sg:(o&&o.sg)?o.sg.slice():[null,null,null],rj:(o&&o.rj)?o.rj.slice():[null,null,null]};b.sg[k]=v;b.rj[k]=v});
   closeSheet();const res=await Promise.all(Object.keys(by).map(id=>soW(id,{...by[id],w:W0,at:Date.now(),by:me||''})));renderSrp();const bad=res.filter(x=>!x).length;
   toast(bad?`${bad} row${bad>1?'s':''} not saved – retry`:`${list.length} suggestion${list.length>1?'s':''} rejected`)}
-async function sAcceptAll(){const P=sPendAll(),W0=sWeek(sCut),by={};P.forEach(([id,k,v])=>{const o=soG(id),b=by[id]??={v:sFinal(id).slice(),sg:(o&&o.sg)?o.sg.slice():[null,null,null]};b.v[k]=v;b.sg[k]=v});
+async function sAcceptAll(q){const P=sPendAll(),W0=sWeek(sCut),by={};P.forEach(([id,k,v])=>{const o=soG(id),b=by[id]??={v:sFinal(id).slice(),sg:(o&&o.sg)?o.sg.slice():[null,null,null]};b.v[k]=v;b.sg[k]=v});
   const ids=Object.keys(by),ps=ids.map(id=>soW(id,{...by[id],w:W0,at:Date.now(),by:me||''}));renderSrp();const res=await Promise.all(ps);const bad=res.filter(x=>!x).length;renderSrp();
-  toast(bad?`${bad} row${bad>1?'s':''} not saved – reverted, retry`:P.length+' suggestions accepted')}
+  if(bad||!q)toast(bad?`${bad} row${bad>1?'s':''} not saved – reverted, retry`:P.length+' suggestions accepted')}
 async function sReset(id){closeSheet();const W0=sWeek(sCut),ok=await soW(id,null);if(SO[id]&&(SO[id].w===W0||!SO[id].w)){delete SO[id];try{db&&await db.doc('srpo/'+id).delete()}catch(e){}}renderSrp();if(!ok)toast('Not reset – check signal')}
 async function sUploadMaster(f){if(!assets){toast('Upload not available');return}try{if(typeof JSZip==='undefined')return toast('Excel tool did not load');toast('Checking workbook…');const c=await sCheckMaster(await f.arrayBuffer());
   if(c.err.length){sDiff={type:'err',head:`“${f.name}” rejected – ${SM.name?`still using ${SM.name}`:'no master active'}`,items:c.err};renderSrp();toast('Wrong workbook – master not changed');return}
@@ -2958,6 +2966,7 @@ async function boot(){
   if(!db){noteMsg='Sign in to save updates.';rerender();return}
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
   db.collection('p6sum_off').onSnapshot(s=>{P6S={};s.docs.forEach(d=>P6S[d.id]=d.data());if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
+  db.doc('cfg/auto').onSnapshot(d=>{AUTO=d.exists?d.data():{on:false};if(tab==='srp')renderSrp()},()=>{});
   db.doc('cfg/ms').onSnapshot(d=>{MSC=d.exists&&Array.isArray(d.data()?.list)?d.data().list:null;if(tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.collection('srpk').onSnapshot(q=>{SRPK={};q.docs.forEach(d=>SRPK[d.id]=d.data())},()=>{});
   db.collection('p6v').onSnapshot(q=>{P6V={};q.docs.forEach(d=>P6V[d.id]=d.data())},()=>{});
