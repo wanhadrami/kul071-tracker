@@ -787,6 +787,7 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .flt2 td.alk,.flt2 th.alk{cursor:pointer}.flt2 td.alk{color:var(--navy2);font-weight:800;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--navy2) 30%,transparent);text-underline-offset:3px}.flt2 td.alk.w{color:var(--late)}.flt2 td.alk.x{color:#c42634}.flt2 small{color:var(--mute);font-weight:600}
 #kqf{position:fixed;bottom:calc(136px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;background:#c0392b;color:#fff;border:0;font:700 12.5px/1 "Plus Jakarta Sans",system-ui;padding:10px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .dwk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}.dwk button{height:46px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.75);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;transition:background .25s,color .25s}.dwk button small{font-size:10.5px;font-weight:600;opacity:.7}.dwk button.on{background:#fff;color:var(--navy2);border-color:#fff}.dwk button:disabled{opacity:.3}.dwkn{font-size:11px;color:#9fc2ff;margin:-4px 0 8px}
+.dchb{display:block;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:14px;background:#fff4e0;color:#9a5a00;font-weight:800;font-size:13.5px;text-align:left}.dchok{margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:#e7f7ee;color:#127a42;font-weight:800;font-size:13.5px}.apr.dcw{background:#fffaf0;border-radius:12px}.dcx{display:block;font-style:normal;font-size:12px;font-weight:700;color:#b45f00;margin-top:3px}
 #kqp{position:fixed;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;background:#c9771a;color:#fff;font:700 12.5px/1 "Plus Jakarta Sans",system-ui;padding:9px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .hbg{display:flex;gap:8px}.hbp{font-size:12px!important;font-weight:800;letter-spacing:.04em}
 .msall{width:100%;margin-top:8px;height:42px;border-radius:12px;background:var(--soft);color:var(--navy2);font-weight:800;font-size:13px}.mls{list-style:none;margin:0;padding:0}.mls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.mls li:first-child{border-top:0}.mls b{font-size:13px;line-height:1.3}.mls small{grid-column:1;color:var(--mut,#6b7280);font-size:11.5px}.mls em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(26,138,74,.12);color:#1a8a4a;white-space:nowrap}.mls em.lt{background:rgba(184,35,47,.12);color:#b8232f}.mls em.wn{background:rgba(47,111,208,.12);color:#2f6fd0}
@@ -974,15 +975,28 @@ const xDiff=(u,a)=>{const d=[];if(u.st!==a.st)d.push('status');
 const eff=a=>{let u=U[sid(a.id)];if(u&&u.ap===false&&!incDraft)u=u.apv?{...u,...u.apv}:null;if(u&&u.pat&&!u.cx&&xDiff(u,a).length)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||'',src:'site'};return{st:a.st,pct:a.pct,as:a.as,af:a.af,src:'p6'}};
 function apvBanner(){const n=drafts().length;if(!n)return'';return canAdmin?`<button class="apb" data-apv><i></i><span><b>${n} site walk update${n>1?'s':''} waiting your approval</b><small>Not counted until you approve</small></span><em>Review ›</em></button>`:`<div class="apb"><i></i><span><b>${n} site walk update${n>1?'s':''} waiting planner approval</b><small>Shown as draft · not counted yet</small></span></div>`}
 let incDraft=false;
+/* data check for a site walk update: returns plain warnings for the planner */
+function dchk(a,u){const W=[],o=u.apv||{st:a.st,pct:a.pct,as:a.as,af:a.af},t=today(),pv=+(o.st==='C'?100:o.pct||0),nv=+(u.st==='C'?100:u.pct||0);
+ if(nv<pv-.01)W.push(`% goes down ${pv}→${nv}`);
+ if(nv-pv>=40)W.push(`Big jump +${Math.round(nv-pv)} pts in one update`);
+ if(a.st==='C'&&u.st!=='C')W.push('P6 already shows Finished');
+ if(u.st==='C'&&!u.af)W.push('Finished without a finish date');
+ if(u.st!=='N'&&!(u.as||a.as))W.push('No actual start date');
+ if(u.as&&u.as>t)W.push('Start date in the future');if(u.af&&u.af>t)W.push('Finish date in the future');
+ if(u.as&&u.af&&u.af<u.as)W.push('Finish before start');
+ if(u.af&&B.dd&&u.af<addD(B.dd,-7)&&a.st!=='C')W.push('Finish date before last P6 week');
+ if(u.st==='A'&&nv>=100)W.push('100% but not marked Finished');
+ return W}
 function apvSheet(more){const L=Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx&&AA.some(a=>a.id===u.id));if(!L.length){closeSheet();return}
  const sv=[dR,dD];dR='';dD='';const b0=rptCalc(false)[0].wk;incDraft=true;const b1=rptCalc(false)[0].wk;incDraft=false;[dR,dD]=sv;const d=b1-b0;
  const who=[...new Set(L.map(([k,u])=>names[u.by]||u.by).filter(Boolean))].slice(0,3).join(', '),fv=o=>o.st==='C'?'Done':o.st==='N'?'Not started':(o.pct??0)+'%';
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Approve site walk updates</h3><div class="sub">${L.length} update${L.length>1?'s':''}${who?' · from '+esc(who):''}</div>
+ const WN=L.map(([k,u])=>{const a=AA.find(x=>x.id===u.id);return a?dchk(a,u):[]}),nw=WN.filter(w=>w.length).length;
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Approve site walk updates</h3><div class="sub">${L.length} update${L.length>1?'s':''}${who?' · from '+esc(who):''}</div>${nw?`<button class="dchb" data-apmore>⚠ ${nw} update${nw>1?'s':''} need checking – tap to see</button>`:`<div class="dchok">✓ Data check passed</div>`}
  <div class="apbf"><div><small>Overall now</small><b>${b0.toFixed(2)}%</b></div><span>→</span><div class="af"><small>After approve</small><b>${b1.toFixed(2)}%</b></div></div>
  <div class="apdl ${d<0?'neg':''}">${d>=0?'+':''}${d.toFixed(2)}%</div>
  <div class="apbt2"><button class="ghost" data-apnoall>Reject all</button><button class="save apgo" data-apall>Approve all ${L.length}</button></div>
  <button class="aplk" data-apmore>${more?'Hide the updates':'See the '+L.length+' update'+(L.length>1?'s':'')+' ›'}</button>
- ${more?`<div class="apl">${L.map(([k,u])=>{const a=AA.find(x=>x.id===u.id),o=u.apv||{st:a.st,pct:a.pct};return`<div class="apr"><div><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${esc(names[u.by]||u.by||'')}</small><span class="apv">${fv(o)} <i>→</i> <b>${fv(u)}</b></span></div><div class="apbt"><button class="apno" data-apno="${esc(k)}">Reject</button><button class="apok" data-apok="${esc(k)}">Approve</button></div></div>`}).join('')}</div>`:''}`;
+ ${more?`<div class="apl">${L.map(([k,u],i)=>({k,u,w:WN[i]})).sort((x,y)=>y.w.length-x.w.length).map(({k,u,w})=>{const a=AA.find(x=>x.id===u.id),o=u.apv||{st:a.st,pct:a.pct};return`<div class="apr${w.length?' dcw':''}"><div><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${esc(names[u.by]||u.by||'')}</small><span class="apv">${fv(o)} <i>→</i> <b>${fv(u)}</b></span>${w.map(x=>`<em class="dcx">⚠ ${esc(x)}</em>`).join('')}</div><div class="apbt"><button class="apno" data-apno="${esc(k)}">Reject</button><button class="apok" data-apok="${esc(k)}">Approve</button></div></div>`}).join('')}</div>`:''}`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on')}
 async function apvSet(keys,ok){let bad=0;for(const k of keys){const u=U[k];if(!u)continue;let d=null;if(ok){d={...u,ap:true,apBy:me||'',apAt:Date.now()};delete d.apv;if(d.hist?.length)d.hist=[...d.hist.slice(0,-1),{...d.hist[d.hist.length-1],ap:true}]}else if(u.apv){d={...u,...u.apv,ap:true};delete d.apv}
   try{if(d){U[k]=d;db&&await db.doc('upd/'+k).set(d)}else{delete U[k];db&&await db.doc('upd/'+k).delete()}}catch(e){bad++}}
