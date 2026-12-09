@@ -1520,7 +1520,7 @@ function heroX(o){const f=v=>v.toFixed(2);
   ${o.tcap?`<div class="hxtc">${o.tcap}</div>`:''}${o.tiles?`<div class="hxk">${o.tiles.map(([n,l,c,k])=>`<button class="${c||''}${k&&k===hxK?' on':''}" ${k?`data-hk="${k}"`:''}><b data-n="${n}">0</b><span>${l}</span></button>`).join('')}</div>${o.tlist||''}`:''}</div>`}
 let dWk=null;
 const dCurCut=()=>{const d=new Date(today()+'T00:00');d.setDate(d.getDate()+((3-d.getDay()+7)%7));return ymd(d)};
-function dWkHTML(){const c=dCurCut(),W=[4,3,2,1,0].map(k=>addD(c,-7*k));return`<div class="dwk" role="tablist" aria-label="Week">${W.map((d,i)=>{const now=i===4,ok=now||d>=B.dd,on=now?!dWk:dWk===d;return`<button class="${on?'on':''}" data-dwk="${now?'':d}" ${ok?'':'disabled title="Before the loaded P6 data date"'}>${now?'Now':'W'+sWeek(d)}<small>${now?dsh(today()):dsh(d)}</small></button>`}).join('')}</div>${dWk?`<div class="dwkn">As at ${dmy(dWk)} · approved site walk, else P6</div>`:''}`}
+function dWkHTML(){const c=dCurCut(),W=[4,3,2,1,0].map(k=>addD(c,-7*k));return`<div class="dwk" role="tablist" aria-label="Week">${W.map((d,i)=>{const bd=(Bc||B).dd,now=i===4,past=!now&&d<bd,ok=now||!past||!!PH[d]?.x,on=now?!dWk:dWk===d;return`<button class="${on?'on':''}" data-dwk="${now?'':d}" ${ok?'':'disabled title="No XER for this week"'}>${now?'Now':'W'+sWeek(d)}<small>${now?dsh(today()):ok?dsh(d):'No XER'}</small></button>`}).join('')}</div>${dWk?`<div class="dwkn">${dWk<(Bc||B).dd?(XW[dWk]?`P6 ${dmy(dWk)} · from that week's XER`:XW[dWk]===0?`No XER saved for ${dmy(dWk)}`:'Loading that week\'s XER…'):`As at ${dmy(dWk)} · approved site walk, else P6`}</div>`:''}`}
 function walkStatus(){const P=A.filter(pend),last=Object.values(U).reduce((m,u)=>Math.max(m,u.pat||0),0),t=last?new Date(last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  return P.length?{cls:'pend',txt:`<b>Includes ${P.length} site update${P.length>1?'s':''} not yet in P6</b> · walk ${t}`}:{cls:'ok',txt:`Matches P6 ${dmy(B.dd)}`}}
 let SRPNOW=null;
@@ -1547,12 +1547,18 @@ const LOTCHK='{"v":"5.7.4","fr":60,"ip":0,"op":48,"w":100,"h":100,"layers":[{"ty
 function lotJS(){return lotJS.p||(lotJS.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js';s.onload=res;s.onerror=()=>{lotJS.p=null;rej()};document.head.appendChild(s)}))}
 function lot(el){if(!el||RM.matches)return;lotJS().then(()=>{if(!el.isConnected)return;try{el.textContent='';el.classList.add('lt');window.lottie.loadAnimation({container:el,renderer:'svg',loop:false,autoplay:true,animationData:JSON.parse(LOTCHK)})}catch(e){el.textContent='✓'}},()=>{})}
 let dashAnimEnd=0,dashT=0;function dashRefresh(){clearTimeout(dashT);const w=dashAnimEnd-Date.now();if(w>0){dashT=setTimeout(dashRefresh,w);return}renderDash(2)}
-function renderDash(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.toggle('qm',!!q);
+/* past weeks: the dashboard reads that week's own XER (Sync › P6 weeks); the loaded P6 stays as it is */
+const XW={};let xwBusy=null,Bc=null;
+function renderDash(q){const pd=dWk&&dWk<B.dd?dWk:null;
+  if(pd&&XW[pd]){const S={B,AK,AX,AA,A};Bc=B;setBase(XW[pd]);try{return renderDash0(q)}finally{B=S.B;AK=S.AK;AX=S.AX;AA=S.AA;A=S.A;Bc=null}}
+  if(pd&&XW[pd]===undefined&&xwBusy!==pd){xwBusy=pd;xGet(pd).then(v=>{XW[pd]=v||0;xwBusy=null;if(dWk===pd)renderDash(2)})}
+  return renderDash0(q)}
+function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}const sd=$('#s-dash'),st=q?sd.scrollTop:0;sd.classList.toggle('qm',!!q);
   const L=A.filter(a=>(!dR||a.R===dR)&&(!dD||a.D===dD)),W=a=>Math.max(1,a.od||1),sw=L.reduce((s,a)=>s+W(a),0)||1;
   const wpc=l=>{const w=l.reduce((s,a)=>s+W(a),0);return w?l.reduce((s,a)=>s+W(a)*eff(a).pct,0)/w:0};
   const dMs=dWk?Date.parse(dWk+'T23:59:59+08:00'):0,R6=dWk?rptCalc(true,dWk,dMs):rptCalc(true,today()),act=R6[0].wk,walkG=R6[0].wk-R6[0].p6,
    // last week = same construction %, as it stood at last Wednesday's cut-off (approved site walk entries up to then, else P6)
-   pcut=addD(dWk||dCurCut(),-7),lastWk=(r=>r&&r.c?r.wk:null)(rptCalc(true,pcut,Date.parse(pcut+'T23:59:59+08:00'))[0]),open=L.filter(isOpen),lt=L.filter(late),bl=L.filter(blk),wk=wkAgo();
+   pcut=addD(dWk||dCurCut(),-7),lastWk=pcut<B.dd?(PH[pcut]?.p6??null):(r=>r&&r.c?r.wk:null)(rptCalc(true,pcut,Date.parse(pcut+'T23:59:59+08:00'))[0]),open=L.filter(isOpen),lt=L.filter(late),bl=L.filter(blk),wk=wkAgo();
   const dn7=L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk}).length;
   const wkn=dn(wk),gain=L.reduce((s,a)=>{const u=U[sid(a.id)];if(!u?.hist?.length)return s;const b=[...u.hist].reverse().find(h=>h.t<wkn*864e5);return s+W(a)*Math.max(0,eff(a).pct-(b?b.pct:a.pct))},0)/sw;
   const ffin=open.reduce((m,a)=>{const f=a.ef>today()?a.ef:today();return f>m?f:m},'');
@@ -1617,7 +1623,7 @@ function flowBelow(dir){if(RM.matches)return;const sc=$('#s-dash .scp');if(!sc)r
 let curPrev=null,curRange=null,numPrev={},sciPrev={};
 function placeSci(an){document.querySelectorAll('#s-dash .scr4').forEach((r,i)=>{const ind=r.querySelector('.sci'),b=r.querySelector('.sc.on');if(!ind||!b)return;const to={x:b.offsetLeft,w:b.offsetWidth,y:b.offsetTop,h:b.offsetHeight},fr=sciPrev[i];sciPrev[i]=to;
   const set=o=>{ind.style.width=o.w+'px';ind.style.height=o.h+'px';ind.style.transform=`translate(${o.x}px,${o.y}px)`};if(an&&fr&&!RM.matches){ind.style.transition='none';set(fr);ind.offsetWidth;ind.style.transition='';set(to)}else{ind.style.transition='none';set(to);ind.offsetWidth;ind.style.transition=''}})}
-function drawHeroCurve(S,tw){const s=$('#hxcs');S=B1?S.filter(a=>B1.acts[a.id]):S;if(!s||!B1||!S.length)return;const T=dn(B.dd),Tn=dn(today()),bw=a=>B1.acts[a.id][2]||1,sw=S.reduce((x,a)=>x+bw(a),0)||1,ow=S.reduce((x,a)=>x+a.od,0)||1;
+function drawHeroCurve(S,tw){const s=$('#hxcs');S=B1?S.filter(a=>B1.acts[a.id]):S;if(!s||!B1||!S.length)return;const T=dn(B.dd),Tn=dn(Bc&&dWk?dWk:today()),bw=a=>B1.acts[a.id][2]||1,sw=S.reduce((x,a)=>x+bw(a),0)||1,ow=S.reduce((x,a)=>x+a.od,0)||1;
   const pb=(a,t)=>{const[bs,bf]=B1.acts[a.id],x=dn(bs),y=dn(bf);return t<x?0:t>=y?100:100*(t-x)/Math.max(1,y-x)};
   if(!curRange||curRange.k!==B.dd+B.at){const SA=B.acts.filter(a=>a.ph!=='CX'&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&B1.acts[a.id]);curRange={k:B.dd+B.at,t0:Math.min(...SA.map(a=>dn(B1.acts[a.id][0]))),t1:Math.max(...SA.map(a=>Math.max(dn(B1.acts[a.id][1]),dn(a.ef||B.dd))),Tn+14)}}const t0=curRange.t0,t1=curRange.t1;
   const pts=[];for(let t=t0;t<=t1+7;t+=7){pts.push({t,p:S.reduce((x,a)=>x+bw(a)*pb(a,t),0)/sw,a:t<=Tn?S.reduce((x,a)=>x+a.od*actAt(a,t),0)/ow:null,f:t>=Tn-7?S.reduce((x,a)=>x+a.od*(t<=Tn?actAt(a,t):fcAt(a,t)),0)/ow:null})}
@@ -2378,7 +2384,7 @@ function showXerResult(r,hasRef){const {mode,doc,d0,o0}=XP,o1=r.o1||{},p0=o0?.p6
    :`<p class="wrp">No earlier XER saved for W${w}, so changes cannot be listed.${o1.pl!=null?' Plan '+o1.pl.toFixed(2)+'%.':''}</p>`}
    <button class="wrb" data-xok>${T[2]}</button><button class="wrb2" data-xno>Cancel</button></div>`;
   o.querySelector('[data-xok]').onclick=xerOk;o.querySelector('[data-xno]').onclick=()=>xerNo();requestAnimationFrame(()=>o.classList.add('on'))}
-async function xerOk(){if(!XP)return;const XP0=XP.d0,{doc,o0,o1,mode}=XP,{prev,...w}=doc;$('#wres')?.classList.remove('on');
+async function xerOk(){if(!XP)return;const XP0=XP.d0,{doc,o0,o1,mode}=XP,{prev,...w}=doc;delete XW[doc.dd];$('#wres')?.classList.remove('on');
   try{if(mode!=='use')await xPut(doc.dd,w);if(mode!=='past'&&db)await db.doc('base/current').set(mode==='use'?{...doc,at:Date.now(),by:me||''}:doc)}catch(e){xerNo(1);toast('Load failed: '+(e?.message||e?.code||''));return}
   XP=null;if(mode!=='past')prevBase=prev;{const e={t:Date.now(),by:me||'',a:mode,dd:doc.dd,from:mode==='past'?'':(XP0||'')};XL.unshift(e);db?.doc('xlog/'+e.t).set(e).catch(()=>{})}
   if(mode==='cur'&&o0&&!PH[o0.dd]){PH[o0.dd]=o0;db?.doc('p6h/'+o0.dd).set(o0).catch(()=>{})}if(o1){PH[o1.dd]={...o1,x:1};db?.doc('p6h/'+o1.dd).set(PH[o1.dd]).catch(()=>{})}
@@ -2390,9 +2396,9 @@ async function importXer(file){try{const txt=await new Promise((res,rej)=>{const
   catch(e){toast('Load failed: '+(e?.message||e?.code||''))}}
 async function xerUse(dd){const d=await xGet(dd);if(!d){toast('Not found: no XER saved for P6 '+dmy(dd));return}await xerCheck({...d},'use',B.acts,p6snap())}
 function xwSheet(){const ks=Object.keys(PH).sort().reverse();
-  $('#sheet').innerHTML=`<div class="grab"></div><h3>P6 weeks</h3><div class="sub">Pick the week the dashboard uses. To fix a week, export it again from P6 and import it: the app finds the week by its data date.</div>
+  $('#sheet').innerHTML=`<div class="grab"></div><h3>P6 weeks</h3><div class="sub">One XER per week. Pick a week in the Dashboard to see it. To fix a week, export it again from P6 and import it: the app finds the week by its data date.</div>
   <button class="save" data-x="xer" style="margin:12px 0">Import XER</button>
-  <div class="xwl"><div class="xwh"><span>Week</span><span>Plan</span><span>Complete</span><span></span></div>${ks.map(k=>{const h=PH[k],cur=k===B.dd;return`<div class="xwr${cur?' on':''}"><span><b>W${sWeek(k)}</b><small>P6 ${dmy(k)}</small></span><span>${h.pl!=null?h.pl.toFixed(2)+'%':'–'}</span><span><b>${h.p6.toFixed(2)}%</b></span><span>${cur?'<em>In use</em>':h.x?`<button class="xwu" data-xuse="${k}">Use</button>`:'<small>No file</small>'}</span></div>`}).join('')||'<p class="dhint">No weeks yet. Import a P6 XER.</p>'}</div>
+  <div class="xwl"><div class="xwh"><span>Week</span><span>Plan</span><span>Complete</span><span></span></div>${ks.map(k=>{const h=PH[k],cur=k===B.dd;return`<div class="xwr${cur?' on':''}"><span><b>W${sWeek(k)}</b><small>P6 ${dmy(k)}</small></span><span>${h.pl!=null?h.pl.toFixed(2)+'%':'–'}</span><span><b>${h.p6.toFixed(2)}%</b></span><span>${cur?'<em>Current</em>':h.x?'<small>Saved</small>':'<small>No file</small>'}</span></div>`}).join('')||'<p class="dhint">No weeks yet. Import a P6 XER.</p>'}</div>
   ${XL.length?`<div class="lb" style="margin-top:16px">History</div><div class="xwlg">${XL.slice(0,8).map(e=>`<div><span>${new Date(e.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span>${{cur:'Imported',past:'Replaced',use:'Switched to'}[e.a]||e.a} W${sWeek(e.dd)}</span><span>${esc(names?.[e.by]||e.by||'–')}</span></div>`).join('')}</div>`:''}
   <button class="ghost" data-cancelsheet style="margin-top:12px">Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 
@@ -2633,7 +2639,7 @@ const TOUR3=[
  {tab:'sync',s:'[data-x="p6"]',t:'4 · Sync',d:'After the walk: export the P6 update file and import it into P6.'},
  {tab:'sync',s:'[data-sgen]',t:'SRP Excel',d:'Export this week\'s SRP to the master Excel.'},
  {tab:'sync',s:'[data-x="xer"]',t:'New P6 XER',d:'After the P6 update, import the new XER. You check the changes, then Confirm or Cancel.'},
- {tab:'sync',s:'[data-xw]',t:'P6 weeks',d:'Every XER is kept by week. Fix a week by importing it again, or pick the week the dashboard uses.'},
+ {tab:'sync',s:'[data-xw]',t:'P6 weeks',d:'Every XER is kept by week. Pick a week in the Dashboard to see it. Fix a week by importing it again.'},
  {s:'[data-help]',t:'Help',d:'Full guide. Replay this tour from here any time.'}];
 const TOUR2=[];
 let tour=null,ti=0;
