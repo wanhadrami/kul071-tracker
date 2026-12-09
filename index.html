@@ -973,7 +973,9 @@ const phA=()=>tab==='home'&&PHZ==='CX'&&AX.length?AX:AK;
 const xDiff=(u,a)=>{const d=[];if(u.st!==a.st)d.push('status');
   const pd=a.pt==='D'&&u.st==='A'&&a.st==='A'?Math.abs(+(a.od*(1-u.pct/100)).toFixed(1)-a.rd)>.051&&u.pct!==a.pct:u.pct!==a.pct;if(pd)d.push('progress');
   if((u.as||'')!==(a.as||''))d.push('start');if((u.af||'')!==(a.af||''))d.push('finish');return d};
-const eff=a=>{let u=U[sid(a.id)];if(u&&u.ap===false&&!incDraft)u=u.apv?{...u,...u.apv}:null;if(u&&u.pat&&!u.cx&&xDiff(u,a).length)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||'',src:'site'};return{st:a.st,pct:a.pct,as:a.as,af:a.af,src:'p6'}};
+/* P6 already holds every site walk up to its data date (Wed 23:59), so only later site entries count */
+const p6Ms=()=>Date.parse((B.dd||'2000-01-01')+'T23:59:59+08:00');
+const eff=a=>{let u=U[sid(a.id)];if(u&&(u.at||u.pat||0)<=p6Ms())u=null;if(u&&u.ap===false&&!incDraft)u=u.apv?{...u,...u.apv}:null;if(u&&u.pat&&!u.cx&&xDiff(u,a).length)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||'',src:'site'};return{st:a.st,pct:a.pct,as:a.as,af:a.af,src:'p6'}};
 function apvBanner(){const n=drafts().length;if(!n)return'';return canAdmin?`<button class="apb" data-apv><i></i><span><b>${n} site walk update${n>1?'s':''} waiting your approval</b><small>Not counted until you approve</small></span><em>Review ›</em></button>`:`<div class="apb"><i></i><span><b>${n} site walk update${n>1?'s':''} waiting planner approval</b><small>Shown as draft · not counted yet</small></span></div>`}
 let incDraft=false;
 /* data check for a site walk update: returns plain warnings for the planner */
@@ -2328,7 +2330,7 @@ async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xl
 /* P6 export holds daily updates and uses the state at the cut-off: Wednesday 23:59 (the Wednesday site walk belongs to that week), same cut-off as the slides and dashboard. */
 const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>cutEnd(p6Cut()),cutEnd=d=>Date.parse(d+'T23:59:59.999+08:00');
 /* progress as it stood at a moment: latest approved site walk entry up to then, else P6 */
-function effAt(a,ms){const u=U[sid(a.id)];if(u&&!u.cx){const h=(u.hist||[]).filter(x=>x.t<=ms&&x.ap!==false&&x.st!=null).pop();if(h)return{st:h.st,pct:h.pct,src:'site'};if(u.st!=null&&u.pat&&u.ap!==false&&(u.at||u.pat)<=ms&&!(u.hist||[]).length)return{st:u.st,pct:u.pct,src:'site'}}return{st:a.st,pct:a.pct,src:'p6'}}
+function effAt(a,ms){const u=U[sid(a.id)],m0=p6Ms();if(ms<=m0)return{st:a.st,pct:a.pct,src:'p6'};if(u&&!u.cx){const h=(u.hist||[]).filter(x=>x.t<=ms&&x.t>m0&&x.ap!==false&&x.st!=null).pop();if(h)return{st:h.st,pct:h.pct,src:'site'};if(u.st!=null&&u.pat&&u.ap!==false&&(u.at||u.pat)<=ms&&(u.at||u.pat)>m0&&!(u.hist||[]).length)return{st:u.st,pct:u.pct,src:'site'}}return{st:a.st,pct:a.pct,src:'p6'}}
 function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs();if(u.st!=null&&(u.at||u.pat||0)<c&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
  const h=(u.hist||[]).filter(x=>x.t<c&&x.ap!==false&&x.st!=null).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
 const p6Pend=a=>{const v=p6Val(a);return!!v&&(v.st!==a.st||v.pct!==a.pct||(v.as||'')!==(a.as||'')||(v.af||'')!==(a.af||''))};
