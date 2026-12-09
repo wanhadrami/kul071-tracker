@@ -1614,8 +1614,10 @@ function chartAging(L){const box=$('#agb');if(!box)return;const lt=L.filter(late
   box.innerHTML=B.map((b,i)=>`<details class="ag"><summary><span>${b.l}</span><span class="agt"><i style="width:0;opacity:${.45+i*.18}" data-w="${b.items.length/mx*100}%"></i></span><b>${b.items.length}</b></summary>${b.items.map(a=>`<button class="agi" data-open="${esc(a.id)}">${esc(a.sn)}<small>${FS[a.R]} ${esc(a.rm)} · ${daysLate(a)}d</small></button>`).join('')||'<p class="none">None</p>'}</details>`).join('');animate(box)}
 
 function planAt(a,t){const s=dn(a.ps),f=dn(a.pf);if(!a.ps||!a.pf)return 0;if(t<=s)return 0;if(t>=f)return 100;return 100*(t-s)/Math.max(1,f-s)}
-function actAt(a,t){const e=eff(a);if(!e.as||t<dn(e.as))return 0;const s=dn(e.as),end=e.st==='C'?dn(e.af):dn(today()),tg=e.st==='C'?100:e.pct;if(t>=end)return tg;return tg*(t-s)/Math.max(1,end-s)}
-function fcAt(a,t){const e=eff(a),T=dn(today());if(e.st==='C')return 100;const f=Math.max(dn(a.ef||today()),T+1);if(t>=f)return 100;return e.pct+(100-e.pct)*(t-T)/(f-T)}
+/* curve reference day: today, or the data date when a past week's XER is shown */
+const refD=()=>Bc&&dWk?dWk:today();
+function actAt(a,t){const e=eff(a);if(!e.as||t<dn(e.as))return 0;const s=dn(e.as),end=e.st==='C'?dn(e.af):dn(refD()),tg=e.st==='C'?100:e.pct;if(t>=end)return tg;return tg*(t-s)/Math.max(1,end-s)}
+function fcAt(a,t){const e=eff(a),T=dn(refD());if(e.st==='C')return 100;const f=Math.max(dn(a.ef||today()),T+1);if(t>=f)return 100;return e.pct+(100-e.pct)*(t-T)/(f-T)}
 function chipIx(k){return[...document.querySelectorAll(`#s-dash [data-${k}]`)].findIndex(b=>b.classList.contains('on'))}
 function flowBelow(dir){if(RM.matches)return;const sc=$('#s-dash .scp');if(!sc)return;const sd=$('#s-dash'),H=innerHeight,E='cubic-bezier(.22,.61,.36,1)';let n=0,dx=(dir||1)*36;
   const go=e=>{const r=e.getBoundingClientRect();if(r.bottom<0||r.top>H*1.5)return;e.animate([{transform:`translateX(${dx}px)`,opacity:0},{transform:'none',opacity:1}],{duration:650,delay:Math.min(n++,12)*60,easing:E,fill:'backwards'})};
@@ -1623,7 +1625,7 @@ function flowBelow(dir){if(RM.matches)return;const sc=$('#s-dash .scp');if(!sc)r
 let curPrev=null,curRange=null,numPrev={},sciPrev={};
 function placeSci(an){document.querySelectorAll('#s-dash .scr4').forEach((r,i)=>{const ind=r.querySelector('.sci'),b=r.querySelector('.sc.on');if(!ind||!b)return;const to={x:b.offsetLeft,w:b.offsetWidth,y:b.offsetTop,h:b.offsetHeight},fr=sciPrev[i];sciPrev[i]=to;
   const set=o=>{ind.style.width=o.w+'px';ind.style.height=o.h+'px';ind.style.transform=`translate(${o.x}px,${o.y}px)`};if(an&&fr&&!RM.matches){ind.style.transition='none';set(fr);ind.offsetWidth;ind.style.transition='';set(to)}else{ind.style.transition='none';set(to);ind.offsetWidth;ind.style.transition=''}})}
-function drawHeroCurve(S,tw){const s=$('#hxcs');S=B1?S.filter(a=>B1.acts[a.id]):S;if(!s||!B1||!S.length)return;const T=dn(B.dd),Tn=dn(Bc&&dWk?dWk:today()),bw=a=>B1.acts[a.id][2]||1,sw=S.reduce((x,a)=>x+bw(a),0)||1,ow=S.reduce((x,a)=>x+a.od,0)||1;
+function drawHeroCurve(S,tw){const s=$('#hxcs');S=B1?S.filter(a=>B1.acts[a.id]):S;if(!s||!B1||!S.length)return;const T=dn(B.dd),Tn=dn(refD()),bw=a=>B1.acts[a.id][2]||1,sw=S.reduce((x,a)=>x+bw(a),0)||1,ow=S.reduce((x,a)=>x+a.od,0)||1;
   const pb=(a,t)=>{const[bs,bf]=B1.acts[a.id],x=dn(bs),y=dn(bf);return t<x?0:t>=y?100:100*(t-x)/Math.max(1,y-x)};
   if(!curRange||curRange.k!==B.dd+B.at){const SA=B.acts.filter(a=>a.ph!=='CX'&&a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&B1.acts[a.id]);curRange={k:B.dd+B.at,t0:Math.min(...SA.map(a=>dn(B1.acts[a.id][0]))),t1:Math.max(...SA.map(a=>Math.max(dn(B1.acts[a.id][1]),dn(a.ef||B.dd))),Tn+14)}}const t0=curRange.t0,t1=curRange.t1;
   const pts=[];for(let t=t0;t<=t1+7;t+=7){pts.push({t,p:S.reduce((x,a)=>x+bw(a)*pb(a,t),0)/sw,a:t<=Tn?S.reduce((x,a)=>x+a.od*actAt(a,t),0)/ow:null,f:t>=Tn-7?S.reduce((x,a)=>x+a.od*(t<=Tn?actAt(a,t):fcAt(a,t)),0)/ow:null})}
