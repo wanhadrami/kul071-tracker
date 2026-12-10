@@ -2440,7 +2440,7 @@ function renderSync(){
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
   <button class="save" data-rsd="day" style="margin-top:14px">Site walk · ${dmy(wDate)} only</button>
   <button class="ghost" data-rsd="week" style="margin-top:8px">Site walk · this week (W${sWeek(cutMax())})</button>
-  ${ED()?`<button class="ghost" data-shift style="margin-top:8px">Site walk · move before today to last week</button>`:''}
+  ${ED()?`<button class="ghost" data-shift style="margin-top:8px">Site walk · move Wed ${dsh(wkWin(today())[0])} updates to last week</button>`:''}
   <button class="ghost" data-rstsrp style="margin-top:8px">SRP · clear W${sWeek(sCut)} edits ›</button>
   <div class="lb" style="margin-top:16px">Everything, all weeks${ED()?'':' · Planner PIN required'}</div>${ED()?'':'<label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label>'}<div class="sverr" id="rstErr"></div>
   <button class="ghost dng" data-rstall>Reset everything</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
@@ -2631,7 +2631,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('autoap' in d){const v={on:!AUTO.on,at:Date.now(),by:me||''};try{await db.doc('cfg/auto').set(v);AUTO=v;openBL();renderSrp();toast(v.on?'Auto-approve on':'Auto-approve off')}catch(e){toast('Not saved – planner only')}return}
   if('smaster' in d){if(!ED())return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}if('pdfsh' in d){pdfDo('sh');return}if('pdfsv' in d){pdfDo('sv');return}if('pdfvw' in d){pdfDo('vw');return}
-  if('shift' in d){if(!confirm('Move this week\'s site walk updates (before today) to last week?\nToday\'s updates stay in this week.'))return;closeSheet();toast('Moving…');
+  if('shift' in d){if(!confirm('Move Wednesday site walk updates to last week?\nUpdates from Thursday onwards stay in this week.'))return;closeSheet();toast('Moving…');
    try{const r=await (await API('/api/shift',{method:'POST'})).json();await window.__pull?.();rerender();toast(`${r.n} update${r.n===1?'':'s'} moved to last week`)}catch(e){toast('Not moved – '+(e.message||'check signal'))}return}
   if(d.rsd){const sc=d.rsd,lab=sc==='day'?dmy(wDate):'this week';if(!confirm(`Undo site walk updates for ${lab}?\nEarlier weeks are not touched.`))return;closeSheet();toast('Resetting…');
    try{const r=await (await API('/api/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scope:sc,date:wDate})})).json();await window.__pull?.();rerender();toast(`${r.n} update${r.n===1?'':'s'} reset · ${lab}`)}catch(e){toast('Not reset – '+(e.message||'check signal'))}return}
