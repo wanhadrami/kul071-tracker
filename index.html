@@ -2404,7 +2404,7 @@ function renderSync(){
    {n:3,a:`data-mpopen="${W0}"`,i:IX.users,t:'Manpower (WhatsApp .zip)',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'Upload the chat export',ok:!!MPW['W'+W0]},
    {n:4,h:'Reports for the client',a:'data-sgen',i:IC.dl,t:'SRP report (.xlsx)',d:nS?`${nS} suggestion${nS>1?'s':''} to review first`:gen?`Exported ${dsh(ymd(new Date(gen.at)))}`:'Not exported yet',ok:!!gen&&!nS,wed:1},
    {n:4,a:'data-dkopen',i:IX.box,t:'Weekly meeting deck (.pptx)',d:`${nd}/${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
-  const nx=S.find(x=>!x.ok&&(isRep||!x.wed)),done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
+  const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
     <button ${x.a} class="zsc"><span class="zst"><small>${GRP[x.n]}${x.wed?'<em>Wed</em>':''}</small><b>${x.t}</b><span>${x.ok?x.d:x.d}</span></span><span class="zsi">${x.i}</span></button></div>`};
