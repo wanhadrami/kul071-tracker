@@ -897,6 +897,11 @@ details.gl summary{list-style:none;display:flex;justify-content:space-between;al
 .acin{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:end;margin:14px 0 8px}.acin>div{text-align:center}.acin>div b{display:block;height:48px;line-height:48px;border-radius:14px;background:var(--card2);font-size:18px}
 .ach2{display:grid;gap:4px}.ach2>div{display:grid;grid-template-columns:60px 50px 1fr;gap:8px;font-size:13px;padding:6px 10px;border-radius:10px;background:var(--card2)}.ach2 small{color:var(--mute);text-align:right}
 @media (max-width:380px){.acm{grid-template-columns:repeat(2,1fr)}}
+
+.avd{font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}.avd.up,.avd.ok{background:light-dark(#dff5ea,#123d2a);color:light-dark(#137a4a,#6fe0a8)}.avd.dn{background:light-dark(#fde2e4,#4a1a1f);color:light-dark(#c0303c,#ff9aa4)}.avd.on{background:light-dark(#e3edfb,#17305a);color:light-dark(#18489c,#9cc2ff)}
+.avl{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--mute);margin:2px 0 10px}.avl .avd{flex:none;margin-top:1px}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}.avs>div{padding:10px 6px;border-radius:14px;background:var(--card);box-shadow:var(--sh);text-align:center}.avs b{display:block;font:800 22px/1.1 "Plus Jakarta Sans",sans-serif}.avs span{font-size:11px;font-weight:800;color:var(--mute)}.avs .up b{color:var(--ok)}.avs .dn b{color:#d23a46}.avs .on b{color:var(--navy)}
+.avr{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:var(--card);box-shadow:var(--sh);text-align:left;color:var(--ink)}.avr b{display:block;font-size:14px;font-weight:700}.avr small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}.avr .avd{font-size:12.5px;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -1116,9 +1121,10 @@ function goItem(id,dir=0){navTo(id,dir)}
 let lastSh=null,qDet=false,phFor=null,navDir=0;function itemRow(a,fx){const e=eff(a),u=U[sid(a.id)]||{},ck=checked(a),op=fx===true&&oItem===a.id,sh=op&&lastSh!==a.id;if(op)lastSh=a.id;const _x=0,col=RC[a.R],opts=[25,50,75,90,100].filter(p=>p>e.pct);
   const nv=op&&navDir?(navDir>0?' navf':' navb'):'';if(op&&navDir)setTimeout(()=>navDir=0);return`<div class="it ${op?'op':''} ${sh&&!nv?'sh':''}${nv} ${ck?'ck':''}" id="it-${esc(sid(a.id))}" style="--c:${col}"><button class="ith" data-item="${esc(a.id)}">
    <span class="ir">${ring(e.pct,11,e.st==='C'?'var(--ok)':'var(--navy2)')}<b>${e.pct}</b></span>
-   <span class="itx"><b>${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span>${stalled(a)?`<em title="No progress for 14 days">${daysLate(a)}d late</em>`:late(a)?'Forecast '+dmy(a.ef>today()?a.ef:today()):'Due '+dmy(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · <i class="upd">Updated ${dsh(u.wd)}</i>`:''}${u.na===wDate&&!u.cons?' · <i class="nak">🔒 No access</i>':''}${u.cons?' · <i class="bk">⛔ '+esc(u.cons.split(' – ')[0])+'</i>':''}</small></span>
+   <span class="itx"><b>${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span>${avdTag(a)}${stalled(a)?`<em title="No progress for 14 days">${daysLate(a)}d late</em>`:late(a)?'Forecast '+dmy(a.ef>today()?a.ef:today()):'Due '+dmy(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · <i class="upd">Updated ${dsh(u.wd)}</i>`:''}${u.na===wDate&&!u.cons?' · <i class="nak">🔒 No access</i>':''}${u.cons?' · <i class="bk">⛔ '+esc(u.cons.split(' – ')[0])+'</i>':''}</small></span>
    <span class="ist">${ck?WI.ok:op?'▴':'▾'}</span></button>
   ${op?`<div class="itb">
+   ${(r=>r.l?`<div class="avl"><span>${r.l}</span></div>`:'')(avd(a))}
    ${qPanel==='blk'?`<div class="ql">What's stopping it?</div><div class="chips2">${REASONS.map(r=>`<button data-qr="${esc(r)}" aria-pressed="${wR===r}">${esc(r)}</button>`).join('')}</div>
      <textarea class="in qnote" id="qNote" rows="2" placeholder="Describe the blocker (e.g. ceiling not closed, waiting Kajima scaffold removal)">${esc(u.cons&&!REASONS.includes(u.cons)?u.cons:'')}</textarea>
      <div class="ql">Who needs to act?</div><div class="chips2">${OWNERS.map(o=>`<button data-qo="${o}" aria-pressed="${wO===o}">${o}</button>`).join('')}</div>
@@ -1154,7 +1160,7 @@ function renderHome(anim){$('#s-home')?.classList.toggle('noanim',!anim);setTime
   const mixc=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join(''),pt=Math.min(1,done/Math.max(1,tot)),allDone=tot>0&&done>=tot,[ws0,we0]=wkWin(),inW=a=>{const u=U[sid(a.id)],d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=ws0&&d<we0},WL=A.filter(a=>isOpen(a)||inW(a)),wDn=WL.filter(inW).length,wTot=WL.length,wAll=wTot>0&&wDn>=wTot;
   const hbg=`radial-gradient(120% 80% at 100% 0,${mixc('2a5cc4','2fbf7a',pt)} 0,transparent 55%),radial-gradient(80% 60% at 0 100%,${pt>.5?'rgba(94,240,168,.35)':'rgba(210,58,70,.45)'},transparent 60%),linear-gradient(165deg,${mixc('0f2a5c','0f6b45',pt)},${mixc('081631','06301f',pt)} 75%)`;
   let nS=0,nP=0;try{nS=sPendAll().length}catch(e){}try{nP=A.filter(pend).length}catch(e){}
-  $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn" data-find aria-label="Find an activity">${IC.search}</button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
+  $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-find aria-label="Ahead or delay, find an activity">±</button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
    <div class="hxs ${hs.c}">${hs.c==='run'?WM:'<i></i>'}<span>${hs.t}</span></div>
    <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked ${ws0===wkWin(today())[0]?'this week':'in W'+sWeek(we0)} · ${dsh(ws0)}–${dsh(addD(we0,-1))}</div></div><div class="hxc wpc"><small>${wDate===today()?'Today':dmy(wDate)}</small><b>${Object.keys(U).filter(inWalk).length}</b><span>${wAll?'week done ✓':(wTot-wDn)+' left'+(ws0===wkWin(today())[0]?' this week':' in W'+sWeek(we0))}</span></div></div>
    ${allDone?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
@@ -1213,8 +1219,25 @@ async function wPct(p){const a=AA.find(x=>x.id===wList[wIdx]),e=eff(a),i0=wIdx,f
   if(await save(a,f,true)){const u0=undo;undo=()=>{u0&&u0();if(wRoom){wIdx=i0;wMode='item';renderRoom(true)}};wNext()}}
 
 const cardHTML=a=>{const e=eff(a);return`<button class="li" data-open="${esc(a.id)}"><div>${esc(a.sn)}<small>${RN[a.R]} ${esc(a.rm)} · ${a.D} · ${esc(a.id)}</small></div><em>${e.pct}%</em></button>`};
-function renderFind(){$('#s-find').innerHTML=`<div class="top"><button class="back" data-closefind aria-label="Close">${IC.back}</button><div class="srch" style="margin:0;flex:1">${IC.search}<input id="q" type="search" placeholder="Activity name or ID" value="${esc(q)}" autocomplete="off"></div></div>
-  <div class="panel">${q?(A.filter(a=>(a.id+' '+a.nm).toLowerCase().includes(q)).slice(0,40).map(cardHTML).join('')||'<p class="dhint">No match.</p>'):'<p class="dhint">Type to find any ELE / MECH activity and update it directly.</p>'}</div>`}
+function renderFind(){$('#s-find').innerHTML=`<div class="top"><button class="back" data-closefind aria-label="Close">${IC.back}</button><div class="srch" style="margin:0;flex:1">${IC.search}<input id="q" type="search" placeholder="Search activity" value="${esc(q)}" autocomplete="off"></div></div>
+  <div class="panel">${q?(A.filter(a=>(a.id+' '+a.nm).toLowerCase().includes(q)).slice(0,40).map(a=>{const r=avd(a);return(r.l?`<div class="avl"><i class="avd ${r.k}">${r.s}</i><span>${r.l}</span></div>`:'')+cardHTML(a)}).join('')||'<p class="dhint">No match.</p>'):avdList()}</div>`}
+
+
+/* ahead / delay per activity vs the baseline (b1): pts = actual − baseline plan today; days = today − the day the baseline curve reaches the actual % */
+function avd(a){const e=eff(a),ac=p6p(a,e),t=today(),b=B1&&B1.acts[a.id];
+ if(!b){if(e.st==='C')return{k:'ok',s:'Done',ac};if(a.pf&&a.pf<t){const d=daysLate(a);return{k:'dn',s:`Delay ${d}d`,d,ac,l:`Past P6 finish ${dmy(a.pf)} (no baseline)`}}return{k:'na',s:'',ac}}
+ const[bs,bf]=b,pl=b1Plan(a.id,t);
+ if(e.st==='C'||ac>=100)return{k:'ok',s:'Done',ac,pl,l:`Complete · baseline finish ${dmy(bf)}`};
+ if(ac<=0&&pl<=0)return{k:'nd',s:'Not due',ac,pl,l:`Baseline start ${dmy(bs)}`};
+ let lo=dn(bs)-1,hi=dn(bf);const ds=n=>new Date(n*864e5).toISOString().slice(0,10);while(hi-lo>1){const m=(lo+hi)>>1;(b1Plan(a.id,ds(m))||0)>=ac-1e-9?hi=m:lo=m}
+ const d=dn(t)-hi,v=ac-pl,k=Math.abs(d)<=1&&Math.abs(v)<2?'on':d>0?'dn':'up';
+ return{k,d,ac,pl,v,s:k==='on'?'On plan':k==='up'?`Ahead ${-d}d`:`Delay ${d}d`,l:`Baseline plan today ${Math.round(pl)}% · actual ${Math.round(ac)}% (${v>=0?'+':'−'}${Math.abs(Math.round(v))} pts) · baseline finish ${dmy(bf)}`}}
+const avdTag=a=>{const r=avd(a);return r.s?`<i class="avd ${r.k}">${r.s}</i>`:''};
+function avdList(){const L=A.map(a=>({a,r:avd(a)})).filter(x=>x.r.k!=='na'),c=k=>L.filter(x=>x.r.k===k).length,on=L.filter(x=>['dn','up','on'].includes(x.r.k)).sort((x,y)=>(y.r.d||0)-(x.r.d||0));
+ return`<div class="avs"><div class="up"><b>${c('up')}</b><span>Ahead</span></div><div class="on"><b>${c('on')}</b><span>On plan</span></div><div class="dn"><b>${c('dn')}</b><span>Delay</span></div><div><b>${c('nd')}</b><span>Not due</span></div></div>
+ <p class="dhint" style="text-align:left;margin:4px 2px 10px">Against the baseline programme, using today's actual % (P6 + approved site walk). Worst delay first. Tap one to update it.</p>
+ ${on.map(({a,r})=>`<button class="avr" data-avo="${esc(a.id)}"><span><b>${esc(a.sn)}</b><small>${RN[a.R]||''} ${esc(a.rm||'')} · ${esc(a.D||'')} · ${Math.round(r.ac)}% vs plan ${Math.round(r.pl??0)}%</small></span><i class="avd ${r.k}">${r.s}</i></button>`).join('')}`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-avo]');if(b)openSheet(b.dataset.avo)});
 
 /* ---------- sheet ---------- */
 const pick=u=>({ev:u?.ev||'',rm:u?.rm||'',cons:u?.cons||'',cown:u?.cown||'',ph:[...(u?.ph||[])],hist:u?.hist||[]});
