@@ -2611,7 +2611,7 @@ let syPg=null;
 function syPage(W0,R){const T={wk:'Past weeks',dl:'Other downloads',setup:'Setup files',adm:'Admin'}[syPg];
  const body=syPg==='wk'?`<div class="exh">Tap a week to open it</div><div class="syw">${wkChips(W0,'syw',x=>!!(SG[x]||SLW['W'+x]||MPW['W'+x]))}</div>`
   :syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
-  :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}${canAdmin?R('data-mphx',IX.up,'Manpower histogram template',MPM.id?'Only when the layout changes':'Needed for the manpower slide'):''}</div>`
+  :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline','Upload after a rebaseline · .xer')}${R('data-smaster',IX.up,'SRP template','Upload when the layout changes · .xlsx')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}${canAdmin?R('data-mphx',IX.up,'Manpower histogram template',MPM.id?'Upload when the layout changes · .xlsx':'Needed for the manpower slide · .xlsx'):''}</div>`
   :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${MPM.id?R(`data-mpxl="${W0}"`,IX.list,'Manpower histogram','Excel with the W'+W0+' peak'):''}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
  return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
@@ -2620,12 +2620,12 @@ function renderSync(){
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
-   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Download progress for P6 import',d:nP6?`${nP6} site walk update${nP6>1?'s':''} · import in P6 as a spreadsheet${held?` · ${held} held for next week`:''}`:'No site walk updates to send to P6',ok:p6Ok,wed:1},
-   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:"Upload this week's XER from P6",d:xerOk?`Uploaded · data date ${dsh(B.dd)}`:`Export it from P6 after the update · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
-   {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Save street lighting progress',d:SLW['W'+W0]?`Saved for W${W0}`:`Footing, pole and cable counts for W${W0}`,ok:!!SLW['W'+W0]},
-   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Upload the manpower chat',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'WhatsApp chat export from site',ok:!!MPW['W'+W0]},
-   {n:4,a:'data-sgen',b:'Download',t:'Download the SRP report',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'For the client · not downloaded yet',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',b:'Make',t:'Make the weekly meeting deck',d:`${nd} of ${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
+   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Import this week into P6',d:nP6?`Download, then in P6: File › Import › Spreadsheet · ${nP6} update${nP6>1?'s':''}${held?` · ${held} held for next week`:''}`:'Nothing new to import',ok:p6Ok,wed:1},
+   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load the updated P6 schedule',d:xerOk?`Loaded · data date ${dsh(B.dd)}`:`Export the XER from P6, then upload it here · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
+   {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Save street lighting',d:SLW['W'+W0]?`Saved for W${W0}`:`Enter footing, pole and cable counts`,ok:!!SLW['W'+W0]},
+   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Add site manpower',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'Upload the EHS WhatsApp chat',ok:!!MPW['W'+W0]},
+   {n:4,a:'data-sgen',b:'Download',t:'Get the SRP report for the client',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'Download the Excel, then send it',ok:!!gen&&!nS,wed:1},
+   {n:4,a:'data-dkopen',b:'Make',t:'Make the meeting slides',d:`${nd} of ${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
@@ -2639,7 +2639,7 @@ function renderSync(){
   ${!cur?`<button class="sybk" data-syw="${sWeek(cutMax())}">← Back to this week (W${sWeek(cutMax())})</button>`:''}
   <div class="zstp">${S.map(step).join('')}</div>
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
-  <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Open an earlier week')}${R('data-sypg="setup"',IX.lock,'Setup files','Baseline, SRP template, past P6 updates')}${R('data-sypg="adm"',IX.box,'Admin','Downloads, backup and reset')}</div>
+  <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Check or fix an earlier week')}${R('data-sypg="setup"',IX.lock,'Setup files','Change the baseline or templates')}${R('data-sypg="adm"',IX.box,'Admin','Download, back up or reset')}</div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}`;
 }
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
