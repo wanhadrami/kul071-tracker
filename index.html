@@ -1071,6 +1071,17 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .hxms{border:0;text-align:right;color:inherit;font:inherit;min-width:110px}.hxms b{font-size:24px!important;line-height:1.1}
 .msg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.msg>div{padding:10px 12px;border-radius:10px;background:var(--card2)}.msg small{display:block;font-size:12px;color:var(--mute)}.msg b{font-size:16px;font-weight:600}.msg b.dn,.msl b.dn{color:var(--r4)}.msg b.up{color:var(--ok)}
 .msl{border-radius:10px;background:var(--card2);overflow:hidden;margin-bottom:12px}.msl>div{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-top:.5px solid var(--line)}.msl>div:first-child{border-top:0}.msl b{min-width:52px;font-size:15px;font-weight:600}.msl span{font-size:13px;color:var(--mute)}
+
+/* v19: calm Sync */
+.syq{margin-top:10px;font-size:14px;opacity:.75}
+#s-sync .sypr,#s-sync .synxh{display:none!important}
+.zsp.dn .zsd{background:color-mix(in srgb,var(--ok) 16%,transparent)!important;color:var(--ok)!important}
+.zsp.dn .zst>span{color:var(--mute)!important;font-weight:400!important}
+.zsp.dn .zsc{opacity:1!important}
+.zsp.dn:not(:last-child)::before{background:color-mix(in srgb,var(--ok) 30%,transparent)!important}
+.zsp.now .zsd{box-shadow:none!important;background:var(--tint)!important}
+.slhd{display:flex;align-items:center;gap:10px}.slhd h3{flex:1;margin-right:0}
+.slsv{display:inline-flex;align-items:center;gap:6px;border:0;padding:7px 12px;border-radius:99px;background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--tint);font:600 13px var(--font)}.slsv.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -2039,7 +2050,7 @@ const wkCut=w=>addD(cutMax(),-7*(sWeek(cutMax())-w));
 function wkChips(cur,attr,ok){const W0=sWeek(cutMax());return`<div class="wkc">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>W0-i).map(w=>`<button class="${w===cur?'on':''}" data-${attr}="${w}">W${w}<small>${dsh(wkCut(w))}</small>${ok&&ok(w)?'<i></i>':''}</button>`).join('')}</div>`}
 let slWk=null;
 function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW['W'+w],c=slGet(w),from=sv?null:Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k<w).sort((a,b)=>b-a)[0];
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Street lighting ${tip('Pick the week, change quantities, Save. Download Excel writes these quantities into your own Excel file. Upload that file once with the button at the bottom.')}</h3>${wkChips(w,'slw',x=>!!SLW['W'+x])}
+ $('#sheet').innerHTML=`<div class="grab"></div><div class="slhd"><h3>Street lighting ${tip('Pick the week, change quantities, tap the save icon. Download Excel writes these quantities into your own Excel file. Upload that file once with the button at the bottom.')}</h3><button class="slsv${sv?' ok':''}" data-slsave aria-label="Save W${w}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>${sv?'Saved':'Save'}</span></button></div>${wkChips(w,'slw',x=>!!SLW['W'+x])}
  <div class="slsum" id="slSum"></div>
  <div class="dsrc ${sv?'ok':''}">${sv?`W${w} saved${sv.by?' by '+esc(sv.by):''} · ${new Date(sv.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:`W${w} not saved yet · showing ${from?'W'+from:'W75'} quantities. Change them, then Save.`}</div>
  <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} poles</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
@@ -2583,7 +2594,7 @@ function syPage(W0,R){const T={wk:'Past weeks',dl:'Other downloads',setup:'Setup
  const body=syPg==='wk'?`<div class="exh">Tap a week to open it</div><div class="syw">${wkChips(W0,'syw',x=>!!(SG[x]||SLW['W'+x]||MPW['W'+x]))}</div>`
   :syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
   :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline (.xer)','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template (.xlsx)','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}</div>`
-  :`<div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
+  :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
  return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
   if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut),cur=W0===sWeek(cutMax()),rep=wkCut(W0),isRep=today()>=rep,nS=sPendAll().length,M=xMissing(),gen=SG[W0];
@@ -2603,13 +2614,14 @@ function renderSync(){
     <div class="zsc"><span class="zst"><b>${x.t}${x.wed?'<em>Wed</em>':''}</b><span>${x.d}</span></span><button ${x.a} class="zsb">${x.b}</button></div></div>`};
   const R=(a,i,t,d)=>`<button ${a}><span class="exi">${i}</span><span class="ext"><b>${t}</b><small>${d}</small></span><em>›</em></button>`;
   if(syPg){$('#s-sync').innerHTML=syPage(W0,R);return}
-  $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">W${W0} · report Wed ${dsh(rep)}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div>
-  <div class="sypr"><div class="syring" style="--p:${done/S.length*100}"><b>${done}</b><small>/${S.length}</small></div><div><b>${!cur?'Past week W'+W0:done===S.length?'Week complete':isRep?'Report day':'Site walk week'}</b><small>${!cur?'Weeks with data are locked':done===S.length?'Everything sent for W'+W0:isRep?'Finish the steps below':'Reports open Wed '+dsh(rep)}</small></div></div>${nx&&cur?`<button class="synxh" ${nx.a}><small>Next · step ${ix+1} of ${S.length}</small><b>${nx.t}</b><span>›</span></button>`:''}</div>
+  const lastT=Math.max(0,gen&&gen.at||0,SLW['W'+W0]&&SLW['W'+W0].at||0,MPW['W'+W0]&&MPW['W'+W0].at||0),lastS=lastT?new Date(lastT).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">${cur?'This week · W'+W0:'Past week · W'+W0}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div>
+  <div class="syq">${done===S.length?'All done for W'+W0:lastS?'Last synced '+lastS:'Nothing synced yet for W'+W0}</div></div>
   ${apvBanner()}
   ${!cur?`<button class="sybk" data-syw="${sWeek(cutMax())}">← Back to this week (W${sWeek(cutMax())})</button>`:''}
   <div class="zstp">${S.map(step).join('')}</div>
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
-  <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Open an earlier week')}${R('data-sypg="dl"',IX.pdf,'Other downloads','Outstanding list, Dashboard PDF')}${R('data-sypg="setup"',IX.lock,'Setup files','Baseline, SRP template, past P6 updates')}${R('data-sypg="adm"',IX.box,'Admin','Backup and reset')}</div>
+  <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Open an earlier week')}${R('data-sypg="setup"',IX.lock,'Setup files','Baseline, SRP template, past P6 updates')}${R('data-sypg="adm"',IX.box,'Admin','Downloads, backup and reset')}</div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}`;
 }
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
