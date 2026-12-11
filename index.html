@@ -1082,6 +1082,22 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .zsp.now .zsd{box-shadow:none!important;background:var(--tint)!important}
 .slhd{display:flex;align-items:center;gap:10px}.slhd h3{flex:1;margin-right:0}
 .slsv{display:inline-flex;align-items:center;gap:6px;border:0;padding:7px 12px;border-radius:99px;background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--tint);font:600 13px var(--font)}.slsv.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+
+/* v20: manpower sheet */
+.mpup{margin-top:14px}.mph{font-size:13px;color:var(--mute);margin:8px 2px 4px;line-height:1.4}
+.mpl{background:var(--card);border-radius:12px;overflow:hidden;margin-top:6px}
+.mpr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:44px;box-sizing:border-box}
+.mpr+.mpr{border-top:.5px solid var(--line)}.mpr span{font-size:15px}
+.mpr .mpi{width:72px;text-align:right;border:0;background:transparent;font:600 17px var(--font);color:var(--tint);padding:4px 0}
+.mpr.tt span,.mpr.tt b{font-weight:700}
+.mpd{margin-top:12px}.mpd summary{font-size:14px;color:var(--tint);padding:8px 2px;cursor:pointer;list-style:none}.mpd summary::-webkit-details-marker{display:none}
+.mpd summary::after{content:' ›';display:inline-block;transition:transform .2s}.mpd[open] summary::after{transform:rotate(90deg)}
+.mpwn{margin-top:10px}
+
+.mpdz{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:14px;padding:22px 16px;border:1.5px dashed color-mix(in srgb,var(--tint) 45%,transparent);border-radius:14px;background:color-mix(in srgb,var(--tint) 6%,transparent);color:var(--tint);cursor:pointer;text-align:center;transition:background .2s}
+.mpdz b{font:600 16px var(--font)}.mpdz small{font-size:12px;color:var(--mute)}.mpdz.ov{background:color-mix(in srgb,var(--tint) 14%,transparent)}
+.mpdz.sm{flex-direction:row;justify-content:center;padding:12px;gap:8px}.mpdz.sm small{display:none}.mpdz.sm svg{width:20px;height:20px}
+.mpe{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1548,7 +1564,7 @@ function accSheet(k){const a=accAll().find(x=>accK(x)===k);if(!a)return;const u=
  <span class="ql">Remark</span><textarea class="in" id="accR" rows="2" placeholder="Constraint, access, material…" ${ro}>${esc(e.rm)}</textarea>
  ${canWrite?`<button class="save" data-accsave>Save ${e.pct}%</button>`:'<p class="dhint">View-only access.</p>'}
  ${(u.hist||[]).length?`<div class="ql" style="margin-top:16px">Audit trail · every change kept</div><div class="ach2">${[...u.hist].reverse().map(h=>`<div><span>${dsh(h.d)}${h.t?' '+new Date(h.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span><b>${h.from!=null?h.from+'% → ':''}${h.pct}%</b><small>${h.ma!=null&&h.ma!==''?h.ma+' pax':''}${h.rm?(h.ma!=null&&h.ma!==''?' · ':'')+esc(h.rm):''}</small></div>`).join('')}</div>`:`<p class="dsrc">Excel value ${Math.round((a.l||0)*100)}% (tracker ${esc(accPlan().rev||'')}). No app update yet.</p>`}
- <button class="ghost" data-cancelsheet>Close</button>`;
+ `;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');
  const sync=()=>{e.pct=Math.max(0,Math.min(100,Math.round(+$('#accP').value||0)));e.ma=$('#accM').value;e.rm=$('#accR').value};
  const upd=()=>{const b=$('#sheet [data-accsave]');if(b){b.disabled=false;b.textContent='Save '+e.pct+'%'}};$('#accP')?.addEventListener('input',()=>{sync();upd();$('#sheet .accq')?.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.accp===e.pct))});
@@ -1647,7 +1663,7 @@ function p6snap(){const sv=[dR,dD];dR='';dD='';const r=rptCalc()[0];[dR,dD]=sv;c
 function b1PlanAt(d){if(!B1)return null;const S=rptCalc(false).S.filter(a=>B1.acts[a.id]),t=S.reduce((x,a)=>x+B1.acts[a.id][2],0);return t?S.reduce((x,a)=>x+B1.acts[a.id][2]*(b1Plan(a.id,d)||0),0)/t:null}
 let MSC=null;
 function milRows(){const t=dn(today());return (MSC||MS).map(([nm,a,b])=>{const e=b||a,ds=dn(e)-t,win=!!b,inw=win&&t>=dn(a)&&t<=dn(e);return{nm,a,b,e,ds,win,inw,st:ds<0?'past':inw?'win':'up',chip:ds<0?(win?'Window closed':'Date passed'):inw?ds+'d left':ds+'d to go'}})}
-function openSh(h){$('#sheet').innerHTML=`<div class="grab"></div>${h}<button class="adx" data-shc>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
+function openSh(h){$('#sheet').innerHTML=`<div class="grab"></div>${h}`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 function msRead(){return[...document.querySelectorAll('#sheet .msr')].map(r=>[r.querySelector('[name=n]').value.trim(),r.querySelector('[name=a]').value,r.querySelector('[name=b]').value])}
 function msSheet(l){l=l||(MSC||MS).map(x=>[x[0],x[1],x[2]||'']);openSh(`<h3>Milestones</h3><div class="sub">Romp 3 &amp; 4. Leave “To” empty for a single date. Fill “To” for a window.</div>
  <div class="msl">${l.map((m,i)=>`<div class="msr"><input name="n" placeholder="Milestone" value="${esc(m[0])}"><label>From<input name="a" type="date" value="${m[1]||''}"></label><label>To<input name="b" type="date" value="${m[2]||''}"></label><button class="msx" data-msdel="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
@@ -2059,7 +2075,7 @@ function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW[
  ${SLM.id?`<button class="ghost" data-slxl>Download Excel · W${w}</button>`:''}
 
  ${canAdmin?`<label class="ghost slx">${SLM.id?'Replace':'Upload'} Excel format file<input type="file" accept=".xlsx" id="slFmt" hidden></label><label class="ghost slx">${SLMAP.id?'Replace':'Upload'} site map<input type="file" accept="image/*,application/pdf,.pdf" id="slMapUp" hidden></label>`:''}
- <button class="ghost" data-cancelsheet>Close</button>`;
+ `;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
  const T0=SLZ.reduce((x,z)=>x+z[1],0),sum=()=>{const v={f:0,p:0,c:0};document.querySelectorAll('#sheet [data-slq]').forEach(e=>v[e.id[3]]+=(+e.value||0));$('#slSum').innerHTML=[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="${v[k]>=T0?'ok':''}"><small>${l}</small><b>${v[k]}<em>/${T0}</em></b><i><u style="width:${v[k]/T0*100}%"></u></i></div>`).join('')+`<button class="slmap" data-slmap aria-label="Site map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>`};
  const stp=()=>(sum(),document.querySelectorAll('#sheet [data-slq]')).forEach(e=>{const v=+e.value||0,m=+e.max,b=e.parentElement.querySelectorAll('button');b[0].disabled=v<=0;b[1].disabled=v>=m;e.closest('.sst').classList.toggle('full',v>=m)});
@@ -2123,7 +2139,7 @@ function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Stre
  <div class="dkb"><button class="ghost" data-v4pv>Preview</button><button class="save" data-dkgo>Generate W${w} · ${dkDes==='v3'?'PPTX':dkFmt.toUpperCase()}</button></div>
  <div class="dsrc" style="text-align:center">${dkDes==='v3'?'Slides follow your template. PDF: export in PowerPoint.':'Using the new format.'} <button type="button" data-dkdes="${dkDes==='v3'?'v4':'v3'}" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit">${dkDes==='v3'?'Try new format':'Back to template format'}</button></div>
  ${canAdmin?`<label class="ghost slx">${DK.id?'Replace':'Upload'} slide template<input type="file" accept=".pptx" id="dkUp" hidden></label>`:''}
- <button class="ghost" data-cancelsheet>Close</button>`;
+ `;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
  const hint=v=>{const o=dkP6Parse(v),n=Object.keys(o).length;$('#dkP6h').textContent=n?`${n}/5 rows read`+(n<5?' – missing: '+['proj','con','gf','ff','rf'].filter(k=>!o[k]).join(', '):''):''};hint($('#dkP6t').value);$('#dkP6t').addEventListener('input',e=>hint(e.target.value));
  $('#sheet').querySelectorAll('[data-dkdup]').forEach(x=>x.addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length)dkdUp(+e.target.dataset.dkdup,fs)}));
@@ -2143,24 +2159,26 @@ let mpT=null;
 function mpDays(w){const s0=addD(wkCut(w),-7);return[...Array(7)].map((_,i)=>addD(s0,i))}
 function mpPeak(D,days){let pk=null,mx=-1;for(const d of days){const t=D[d]?mpTot(D[d]):-1;if(t>mx){mx=t;pk=d}}return mx>0?pk:null}
 function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],days=mpDays(w),D=mpT?mpT.D:sv?.d||{},WN=(mpT?mpT.wn:sv?.wn)||{},pk=mpT?mpT.pk:sv?.peak,v=mpT?mpT.v:sv?.v;
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Manpower · W${w} ${tip('From the EHS WhatsApp group: Export chat → Without media, then upload the .zip here. The app takes the last post per contractor per day and picks the peak day of the week (on a tie, the first day). Check the peak numbers, then Save.')}</h3>
- <div class="dsrc">${dsh(days[0])} – ${dsh(days[6])}${sv?` · saved${sv.by?' by '+esc(sv.by):''}`:''}</div>
- <label class="save slx" style="margin-top:12px">Upload WhatsApp chat<input type="file" accept=".zip,.txt" id="mpUp" hidden></label>
- ${pk?`<div class="mpw"><table class="mpt"><tr><th></th>${days.map(d=>`<th class="${d===pk?'pk':''}">${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'})}<small>${d.slice(8)}</small></th>`).join('')}</tr>
-  ${MPC.map(([k,l])=>`<tr><td>${l}</td>${days.map(d=>d===pk?`<td class="pk"><input class="mpi" inputmode="numeric" data-mpk="${k}" value="${v?.[k]??''}"></td>`:`<td class="${WN[d]?.[k]?'wn':''}">${D[d]?.[k]??''}</td>`).join('')}</tr>`).join('')}
-  <tr class="tt"><td>Total</td>${days.map(d=>`<td class="${d===pk?'pk':''}" ${d===pk?'id="mpTt"':''}>${d===pk?mpTot(v||{}):D[d]?mpTot(D[d]):''}</td>`).join('')}</tr></table></div>
-  ${Object.keys(WN).length?`<div class="mpwn"><b>⚠ Totals that do not add up</b>${Object.entries(WN).flatMap(([d,o])=>Object.entries(o).map(([k,t])=>`<div>${MPC.find(c=>c[0]===k)[1]} · ${dsh(d)}: ${t}</div>`)).join('')}<small>The app uses the posted total. Check with the contractor, then correct the peak number if needed.</small></div>`:''}
-  <div class="dsrc ok">Peak day ${new Date(pk+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}. Correct the peak numbers if needed, then Save.</div>
-  <button class="save" data-mpsave>Save W${w}</button>`:`<div class="dsrc">${mpT?'No headcount found for this week in that chat.':'No data yet for this week.'}</div>`}
- ${MPM.id?`<button class="ghost" data-mpxl="${w}" ${sv?'':'disabled'}>Download histogram Excel · W${w}</button>`:''}
- ${canAdmin?`<label class="ghost slx">${MPM.id?'Replace':'Upload'} histogram Excel<input type="file" accept=".xlsx" id="mpMx" hidden></label>`:''}
- <button class="ghost" data-cancelsheet>Close</button>`;
+ const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'});
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Manpower · W${w}</h3>
+ <div class="sub">${dsh(days[0])} – ${dsh(days[6])}${sv?` · saved${sv.by?' by '+esc(sv.by):''}`:''}</div>
+ <label class="mpdz${pk?' sm':''}" id="mpDz"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>${pk?'Upload a newer chat':'Upload WhatsApp chat here'}</b><small>Tap to pick the .zip or .txt</small><input type="file" accept=".zip,.txt" id="mpUp" hidden></label>
+ <div class="mph">Export the whole EHS group chat, without media. The app keeps only W${w} and picks the peak day.</div>
+ ${pk?`<div class="lb">Peak day · ${new Date(pk+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</div>
+  <div class="mpl">${MPC.map(([k,l])=>`<label class="mpr"><span>${l}</span><input class="mpi" inputmode="numeric" data-mpk="${k}" value="${v?.[k]??''}"></label>`).join('')}<div class="mpr tt"><span>Total</span><b id="mpTt">${mpTot(v||{})}</b></div></div>
+  ${Object.keys(WN).length?`<div class="mpwn"><b>Totals that do not add up</b>${Object.entries(WN).flatMap(([d,o])=>Object.entries(o).map(([k,t])=>`<div>${MPC.find(c=>c[0]===k)[1]} · ${dsh(d)}: ${t}</div>`)).join('')}<small>The app uses the posted total. Correct the peak number if needed.</small></div>`:''}
+  <details class="mpd"><summary>All days</summary><div class="mpw"><table class="mpt"><tr><th></th>${days.map(d=>`<th class="${d===pk?'pk':''}">${wd(d)}<small>${d.slice(8)}</small></th>`).join('')}</tr>
+  ${MPC.map(([k,l])=>`<tr><td>${l}</td>${days.map(d=>`<td class="${d===pk?'pk':WN[d]?.[k]?'wn':''}">${d===pk?(v?.[k]??''):(D[d]?.[k]??'')}</td>`).join('')}</tr>`).join('')}
+  <tr class="tt"><td>Total</td>${days.map(d=>`<td class="${d===pk?'pk':''}">${d===pk?mpTot(v||{}):D[d]?mpTot(D[d]):''}</td>`).join('')}</tr></table></div></details>
+  <button class="save" data-mpsave>Save W${w}</button>`:`<div class="mpe">${mpT?`That chat has no headcount posts between ${dsh(days[0])} and ${dsh(days[6])}. Export the chat again after the week ends.`:`Manpower for W${w} is not saved yet. Upload the chat to read each day's headcount.`}</div>`}`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');
  if(pk&&!mpT)mpT={w,D,wn:WN,pk,v:{...v}};
  $('#sheet').oninput=e=>{if(e.target.matches('.mpi')&&mpT){mpT.v[e.target.dataset.mpk]=+e.target.value||0;$('#mpTt').textContent=mpTot(mpT.v)}};
+ const dz=$('#mpDz');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('ov')};dz.ondragleave=()=>dz.classList.remove('ov');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('ov');const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);$('#mpUp').files=dt.files;$('#mpUp').dispatchEvent(new Event('change'))}}
  $('#mpUp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let txt;if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const z=await JSZip.loadAsync(f),t=Object.keys(z.files).find(n=>/\.txt$/i.test(n));if(!t)return toast('No chat text in that zip');txt=await z.file(t).async('string')}else txt=await f.text();
   const A=mpParse(txt),D2={},WN={};days.forEach(d=>{if(A[d])D2[d]=A[d];if(A._w[d]&&Object.keys(A._w[d]).length)WN[d]=A._w[d]});const p=mpPeak(D2,days);mpT={w,D:D2,wn:WN,pk:p,v:p?MPC.reduce((o,[k])=>(o[k]=D2[p][k]||0,o),{}):null};mpSheet(w);toast(p?`${Object.keys(D2).length} days read · peak ${dsh(p)}`:'No headcount for W'+w)}catch(err){toast('Could not read chat – '+(err.message||err))}});
- $('#mpMx')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram Excel saved');mpSheet(w)}catch(err){toast('Not saved – planner PIN needed')}})}
+}
+async function mpMaster(f){if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram template saved');renderSync()}catch(err){toast('Not saved – planner PIN needed')}}
 async function mpSave(){if(!mpT?.pk)return;const w=mpT.w,doc={w,d:mpT.D,wn:mpT.wn||{},peak:mpT.pk,v:mpT.v,by:me||'',at:Date.now()};MPW['W'+w]=doc;try{await db.doc('mpw/W'+w).set(doc);toast(`Manpower W${w} saved · ${mpTot(doc.v)} pax`);mpT=null;mpSheet(w)}catch(e){toast('Not saved – '+(e.message||'retry'))}}
 /* chart caches: iPhone shows the cached chart, so refresh every numeric series that reads this sheet */
 async function xlCharts(z,sheet,x){const V={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
@@ -2324,7 +2342,7 @@ function issSheet(w){w=+w||dkW();const v=ISS['W'+w]||{rows:[],ph:[],notes:''},S=
  <button class="ghost" data-isai>✨ Tidy with AI</button>
  <div id="isR">${v.rows.map((r,i)=>issRow(r,i,S)).join('')}</div><button class="ghost" data-isadd>＋ Add row</button>
  <div class="dsrc">${v.ph?.length?`${v.ph.length} photo${v.ph.length>1?'s':''} attached`:'No photos'}</div><label class="ghost slx">Attach photos<input type="file" accept="image/*" multiple id="isPh" hidden></label>
- <button class="save" data-issave="${w}">Save W${w}</button><button class="ghost" data-cancelsheet>Close</button>`;
+ <button class="save" data-issave="${w}">Save W${w}</button>`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');issSheet.v={...v,w};
  $('#isPh').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length||!assets)return;for(const f of fs){const r=await assets.upload(f);(issSheet.v.ph??=[]).push(r.id)}toast(`${fs.length} photo${fs.length>1?'s':''} added – tap Save`);issRead();issSheet(w)})}
 function issRow(r,i,S){return`<div class="isr" data-i="${i}"><div class="isn">${i+1}</div><div class="isf"><textarea class="in" data-f="issue" rows="2" placeholder="Issue / concern">${esc(r.issue||'')}</textarea><input class="in" data-f="impact" placeholder="Impact" value="${esc(r.impact||'')}"><input class="in" data-f="action" placeholder="Action / mitigation" value="${esc(r.action||'')}"><div class="isg"><input class="in" data-f="owner" placeholder="By" value="${esc(r.owner||'')}"><input class="in" data-f="due" placeholder="Target" value="${esc(r.due||'')}"><select class="in" data-f="status">${S.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></div></div><button class="dkx" data-isdel="${i}" aria-label="Delete row">✕</button></div>`}
@@ -2592,9 +2610,9 @@ const xMissing=()=>Object.values(U).filter(u=>u&&u.id&&u.pat&&!u.cx&&!B.acts.som
 let syPg=null;
 function syPage(W0,R){const T={wk:'Past weeks',dl:'Other downloads',setup:'Setup files',adm:'Admin'}[syPg];
  const body=syPg==='wk'?`<div class="exh">Tap a week to open it</div><div class="syw">${wkChips(W0,'syw',x=>!!(SG[x]||SLW['W'+x]||MPW['W'+x]))}</div>`
-  :syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
-  :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline (.xer)','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template (.xlsx)','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}</div>`
-  :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
+  :syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
+  :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}${canAdmin?R('data-mphx',IX.up,'Manpower histogram template',MPM.id?'Only when the layout changes':'Needed for the manpower slide'):''}</div>`
+  :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${MPM.id?R(`data-mpxl="${W0}"`,IX.list,'Manpower histogram','Excel with the W'+W0+' peak'):''}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
  return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
   if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut),cur=W0===sWeek(cutMax()),rep=wkCut(W0),isRep=today()>=rep,nS=sPendAll().length,M=xMissing(),gen=SG[W0];
@@ -2602,12 +2620,12 @@ function renderSync(){
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
-   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Download the P6 progress file',d:nP6?`Site walk changes for P6 · ${nP6} activit${nP6>1?'ies':'y'}${held?` · ${held} held for next week`:''}`:'Site walk changes for P6 · nothing new to send',ok:p6Ok,wed:1},
+   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Download progress for P6 import',d:nP6?`${nP6} site walk update${nP6>1?'s':''} · import in P6 as a spreadsheet${held?` · ${held} held for next week`:''}`:'No site walk updates to send to P6',ok:p6Ok,wed:1},
    cur&&{n:2,a:'data-x="xer"',b:'Upload',t:"Upload this week's XER from P6",d:xerOk?`Uploaded · data date ${dsh(B.dd)}`:`Export it from P6 after the update · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Save street lighting progress',d:SLW['W'+W0]?`Saved for W${W0}`:`Footing, pole and cable counts for W${W0}`,ok:!!SLW['W'+W0]},
-   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Upload the manpower chat (.zip)',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'WhatsApp chat export from site',ok:!!MPW['W'+W0]},
-   {n:4,a:'data-sgen',b:'Download',t:'Download the SRP report (.xlsx)',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'For the client · not downloaded yet',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',b:'Make',t:'Make the weekly meeting deck (.pptx)',d:`${nd} of ${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
+   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Upload the manpower chat',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'WhatsApp chat export from site',ok:!!MPW['W'+W0]},
+   {n:4,a:'data-sgen',b:'Download',t:'Download the SRP report',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'For the client · not downloaded yet',ok:!!gen&&!nS,wed:1},
+   {n:4,a:'data-dkopen',b:'Make',t:'Make the weekly meeting deck',d:`${nd} of ${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
@@ -2719,7 +2737,7 @@ function xwSheet(){const ks=Object.keys(PH).sort().reverse();
   <button class="save" data-x="xer" style="margin:12px 0">Import XER</button>
   <div class="xwl"><div class="xwh"><span>Week</span><span>Plan</span><span>Complete</span><span></span></div>${ks.map(k=>{const h=PH[k],cur=k===B.dd;return`<div class="xwr${cur?' on':''}"><span><b>W${sWeek(k)}</b><small>P6 ${dmy(k)}</small></span><span>${h.pl!=null?h.pl.toFixed(2)+'%':'–'}</span><span><b>${h.p6.toFixed(2)}%</b></span><span>${cur?'<em>Current</em>':h.x?'<small>Saved</small>':'<small>No file</small>'}</span></div>`}).join('')||'<p class="dhint">No weeks yet. Import a P6 XER.</p>'}</div>
   ${XL.length?`<div class="lb" style="margin-top:16px">History</div><div class="xwlg">${XL.slice(0,8).map(e=>`<div><span>${new Date(e.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span>${{cur:'Imported',past:'Replaced',use:'Switched to'}[e.a]||e.a} W${sWeek(e.dd)}</span><span>${esc(names?.[e.by]||e.by||'–')}</span></div>`).join('')}</div>`:''}
-  <button class="ghost" data-cancelsheet style="margin-top:12px">Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
+  `;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 
 /* ---------- events ---------- */
 document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#glp,[data-gl]'))glClose()});document.addEventListener('keydown',ev=>{if(ev.key==='Escape')glClose()});
@@ -2744,7 +2762,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('rst' in d){rstSheet();return}
   if('apmore' in d){apvSheet(!$('#sheet .apl'));return}
   if('apnoall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),false);return}
-  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>SRP report (.xlsx)</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP template and P6 baseline.<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div><button class="ghost" data-cancelsheet>Close</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
+  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>SRP report (.xlsx)</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP template and P6 baseline.<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
   if('rstall' in d){rstAll();return}
   if('rstsrp' in d){if(!SIDS.some(id=>soG(id))){toast('No SRP edits this week – nothing to clear');return}closeSheet();goTab('srp');setTimeout(()=>{sClr=true;renderSrp();$('#s-srp .wrs')?.scrollIntoView({block:'center',behavior:'smooth'})},350);return}
   if('apall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),true);return}
@@ -2781,7 +2799,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if(d.dkfmt){dkFmt=d.dkfmt;try{localStorage.setItem('dkFmt',dkFmt)}catch(e){}dkSheet(dkW());return}if('dkrsave' in d){if(Date.now()-(window.__gc||0)>700)dkSave();return}if('dkrx' in d){$('#dkr')?.remove();return}if(d.dkdes){dkDes=d.dkdes;dkSheet(dkW());return}if('v4pv' in d){v4Preview();return}if('v4x' in d){$('#v4pv')?.remove();return}if(d.isopen){issSheet(+d.isopen);return}if('isai' in d){issAI();return}if('isadd' in d){const v=issRead();v.rows.push({status:'Open'});issSheet(v.w);return}if(d.isdel!=null&&'isdel' in d){const v=issRead();v.rows.splice(+d.isdel,1);issSheet(v.w);return}if(d.issave){issSave(+d.issave);return}
   if('mpsave' in d){mpSave();return}if(d.mpxl){mpExcel(+d.mpxl);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else if(d.dkto==='mp')mpSheet(dkW());else{closeSheet();goTab('srp')}return}
   if('slsave' in d){slSave();return}
-  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}
+  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}if('mphx' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>mpMaster(f.files[0]);f.click();return}
   if('dkgo' in d){if(dkDes==='v4')v4Go();else dkGo();return}
   if('slxl' in d){slExcel(slWk||sWeek(cutMax()));return}
   if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
@@ -2967,7 +2985,7 @@ const TOUR3=[
  {tab:'srp',s:'#s-srp .prc',t:'Floor & system',d:'GF and FF, ACMV and Electrical: plan, complete and variance from P6. Swipe the top card to change the week.'},
  {tab:'srp',s:'#s-srp .sgc',t:'SRP table',d:'Tap a cell to edit it. Changes count after you confirm them.'},
  {tab:'sync',s:'[data-x="p6"]',t:'4 · Sync',d:'After the walk: export the P6 update file and import it into P6.'},
- {tab:'sync',s:'[data-sgen]',t:'SRP report (.xlsx)',d:'Export this week\'s SRP to the master Excel.'},
+ {tab:'sync',s:'[data-sgen]',t:'SRP report',d:'Export this week\'s SRP to the master Excel.'},
  {tab:'sync',s:'[data-x="xer"]',t:'Weekly P6 update (.xer)',d:'After the P6 update, import the new XER. You check the changes, then Confirm or Cancel.'},
  {tab:'sync',s:'[data-xw]',t:'Past P6 updates',d:'Every XER is kept by week. Pick a week in the Dashboard to see it. Fix a week by importing it again.'},
  {s:'[data-help]',t:'Help',d:'Full guide. Replay this tour from here any time.'}];
@@ -3374,7 +3392,7 @@ function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=tod
  $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(m.n)}</h3><div class="sub">Key milestone · ${esc(accPlan().rev||'')}</div>
  <div class="msg"><div><small>Forecast</small><b>${dmy(m.p)}</b></div><div><small>Baseline</small><b>${m.b?dmy(m.b):'–'}</b></div><div><small>Variance</small><b class="${bf!=null&&bf<0?'dn':'up'}">${bf==null?'–':bf===0?'On baseline':Math.abs(bf)+' d '+(bf>0?'early':'late')}</b></div><div><small>${g>=0?'To go':'Passed'}</small><b>${Math.abs(g)} d</b></div></div>
  <div class="lb">Leading indicator</div><div class="msl"><div><b>${dn} of ${by.length}</b><span>activities planned before ${esc(m.n)} are done</span></div><div><b class="${bh?'dn':'up'}">${bh}</b><span>of them behind plan today</span></div><div><b>${nx.length}</b><span>due in the next 14 days${nxb?`, ${nxb} behind`:''}</span></div></div>
- <button class="ghost" data-cancelsheet>Done</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
+ `;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-accms]');if(!b)return;e.stopPropagation();accMsSheet(b.dataset.accms)},true);
 </script>
 </body>
