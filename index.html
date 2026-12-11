@@ -1001,6 +1001,17 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #s-home .hx .hxs span,#s-home .hx .hxl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #s-home .hx .hxm>div:first-child{min-width:0}
 #s-home .wwh small{min-height:1.2em}
+
+/* v12 Dashboard: look-ahead as a plain card at the bottom */
+#s-dash .lac{background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important;border-radius:12px!important;padding:4px 14px 12px!important}
+#s-dash .lan{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));border-radius:9px;padding:2px}
+#s-dash .lan button{color:var(--ink);font-weight:600;font-size:13px;border-radius:7px;padding:6px 0}
+#s-dash .lan button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#s-dash .lah em{color:light-dark(#9a5b00,#ffd08a);background:rgba(255,159,10,.15)}
+#s-dash .lah span,#s-dash .lad small,#s-dash .lin small,#s-dash .lae{color:var(--mute)}
+#s-dash .lai{color:var(--ink);border-top:1px solid var(--line)}
+#s-dash .lap i{color:light-dark(#c62828,#ff6b6b)}
+#s-dash .lamr{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));color:var(--tint)}
 </style>
 </head>
 <body>
@@ -1834,9 +1845,7 @@ function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}c
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+laN-1).sort((x,y)=>x.pf<y.pf?-1:1);
   $('#s-dash').innerHTML=`<div class="pd2">
   ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg">'+'<button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r={...R6[0],p6:R6[0].wk},v=r.pl!=null?+act.toFixed(2)-+r.pl.toFixed(2):null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${lastWk!=null?`<div><small>Last week · ${dsh(pcut)}</small><b>${lastWk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:dWkHTML()+(q=>q?`Overall <b>${q.c.toFixed(2)}%</b> · plan ${q.p.toFixed(2)}%`:canAdmin?'Overall: re-import XER':'')((o=>o&&!dWk&&o.wk!=null?{...o,c:o.wk,v:o.wk-o.p}:o)(ovP(B.dd,dWk||today()))),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:null,tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
-<div class="lac">${laHero(la)}</div>${apvBanner()}${excHTML(exc.map(({a})=>a),bl,lt)}${rptHTML(R6,AT)}${cxHTML()}${milHTML()}
-
-  <section class="blk"><div class="bh"><h2>Finishes per week</h2></div><div id="wkr"></div></section>
+${apvBanner()}${milHTML()}${rptHTML(R6,AT)}${cxHTML()}${excHTML(exc.map(({a})=>a),bl,lt)}<div class="lac">${laHero(la)}</div>
   <footer class="pdft2">Build ${BUILD}</footer></div>`;
   if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
 }
