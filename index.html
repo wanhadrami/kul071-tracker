@@ -1012,6 +1012,31 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #s-dash .lai{color:var(--ink);border-top:1px solid var(--line)}
 #s-dash .lap i{color:light-dark(#c62828,#ff6b6b)}
 #s-dash .lamr{background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));color:var(--tint)}
+
+/* v13: shared segmented control everywhere; Site Walk phase+floor in one row */
+#app .sseg2.pfseg{grid-template-columns:2fr 3fr;margin:14px 16px 0}#app .sseg2.pfseg.one{grid-template-columns:1fr}
+#app .sseg2.accseg{margin:4px 16px 6px}#app .sseg2.accseg.st{grid-template-columns:1fr}
+#app .pfseg .sseg button em,#app .accseg .sseg button em{background:var(--tint);top:4px;right:6px;width:6px;height:6px}
+#app .pfseg .sseg button.on em{background:#fff}
+#app .sseg button{min-height:34px;white-space:nowrap}
+#s-home .phz,#s-home .sw{display:none!important}
+.acbh{margin-left:auto;font:600 13px var(--font);padding:5px 12px;border-radius:99px;border:0;background:var(--card2);color:var(--mute)}.acbh[aria-pressed=true]{background:color-mix(in srgb,var(--late) 14%,transparent);color:var(--late)}
+.acleg{display:flex;gap:14px;margin:6px 20px 8px;font-size:12px;color:var(--mute)}.acleg span{display:flex;align-items:center;gap:6px}.acleg i{display:inline-block;border-radius:2px}.acleg i.a{width:14px;height:6px;background:var(--ok)}.acleg i.p{width:2px;height:12px;background:var(--planc)}
+:root{--planc:light-dark(#3a3a3c,#d1d1d6)}
+#app .acb em,#app .mb u{background:var(--planc)!important}#app .vbl i.p{background:var(--planc)!important}#app .vbt u{background:var(--planc)!important}
+.lah{align-items:center}.lasel{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:600 13px var(--font);color:var(--tint);padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tint) 10%,transparent)}.lasel::after{content:'▾';font-size:10px}.lasel select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
+.lan{display:none!important}
+/* Sync: next step in the hero, action buttons, menu rows, own pages */
+.synx{display:none!important}
+.synxh{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:11px 14px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-align:left}.synxh small{display:block;font-size:11px;opacity:.75}.synxh b{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.synxh small{order:-1}.synxh{flex-wrap:wrap}.synxh small{flex:0 0 100%;margin-bottom:-6px}.synxh span{font-size:20px;opacity:.7}
+#s-sync .zsc{border-radius:12px!important;box-shadow:none!important}
+.zsb{flex:none;border:0;padding:7px 14px;border-radius:99px;font:600 13px var(--font);background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--tint)}
+.zsp.now .zsb{background:var(--tint);color:#fff}.zsp.dn .zsb{background:var(--card2);color:var(--mute)}
+#s-sync .zst b{font-size:14px!important;font-weight:600!important}
+.symenu{margin:18px 16px 0!important;border-radius:12px;background:var(--card);overflow:hidden}
+.sypg{padding-bottom:30px}.sypn{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--line)}
+.sypn button{justify-self:start;border:0;background:none;color:var(--tint);font:400 17px var(--font);padding:8px}.sypn b{font-size:17px;font-weight:600}
+.sypt{margin:14px 20px 8px;font-size:30px;font-weight:700}.sypg .exl{margin:8px 16px 0;border-radius:12px;background:var(--card);overflow:hidden}.sypg .exh{margin:18px 20px 6px;font-size:13px;color:var(--mute)}.sypg .syw{margin:0 16px}.sypg .rstb{margin:18px 16px 0}
 </style>
 </head>
 <body>
@@ -1056,7 +1081,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ROOMS={'ELECTRICAL 2.2 (ROMP3)':['R3','E2.2','Electrical room'],'DAHU 05':['R3','DAHU 05','AHU room'],'DAHU 06':['R3','DAHU 06','AHU room'],'DATA HALL ROMP 3':['R3','Data Hall','White space'],'FIRST FLOOR MEZZANINE':['R3','FF Mezz','Mezzanine'],
   'ELECTRICAL 1.2 (ROMP4)':['R4','E1.2','Electrical room'],'DAHU 07':['R4','DAHU 07','AHU room'],'DAHU 08':['R4','DAHU 08','AHU room'],'DATA HALL ROMP 4':['R4','Data Hall','White space'],'GROUND FLOOR MEZZANINE':['R4','GF Mezz','Mezzanine'],
   'CHILLER PLANT ROOM':['R4','Chiller','Plant room'],'GENSET YARD':['R4','Genset','Yard'],'ROOF FLOOR':['RF','Roof','Roof']};
-for(const k in ROOMS)ROOMS[k][1]='['+k+']'; // room names exactly as the P6 WBS, in brackets
+for(const k in ROOMS)ROOMS[k][1]=k; // room names exactly as the P6 WBS
 const RN={R3:'Romp 3',R4:'Romp 4',RF:'Plant'},RC={R3:'#2f8fd8',R4:'#4f46e5',RF:'#18489c'},FL={R3:'First floor',R4:'Ground floor',RF:'Roof'},FS={R3:'1F',R4:'GF',RF:'RF'},FLRS=['R4','R3','RF'];
 const dcl=D=>D==='ELE'?'e':D==='FIRE'?'f':'m';
 const SYS={Elec:'Electrical',Mech:'ACMV',FS:'Sprinkler',Vesda:'VESDA',BMS:'BMS','':'General'};
@@ -1272,15 +1297,13 @@ function renderHome(anim){$('#s-home')?.classList.toggle('noanim',!anim);setTime
   const hbg=`radial-gradient(120% 80% at 100% 0,${mixc('2a5cc4','2fbf7a',pt)} 0,transparent 55%),radial-gradient(80% 60% at 0 100%,${pt>.5?'rgba(94,240,168,.35)':'rgba(210,58,70,.45)'},transparent 60%),linear-gradient(165deg,${mixc('0f2a5c','0f6b45',pt)},${mixc('081631','06301f',pt)} 75%)`;
   let nS=0,nP=0;try{nS=sPendAll().length}catch(e){}try{nP=A.filter(pend).length}catch(e){}
   $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-find aria-label="Find an activity, ahead or delay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
-   <div class="hxs ${hs.c}">${hs.c==='run'?WM:'<i></i>'}<span>${hs.t}</span></div>
-   <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked · W${sWeek(we0)}${new Date(today()+'T00:00').getDay()===3?` · W${sWeek(cutMax())} closed, report today`:''}</div></div><div class="hxc wpc"><small>${wDate===today()?'Today':dmy(wDate)}</small><b>${Object.keys(U).filter(inWalk).length}</b><span>${wAll?'week done ✓':(wTot-wDn)+' left'}</span></div></div>
+   <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked · W${sWeek(we0)}</div></div></div>
    ${false?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
-   <div class="hxb"><i class="b1" style="width:${pc}%"></i></div></div>
+   <div class="hxb"><i class="b1" style="width:${wTot?Math.min(100,wDn/wTot*100):0}%"></i></div></div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   <div class="wwk"><div class="wwh"><span>Walk week</span><small>${wDate===today()?'':'saves as '+dsh(wDate)}</small></div><div class="wwc"><label class="wwd" aria-label="Pick a date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="wDate" value="${wDate}" max="${today()}"></label>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const s0=addD(wkWin(today())[0],-7*i);return`<button class="${s0===ws0?'on':''}" data-wwk="${s0}"><b>W${sWeek(addD(s0,7))}</b><small>${i?dsh(s0):'This week'}</small></button>`}).join('')}</div></div>
 
-  ${AX.length?`<div class="swl">Phase</div><div class="phz${PHZ==='CX'?' cx':''}"><button data-phz="CON" class="${PHZ!=='CX'?'on':''}">Construction<small>${AK.filter(a=>isOpen(a)&&!checked(a)).length} left</small></button><button data-phz="CX" class="${PHZ==='CX'?'on':''}">Commissioning<small>${AX.filter(a=>isOpen(a)&&!checked(a)).length} left</small></button></div>`:''}
-  <div class="swl">Choose floor</div><div class="sw" style="--c:var(--navy)"><i style="transform:translateX(${FLRS.indexOf(romp)*100}%)"></i>${FLRS.map(r=>{const lf=ORDER[r].reduce((n,k)=>n+toCheck(k).length,0),tt=ORDER[r].reduce((n,k)=>n+roomOpen(k).length,0),fd=tt>0&&lf===0;return`<button data-romp="${r}" aria-pressed="${romp===r}" class="${fd?'fdone':''}">${FLI(r)}<span class="flt"><span class="fl">${FL[r]}</span><small>${fd?'Done':lf+' left'}</small></span>${fd?'<i class="flck fdk">✓</i>':romp===r?'<i class="flck">✓</i>':''}</button>`}).join('')}</div>
+  <div class="sseg2 pfseg${AX.length?'':' one'}">${AX.length?segRow([['CON','Build'],['CX','Cx']],PHZ==='CX'?'CX':'CON','phz',k=>(k==='CX'?AX:AK).some(a=>isOpen(a)&&!checked(a))):''}${segRow(FLRS.map(r=>[r,({R3:'First',R4:'Ground',RF:'Roof'})[r]||FL[r]]),romp,'romp',r=>ORDER[r].reduce((n,k)=>n+toCheck(k).length,0)>0)}</div>
   ${oRoom?'':`<div class="ctaw">${next?'':`<button class="cta ok" data-tab="sync"><span class="ct">${FL[romp]} checked<small>Next: Sync on report day</small></span><span class="ca">→</span></button>`}</div>`}
   <div class="sec"><h2>Route</h2></div><div class="route2">${rooms}</div>${(()=>{const n=Object.keys(U).filter(inWalk).length;return n?`<button class="rstb clrd" data-rsd="day">${IX.reset}Clear ${wDate===today()?"today's":dmy(wDate)} updates · ${n}</button>`:''})()}<p class="bld">Build ${BUILD}</p>
   ${false&&done?(()=>{const ids=Object.keys(U).filter(inWalk),rs=[...new Set(ids.map(k=>AA.find(a=>a.id===U[k].id)?.area).filter(Boolean))];return rstR==='*'?`<div class="wrs on"><b>Reset the whole walk on ${dmy(wDate)}?</b><span>${ids.length} updates in ${rs.length} room${rs.length>1?'s':''}: ${rs.map(r=>esc(ROOMS[r][1])).join(', ')}. Undo is available for a few seconds.</span><div class="qrow"><button class="qb" data-rrs="0">Cancel</button><button class="qb red" data-rrs="*">Yes, reset ${ids.length}</button></div></div>`:`<button class="wrs" data-rrs="ask|*"><i>↺</i><span><b>Reset this walk</b><small>${ids.length} updates · ${rs.length} room${rs.length>1?'s':''} · ${dmy(wDate)}</small></span><em>›</em></button>`})():''}`;
@@ -1453,8 +1476,9 @@ function renderAcc(){const P=accPlan(),t=today(),L=accAll(),O=accAgg(L,t),v=O.ac
   <div class="sec"><h2>Key milestones</h2></div>
   <div class="acm acmx">${ms.map(m=>{const g=accN(t,m.p),bf=accN(m.p,m.b);return`<div><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em><i>base ${dsh(m.b)}</i><i class="bf">+${bf} d</i></div>`}).join('')}</div>
   <div class="sec"><h2>Plan vs actual</h2></div><div class="acc1">${accCurve()}</div>
-  <div class="sec"><h2>Sections</h2><span>${accF.bh||accF.d?'filtered':''}</span></div>
-  <div class="acf"><div class="acfr">${[['','All'],['GF','GF'],['FF','FF']].map(([k,l])=>`<button data-accfl="${k}" aria-pressed="${accF.fl===k}">${l}</button>`).join('')}<button data-accbh aria-pressed="${accF.bh}">Behind</button></div><div class="acfr">${[['','All trades'],...disc.map(x=>[x,x])].map(([k,l])=>`<button data-accd="${esc(k)}" aria-pressed="${accF.d===k}">${esc(l)}</button>`).join('')}</div></div>
+  <div class="sec"><h2>Sections</h2><button class="acbh" data-accbh aria-pressed="${accF.bh}">Behind only</button></div>
+  <div class="sseg2 accseg${disc.length>2?' st':''}">${segRow([['','All'],['GF','Ground'],['FF','First']],accF.fl,'accfl')}${segRow([['','All'],...disc.map(x=>[x,esc(x)])],accF.d,'accd')}</div>
+  <div class="acleg"><span><i class="a"></i>Actual</span><span><i class="p"></i>Plan</span></div>
   <div class="acl2">${secs||'<p class="dhint">Nothing matches the filter.</p>'}</div>
   ${canAdmin?`<label class="ghost slx" style="display:flex;align-items:center;justify-content:center;margin:18px 20px 0;width:auto">Import tracker Excel (new revision)<input type="file" accept=".xlsx" id="accIn" hidden></label>`:''}`;
  $('#accIn')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)accImport(f)});$('#s-acc').querySelectorAll('[data-n]').forEach(e=>e.textContent=(+e.dataset.n).toFixed(1))}
@@ -1778,8 +1802,7 @@ function hkList(M){if(!hxK)return'';const T={open:'Open activities',late:'Late a
  return`<div class="hxl2 hkl${hxKNew?' in':''}"><div class="hxlh">${T} · ${l.length}<button class="hkx" data-hk="${hxK}">✕</button></div>${l.length?l.map((a,i)=>{const e=eff(a),u=U[sid(a.id)]||{};return`<button class="hxli" style="animation-delay:${Math.min(i,14)*45+120}ms" data-open="${esc(a.id)}"><span><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${a.D}${hxK==='blk'&&u.cons?' · <em>'+esc(u.cons.split(' – ')[0])+'</em>':''}${hxK==='done'&&e.af?' · finished '+dsh(e.af):hxK!=='done'?' · due '+dsh(a.pf):''}</small></span><strong>${hxK==='late'?daysLate(a)+'d':e.pct+'%'}</strong></button>`}).join(''):'<p class="hxlp">Nothing here.</p>'}</div>`}
 let laMore=false;
 function laHero(la){const risk=la.filter(riskA).length,sh=laMore?la:la.slice(0,5);
- return`<div class="lah"><b>Look-ahead</b>${risk?`<em>${risk} at risk</em>`:`<span>${la.length} due</span>`}${tip('Activities planned to finish in the chosen number of days. At risk = due within 3 days and under 50% done. Tap an activity to open it.')}</div>
- <div class="lan">${[3,7,14].map(n=>`<button data-lan="${n}" class="${n===laN?'on':''}">${n} days</button>`).join('')}</div>
+ return`<div class="lah"><b>Look-ahead</b>${risk?`<em>${risk} at risk</em>`:`<span>${la.length} due</span>`}<label class="lasel">${laN} days<select data-nodrag aria-label="Look-ahead range">${[3,7,14].map(n=>`<option value="${n}"${n===laN?' selected':''}>Next ${n} days</option>`).join('')}</select></label>${tip('Activities planned to finish in the chosen number of days. At risk = due within 3 days and under 50% done. Tap an activity to open it.')}</div>
  ${la.length?sh.map(a=>{const d=new Date(a.pf+'T00:00'),rk=riskA(a);return`<button class="lai" data-open="${esc(a.id)}"><span class="lad"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></span><span class="lin"><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${a.D}</small></span><span class="lap"><b>${eff(a).pct}%</b>${rk?'<i>at risk</i>':''}</span></button>`}).join('')+(la.length>5?`<button class="lamr" data-lamr>${laMore?'Show less':'Show all '+la.length}</button>`:''):'<p class="lae">Nothing due in the next '+laN+' days.</p>'}`}
 function heroX(o){const f=v=>v.toFixed(2);
  return`<div class="hx"><div class="hxg"></div><div class="hrow"><div><div class="hello">${o.eye}</div><div class="proj">${o.title}</div></div>${o.btn}</div>
@@ -2518,37 +2541,38 @@ async function slExcel(w){if(typeof JSZip==='undefined')return toast('Zip tool d
  await dl.save({filename:fn,data});toast(`${fn} ready`)}
 /* ---------- sync ---------- */
 const xMissing=()=>Object.values(U).filter(u=>u&&u.id&&u.pat&&!u.cx&&!B.acts.some(a=>a.id===u.id));
+let syPg=null;
+function syPage(W0,R){const T={wk:'Past weeks',dl:'Other downloads',setup:'Setup files',adm:'Admin'}[syPg];
+ const body=syPg==='wk'?`<div class="exh">Tap a week to open it</div><div class="syw">${wkChips(W0,'syw',x=>!!(SG[x]||SLW['W'+x]||MPW['W'+x]))}</div>`
+  :syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
+  :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline (.xer)','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template (.xlsx)','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}</div>`
+  :`<div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
+ return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
   if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut),cur=W0===sWeek(cutMax()),rep=wkCut(W0),isRep=today()>=rep,nS=sPendAll().length,M=xMissing(),gen=SG[W0];
   const nP6=AA.filter(p6Pend).length,held=p6Held(),xerOk=!!B.dd&&B.dd>=rep,nd=DKD.filter((l,i)=>DKF[`W${W0}_d${i}`]).length;
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
-   cur&&{n:1,h:'Send site progress to P6',a:'data-x="p6"',i:IC.dl,t:'Progress file for P6',d:nP6?`${nP6} activit${nP6>1?'ies':'y'} to update${held?` · ${held} held for next week`:''}`:'No change to send',ok:p6Ok,wed:1},
-   cur&&{n:2,h:'Upload P6 after you update it',a:'data-x="xer"',i:IX.up,t:'Weekly P6 update (.xer)',d:xerOk?`Uploaded · data date ${dsh(B.dd)}`:`After P6 update · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
-   {n:3,h:'Weekly inputs',a:`data-slopen="${W0}"`,i:IX.list,t:'Street lighting',d:SLW['W'+W0]?'Saved':'Not saved',ok:!!SLW['W'+W0]},
-   {n:3,a:`data-mpopen="${W0}"`,i:IX.users,t:'Manpower (WhatsApp .zip)',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'Upload the chat export',ok:!!MPW['W'+W0]},
-   {n:4,h:'Reports for the client',a:'data-sgen',i:IC.dl,t:'SRP report (.xlsx)',d:nS?`${nS} suggestion${nS>1?'s':''} to review first`:gen?`Exported ${dsh(ymd(new Date(gen.at)))}`:'Not exported yet',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',i:IX.box,t:'Weekly meeting deck (.pptx)',d:`${nd}/${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
+   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Download the P6 progress file',d:nP6?`Site walk changes for P6 · ${nP6} activit${nP6>1?'ies':'y'}${held?` · ${held} held for next week`:''}`:'Site walk changes for P6 · nothing new to send',ok:p6Ok,wed:1},
+   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:"Upload this week's XER from P6",d:xerOk?`Uploaded · data date ${dsh(B.dd)}`:`Export it from P6 after the update · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
+   {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Save street lighting progress',d:SLW['W'+W0]?`Saved for W${W0}`:`Footing, pole and cable counts for W${W0}`,ok:!!SLW['W'+W0]},
+   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Upload the manpower chat (.zip)',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'WhatsApp chat export from site',ok:!!MPW['W'+W0]},
+   {n:4,a:'data-sgen',b:'Download',t:'Download the SRP report (.xlsx)',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'For the client · not downloaded yet',ok:!!gen&&!nS,wed:1},
+   {n:4,a:'data-dkopen',b:'Make',t:'Make the weekly meeting deck (.pptx)',d:`${nd} of ${DKD.length} department slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
-    <button ${x.a} class="zsc"><span class="zst"><b>${x.t}${x.wed?'<em>Wed</em>':''}</b><span>${x.d}</span></span><span class="zsi">${x.i}</span></button></div>`};
+    <div class="zsc"><span class="zst"><b>${x.t}${x.wed?'<em>Wed</em>':''}</b><span>${x.d}</span></span><button ${x.a} class="zsb">${x.b}</button></div></div>`};
   const R=(a,i,t,d)=>`<button ${a}><span class="exi">${i}</span><span class="ext"><b>${t}</b><small>${d}</small></span><em>›</em></button>`;
+  if(syPg){$('#s-sync').innerHTML=syPage(W0,R);return}
   $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">W${W0} · report Wed ${dsh(rep)}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div>
-  <div class="sypr"><div class="syring" style="--p:${done/S.length*100}"><b>${done}</b><small>/${S.length}</small></div><div><b>${!cur?'Past week W'+W0:done===S.length?'Week complete':isRep?'Report day':'Site walk week'}</b><small>${!cur?'Weeks with data are locked':done===S.length?'Everything sent for W'+W0:isRep?'Finish the steps below':'Reports open Wed '+dsh(rep)}</small></div></div></div>
+  <div class="sypr"><div class="syring" style="--p:${done/S.length*100}"><b>${done}</b><small>/${S.length}</small></div><div><b>${!cur?'Past week W'+W0:done===S.length?'Week complete':isRep?'Report day':'Site walk week'}</b><small>${!cur?'Weeks with data are locked':done===S.length?'Everything sent for W'+W0:isRep?'Finish the steps below':'Reports open Wed '+dsh(rep)}</small></div></div>${nx&&cur?`<button class="synxh" ${nx.a}><small>Next · step ${ix+1} of ${S.length}</small><b>${nx.t}</b><span>›</span></button>`:''}</div>
   ${apvBanner()}
   ${!cur?`<button class="sybk" data-syw="${sWeek(cutMax())}">← Back to this week (W${sWeek(cutMax())})</button>`:''}
-  ${nx&&cur?`<button class="synx" ${nx.a}><span class="sxi">${nx.i}</span><span class="sxt"><small>Step ${ix+1} of ${S.length}</small><b>${nx.t}</b><span>${nx.d}</span></span><span class="sxa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`:''}
   <div class="zstp">${S.map(step).join('')}</div>
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
-  <details class="exd symore"><summary>More · past weeks, setup files, admin</summary>
-   <div class="exh">Past weeks</div><div class="syw">${wkChips(W0,'syw',x=>!!(SG[x]||SLW['W'+x]||MPW['W'+x]))}</div>
-   <div class="exh">Other downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list (.xlsx)','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>
-   <div class="exh">Setup files · only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline (.xer)','Only after a rebaseline')}${R('data-smaster',IX.up,'SRP template (.xlsx)','Only when the layout changes')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}</div>
-   <div class="exh">Admin</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div>
-   <button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>
-  </details>
+  <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Open an earlier week')}${R('data-sypg="dl"',IX.pdf,'Other downloads','Outstanding list, Dashboard PDF')}${R('data-sypg="setup"',IX.lock,'Setup files','Baseline, SRP template, past P6 updates')}${R('data-sypg="adm"',IX.box,'Admin','Backup and reset')}</div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}`;
 }
 function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
@@ -2570,7 +2594,7 @@ function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG
 function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')dashRefresh();if(tab==='sync')renderSync();if(tab==='acc'&&!$('#sheet').classList.contains('on'))renderAcc();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
-function goTab(t){$('#tipb')?.remove();if(t==='srp'&&tab!=='srp')srpAnim=true;if(t!=='home')$('#fw')?.remove();const TO=['dash','home','srp','acc','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));tab=t;A=phA();window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+function goTab(t){$('#tipb')?.remove();if(t==='srp'&&tab!=='srp')srpAnim=true;if(t!=='home')$('#fw')?.remove();const TO=['dash','home','srp','acc','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));if(t!=='sync')syPg=null;tab=t;A=phA();window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp','acc'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
   if(t==='home'){renderHome(true);lotJS().catch(()=>{});}if(t==='dash'){renderDash();if(!tour&&!seen('t3'))setTimeout(()=>{if(tab==='dash'&&!tour&&!seen('t3'))startTour(TOUR3,'t3')},700)}if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}if(t==='acc')renderAcc();vib(6);moveTind();
@@ -2708,13 +2732,13 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if(d.dkfmt){dkFmt=d.dkfmt;try{localStorage.setItem('dkFmt',dkFmt)}catch(e){}dkSheet(dkW());return}if('dkrsave' in d){if(Date.now()-(window.__gc||0)>700)dkSave();return}if('dkrx' in d){$('#dkr')?.remove();return}if(d.dkdes){dkDes=d.dkdes;dkSheet(dkW());return}if('v4pv' in d){v4Preview();return}if('v4x' in d){$('#v4pv')?.remove();return}if(d.isopen){issSheet(+d.isopen);return}if('isai' in d){issAI();return}if('isadd' in d){const v=issRead();v.rows.push({status:'Open'});issSheet(v.w);return}if(d.isdel!=null&&'isdel' in d){const v=issRead();v.rows.splice(+d.isdel,1);issSheet(v.w);return}if(d.issave){issSave(+d.issave);return}
   if('mpsave' in d){mpSave();return}if(d.mpxl){mpExcel(+d.mpxl);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else if(d.dkto==='mp')mpSheet(dkW());else{closeSheet();goTab('srp')}return}
   if('slsave' in d){slSave();return}
-  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if(d.syw){const w=+d.syw;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}
+  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}
   if('dkgo' in d){if(dkDes==='v4')v4Go();else dkGo();return}
   if('slxl' in d){slExcel(slWk||sWeek(cutMax()));return}
   if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
   if('pssave' in d){psSave();return}
   if('dd' in d){const o=chipIx('dd');dD=d.dd;renderDash(1);flowBelow(Math.sign(chipIx('dd')-o));return}
-  if(d.romp){const dir=FLRS.indexOf(d.romp)>FLRS.indexOf(romp)?1:-1;if(d.romp===romp)return;romp=d.romp;const s=$('.sw');s.querySelectorAll('.flck:not(.fdk)').forEach(x=>x.remove());$('.sw>i').style.transform=`translateX(${FLRS.indexOf(romp)*100}%)`;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.romp===romp));vib(6);const out=document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2');if(!RM.matches)out.forEach(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}));
+  if(d.romp){const dir=FLRS.indexOf(d.romp)>FLRS.indexOf(romp)?1:-1;if(d.romp===romp)return;romp=d.romp;document.querySelectorAll('#s-home [data-romp]').forEach(b=>b.classList.toggle('on',b.dataset.romp===romp));placeSeg('#s-home .pfseg',true);vib(6);const out=document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2');if(!RM.matches)out.forEach(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*40}px)`}],{duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}));
     setTimeout(()=>{renderHome(false);if(!RM.matches)document.querySelectorAll('#s-home .ctaw,#s-home .sec,#s-home .route2').forEach((e,i)=>e.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:650,delay:i*70,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'}))},290);return}
   if(d.walk){startRoom(d.walk);return}
   if('exit' in d){back();return}
@@ -3085,7 +3109,7 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
   $('#s-srp').innerHTML=`${heroX({prev:hw.filter(x=>x.w<W0).map(slide),next:hw.filter(x=>x.w>W0).map(slide).join(''),curW:W0,curX:rsB(W0),curTag:`<label class="hwtag wkp">W${W0} · ${new Date(sCut+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ▾<input type="date" id="sCut" value="${sCut}" max="${cutMax()}"><i class="dr">${gen?'Exported':'In progress'}</i></label>`,dots:(()=>{const vs=allW.map(w=>PV[w]),mn=Math.min(...vs),mx=Math.max(...vs);return allW.map(w=>`<button class="${w===W0?'on':''}" aria-label="W${w}"><i style="height:${Math.max(3,mx>0?(PV[w]||0)/mx*100:3).toFixed(1)}%"></i></button>`).join('')+`<div class="hwda"><span>W${allW[0]}</span><span>Tap a week</span><span>W${allW[allW.length-1]}</span></div>`})(),eye:'SRP',title:'Summary Report Progress',btn:`<div class="hbtns"><button class="hbtn hbi" data-sinfo aria-label="How the SRP works">i</button></div>`,st:{...sst,txt:sst.txt+blP},val:(SRPNOW={a:act*100,p:pl*100},act*100),label:`Plan ${p1(pl)}% ${tip(`Physical progress. ${act-pl>=0?'+':'−'}${p1(Math.abs(act-pl))}% vs plan. ${rev} of ${SIDS.length} rows reviewed this week.`)}`,chip:svd?{lab:`Saved ${svP.toFixed(1)}% → draft`,v:act*100,d:act*100-svP}:{lab:`vs ${lw?'W'+lw.w:'last SRP'}`,v:act*100,d:(act-last)*100},mark:pl*100})}
   ${hOpen&&SWK[hOpen]?`<div class="blk srpb hwedit"><div class="bh"><h2>Edit W${hOpen}</h2><button class="ix" data-hrow="${hOpen}">×</button></div>${hEdit(SWK[hOpen])}</div>`:''}
   ${sInfo?sInfoBox()+'<button class="whyq" data-why>Why is the SRP % different from the Dashboard?</button>':''}
-  ${apvBanner()}${rptCard()}${slCard()}
+  ${apvBanner()}${rptCard()}
   ${AUTO.on?`<div class="sgauto"><i>✓</i><span><b>SRP fills itself</b><small>Approved site walk goes in automatically${sPendAll().length&&!ED()?' · '+sPendAll().length+' waiting for the planner to open the SRP':''}</small></span></div>`:''}
   ${(()=>{const P=AUTO.on?[]:sPendAll();if(!P.length)return'';const V={};SIDS.forEach(id=>V[id]=sFinal(id).slice());P.forEach(([id,k,v])=>V[id][k]=v);
     const now=avg(SIDS.map(id=>sPh(sFinal(id))))*100,aft=avg(SIDS.map(id=>sPh(V[id])))*100,fl=[['GF',x=>x.startsWith('gf')],['1F',x=>x.startsWith('ff')]].map(([n,f])=>{const ii=SIDS.filter(f);return[n,avg(ii.map(id=>sPh(sFinal(id))))*100,avg(ii.map(id=>sPh(V[id])))*100]});
@@ -3093,7 +3117,7 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
 </div><div class="sgbb"><button class="rj" data-srejall>Reject all</button><button data-sacc>Accept all</button></div><div class="sgf"><div class="sgt"><small>If you accept all</small><b>${now.toFixed(2)}% <i>→</i> ${aft.toFixed(2)}%</b><em>+${(aft-now).toFixed(2)}%</em></div>${fl.map(([n,a,b])=>`<div><small>${n}</small><b>${a.toFixed(1)} → ${b.toFixed(1)}%</b></div>`).join('')}</div></div>`})()}
   ${sDiffHTML()}
   ${srpGrid()}
-  ${(()=>{const ids=SIDS.filter(id=>soG(id));if(!ids.length)return'';return sClr?`<div class="wrs on"><b>Clear all W${W0} SRP edits?</b><span>${ids.length} row${ids.length>1?'s':''} go back to ${SWK[W0]?'the saved W'+W0+' values':'last week\'s SRP'}. Accepted suggestions come back as suggestions. Saved history is not touched. Undo is available for a few seconds.</span><div class="qrow"><button class="qb" data-sclr="0">Cancel</button><button class="qb red" data-sclr="go">Yes, clear ${ids.length}</button></div></div>`:`<button class="wrs" data-sclr="ask"><i>↺</i><span><b>Clear SRP edits</b><small>${ids.length} row${ids.length>1?'s':''}</small></span><em>›</em></button>`})()}<div class="ctaw"><button class="cta" data-tab="sync"><span class="ct">Export SRP · W${W0}<small>${sPendAll().length?sPendAll().length+(sPendAll().length>1?' suggestions':' suggestion')+' to review':'In Sync'}</small></span><span class="ca">→</span></button></div>
+  ${(()=>{const ids=SIDS.filter(id=>soG(id));if(!ids.length)return'';return sClr?`<div class="wrs on"><b>Clear all W${W0} SRP edits?</b><span>${ids.length} row${ids.length>1?'s':''} go back to ${SWK[W0]?'the saved W'+W0+' values':'last week\'s SRP'}. Accepted suggestions come back as suggestions. Saved history is not touched. Undo is available for a few seconds.</span><div class="qrow"><button class="qb" data-sclr="0">Cancel</button><button class="qb red" data-sclr="go">Yes, clear ${ids.length}</button></div></div>`:`<button class="wrs" data-sclr="ask"><i>↺</i><span><b>Clear SRP edits</b><small>${ids.length} row${ids.length>1?'s':''}</small></span><em>›</em></button>`})()}
   `;
   if(srpAnim){srpAnim=false;animate($('#s-srp'))}else settle($('#s-srp'));srpTrack(W0);requestAnimationFrame(()=>placeSS(false))}
 /* data updates re-render the SRP tab: count up only on first open, then show values at once (no double count) */
@@ -3108,13 +3132,16 @@ function srpTrack(W0){const t=$('#s-srp .hwt');if(!t||!t.clientWidth)return;cons
 let srpF='gf',srpT='ACMV',ssPrev={};
 function srpGrid(){const tone=d=>d>=0?'var(--ok)':'var(--r4)',fs=(f,t)=>SRP.find(x=>x.k.startsWith(f)&&x.label.endsWith(t)),S=fs(srpF,srpT)||SRP[0],ii=S.rows.map(([r])=>S.k+r);
  const pc=(f,t)=>{const x=fs(f,t);return x?x.rows.filter(([r])=>{const id=x.k+r,st=sSite(id);return[0,1,2].some(k=>sPend(id,k,st))}).length:0};
- const seg=(L,cur,attr,cnt)=>`<div class="sseg"><i class="ssi"></i>${L.map(([k,l])=>`<button class="${cur===k?'on':''}" data-${attr}="${k}">${l}${cnt(k)?'<em></em>':''}</button>`).join('')}</div>`;
+ const seg=segRow;
  return`<div class="blk srpb sgc t-${srpT}"><div class="bh"><h2>${S.label}</h2><span>${p1(avg(ii.map(id=>sPh(sFinal(id)))))}% physical</span></div>
  <div class="sseg2">${seg([['gf','Ground'],['ff','First']],srpF,'srpf',f=>pc(f,'ACMV')+pc(f,'ELE'))}${seg([['ACMV','ACMV'],['ELE','Electrical']],srpT,'srpt',t=>pc(srpF,t))}</div>
  <div class="srt2"><span>Area</span><span>1st fix</span><span>2nd fix</span><span>3rd fix</span><span>Phys</span></div>
  ${ii.map(id=>{const f=sFinal(id),st=sSite(id),l=sLast(id),o=soG(id),ed=o&&f.some((v,k)=>Math.abs(v-l[k])>.004),dp=sPh(f)-sPh(l);return`<div class="srr2${o?' rv':''}"><button class="srn" data-sconf="${id}"><b>${esc(sArea(id))}</b><small>${o?'✓ reviewed':ed?'edited':''}</small></button>${[0,1,2].map(k=>{const pd=sPend(id,k,st),v=Math.round(f[k]*100);return`<button class="src2${pd?' sg':''}${v>=100?' f':''}" data-scell="${id}|${k}"><u style="width:${v}%"></u><span>${v}%${pd?`<small>→ ${Math.round(st[k].v*100)}%</small>`:''}</span></button>`}).join('')}<span class="srp3">${p1(sPh(f))}%${Math.abs(dp)<.0005?'':`<small style="color:${tone(dp)}">${dp>=0?'+':''}${p1(dp)}</small>`}</span></div>`}).join('')}</div>`}
-function placeSS(an){document.querySelectorAll('#s-srp .sgc .sseg').forEach((r,i)=>{const ind=r.querySelector('.ssi'),b=r.querySelector('button.on');if(!ind||!b)return;const to={x:b.offsetLeft,w:b.offsetWidth},fr=ssPrev[i];ssPrev[i]=to;const set=o=>{ind.style.width=o.w+'px';ind.style.transform=`translateX(${o.x}px)`};
- if(an&&fr&&!RM.matches){ind.style.transition='none';set(fr);ind.offsetWidth;ind.style.transition='';set(to)}else{ind.style.transition='none';set(to);ind.offsetWidth;ind.style.transition=''}})}
+/* shared segmented control (SRP, Site Walk, Accel): one pill per option, a sliding indicator, optional dot */
+const segRow=(L,cur,attr,cnt)=>`<div class="sseg"><i class="ssi"></i>${L.map(([k,l])=>`<button class="${cur===k?'on':''}" data-${attr}="${esc(k)}">${l}${cnt&&cnt(k)?'<em></em>':''}</button>`).join('')}</div>`;
+const segPrev={};function placeSeg(sc,an){document.querySelectorAll(sc+' .sseg').forEach((r,i)=>{const ind=r.querySelector('.ssi'),b=r.querySelector('button.on');if(!ind)return;if(!b){ind.style.width='0';return}if(!b.offsetWidth)return;const to={x:b.offsetLeft,w:b.offsetWidth},key=sc+i,fr=segPrev[key];segPrev[key]=to;const set=o=>{ind.style.width=o.w+'px';ind.style.transform=`translateX(${o.x}px)`};
+ if(an&&fr&&!RM.matches&&(fr.x!==to.x||fr.w!==to.w)){ind.style.transition='none';set(fr);ind.offsetWidth;ind.style.transition='';set(to)}else{ind.style.transition='none';set(to);ind.offsetWidth;ind.style.transition=''}})}
+function placeSS(an){placeSeg('#s-srp .sgc',an)}
 function sOpen(id,k){const f=sFinal(id),st=sSite(id),l=sLast(id),pd=sPend(id,k,st);sTmp={id,k,v:f[k],sg:st[k]?st[k].v:null};
   $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(sArea(id))} · ${FIXN[k]}</h3><div class="sub">${SITEM[id].sh.label} · now ${Math.round(f[k]*100)}% · last SRP ${Math.round(l[k]*100)}%</div>
   ${st[k]?`<button class="sgu2" data-suse><span>Site walk recommendation<small>Tap to use this value</small></span><b>${Math.round(st[k].v*100)}%</b></button>
@@ -3253,6 +3280,10 @@ const curScr=()=>document.querySelector('#s-'+tab);function toTop(){curScr()?.sc
  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('scr'))b.classList.toggle('on',t.scrollTop>700&&!(tab==='home'&&oItem))},true)}
 boot();setTimeout(moveTind,50);
 }
+;(()=>{const rh=renderHome;renderHome=function(){const r=rh.apply(this,arguments);requestAnimationFrame(()=>placeSeg('#s-home .pfseg',true));return r};
+ const ra=renderAcc;renderAcc=function(){const r=ra.apply(this,arguments);requestAnimationFrame(()=>placeSeg('#s-acc .accseg',true));return r};
+ document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('.lasel select')){laN=+t.value;laMore=false;renderDash(1);vib(4)}});
+ addEventListener('resize',()=>{placeSeg('#s-home .pfseg');placeSeg('#s-acc .accseg');placeSS(false)})})();
 </script>
 </body>
 </html>
