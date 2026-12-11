@@ -1153,6 +1153,15 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .kmt b{display:block;font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
 .kmt em{display:block;font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}.kmt em.lt{color:var(--r4)}.kmt em.wn{color:#2f6fd0}
 .kmt i{display:block;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.kmt i.bf{color:var(--ok);font-weight:700}.kmt i.bl{color:var(--r4);font-weight:700}.kmt.ps{opacity:.55}
+
+/* v47: one navy theme on every tab (no iOS black/grey mix) */
+:root{--bg:light-dark(#f3f5f9,#070d1a);--card:light-dark(#fff,#111a2e);--card2:light-dark(#eef2f8,#18233c);--ink:light-dark(#0c1730,#eef2fb);--mute:light-dark(#5b6782,#9aa6c0);--line:light-dark(#e3e8f1,#1f2b47);--tint:light-dark(#18489c,#7fb0ff);--planc:light-dark(#2a3858,#c9d6ee)}
+html,body{background:var(--bg)}
+.hx{background:light-dark(#0f2a5c,#0b1a3d)!important}
+.pt tbody th{background:var(--card)}
+#mapv,#v4pv{background:#0b1a3d}
+.grab,#fw::before{background:light-dark(#c9d1df,#2a3858)!important}
+.dki em{background:light-dark(#eef2f8,#1a2643)}.slc i{background:light-dark(#e3e8f1,#1a2643)}
 </style>
 </head>
 <body>
@@ -1373,10 +1382,7 @@ async function navTo(id,dir){qDet=false;oItem=id;qPanel='';qVal=null;wR='';wO=''
 const ITOP=90;function anchorItem(id,smooth){const sc=curScr(),nw=document.getElementById('it-'+sid(id));if(nw&&sc)sc.scrollTo({top:sc.scrollTop+nw.getBoundingClientRect().top-ITOP,behavior:smooth?'smooth':'instant'})}
 function goItem(id,dir=0){navTo(id,dir)}
 let lastSh=null,qDet=false,phFor=null,navDir=0;function itemRow(a,fx){const e=eff(a),u=U[sid(a.id)]||{},ck=checked(a),op=fx===true&&oItem===a.id,sh=op&&lastSh!==a.id;if(op)lastSh=a.id;const _x=0,col=RC[a.R],opts=[25,50,75,90,100].filter(p=>p>e.pct);
-  const nv=op&&navDir?(navDir>0?' navf':' navb'):'';if(op&&navDir)setTimeout(()=>navDir=0);return`<div class="it ${op?'op':''} ${sh&&!nv?'sh':''}${nv} ${ck?'ck':''}" id="it-${esc(sid(a.id))}" style="--c:${col}"><button class="ith" data-item="${esc(a.id)}">
-   <span class="ir">${ring(e.pct,11,e.st==='C'?'var(--ok)':'var(--navy2)')}<b>${e.pct}</b></span>
-   <span class="itx"><b>${actDot(a)}${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span>${avdTag(a)}${stalled(a)?`<em title="No progress for 14 days">${daysLate(a)}d late</em>`:late(a)?'Forecast '+dmy(a.ef>today()?a.ef:today()):'Due '+dmy(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · <i class="upd">Updated ${dsh(u.wd)}</i>`:''}${u.na===wDate&&!u.cons?' · <i class="nak">🔒 No access</i>':''}${u.cons?' · <i class="bk">⛔ '+esc(u.cons.split(' – ')[0])+'</i>':''}</small></span>
-   <span class="ist">${ck?WI.ok:op?'▴':'▾'}</span></button>
+  const nv=op&&navDir?(navDir>0?' navf':' navb'):'';if(op&&navDir)setTimeout(()=>navDir=0);return`<div class="it ${op?'op':''} ${sh&&!nv?'sh':''}${nv} ${ck?'ck':''}" id="it-${esc(sid(a.id))}" style="--c:${col}"><button class="itr acr" data-item="${esc(a.id)}"><span class="acn"><b>${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span> ${a.as||a.ps?dsh(a.as||a.ps)+' – ':''}${dsh(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · Updated ${dsh(u.wd)}`:''}${u.na===wDate&&!u.cons?' · 🔒 No access':''}${u.cons?' · ⛔ '+esc(u.cons.split(' – ')[0]):''}</small></span><span class="acv ${ck||e.st==='C'?'ok':stalled(a)||late(a)?'dn':''}"><b>${e.pct}%</b><small>${ck?'Checked':e.st==='C'?'Done':stalled(a)?daysLate(a)+'d late':late(a)?'late':'due '+dsh(a.pf)}</small></span></button>
   ${op?`<div class="itb">
    ${(r=>r.l?infoCard({ac:r.ac,pl:r.pl,ml:r.k==='dn'?'Delay':r.k==='up'?'Ahead':'Status',mv:r.k==='on'?'On plan':Math.abs(r.d)+' d',mc:r.k,ms:(r.v>=0?'+':'−')+Math.abs(Math.round(r.v))+' pts',st:a.as||a.ps,base:r.bf,fc:a.ef&&a.ef>today()?a.ef:today()}):'')(avd(a))}
    ${qPanel==='blk'?`<div class="ql">What's stopping it?</div><div class="chips2">${REASONS.map(r=>`<button data-qr="${esc(r)}" aria-pressed="${wR===r}">${esc(r)}</button>`).join('')}</div>
@@ -1744,7 +1750,7 @@ async function admTg(){$('#tgr').textContent='Connecting…';try{const r=await (
 let msAll=false;
 function milHTML(){const t=today(),K=accMs(),kn=new Set(K.map(m=>String(m.n).toLowerCase()));
  /* one swipeable set: Accel key milestones + planner dates, by date; opens at the next one */
- const R=[...K.map(m=>{const g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null;return{d:m.p,h:`<div data-accms="${esc(m.n)}" class="kmt${g<0?' ps':''}"><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em>${m.b?`<i>base ${dsh(m.b)}</i><i class="${bf>=0?'bf':'bl'}">${bf>=0?'+':''}${bf} d</i>`:''}</div>`}}),
+ const R=[...K.map(m=>{const g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null;return{d:m.p,h:`<div data-accms="${esc(m.n)}" class="kmt${g<0?' ps':''}"><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+'d to go':'passed'}</em>${m.b?`<i>base ${dsh(m.b)}</i><i class="${bf>=0?'bf':'bl'}">${bf>=0?'+':''}${bf} d</i>`:''}</div>`}}),
   ...milRows().filter(m=>!kn.has(String(m.nm).toLowerCase())).map(m=>({d:m.e,h:`<div class="kmt${m.st==='past'?' ps':''}"><small>${esc(String(m.nm).replace(/\s+inspection$/i,''))}</small><b>${dsh(m.a)}</b><em class="${m.st==='past'?'lt':m.st==='win'?'wn':''}">${m.chip}</em><i>${m.win?'to '+dsh(m.b):'one date'}</i></div>`}))].sort((x,y)=>x.d<y.d?-1:1);
  if(!R.length)return milHTML0();
  setTimeout(()=>{const k=document.querySelector('#s-dash .kms');if(!k||k.dataset.s)return;k.dataset.s=1;const f=k.querySelector('.kmt:not(.ps)');if(f)k.scrollLeft=f.offsetLeft-k.firstElementChild.offsetLeft},0);
@@ -1935,7 +1941,8 @@ function heroX(o){const f=v=>v.toFixed(2);
   ${o.prev?`</div>${o.next||''}</div><div class="hwd">${o.dots}</div></div>`:''}
   
   ${o.tcap?`<div class="hxtc">${o.tcap}</div>`:''}${o.tiles?`<div class="hxk">${o.tiles.map(([n,l,c,k])=>`<button class="${c||''}${k&&k===hxK?' on':''}" ${k?`data-hk="${k}"`:''}><b data-n="${n}">0</b><span>${l}</span></button>`).join('')}</div>${o.tlist||''}`:''}</div>`}
-let dWk=null;
+let dWk=null,gWk=null;/* one week for Dashboard, SRP and Sync (null = this week) */
+const gSet=w=>{gWk=w==null||w>=sWeek(cutMax())?null:+w};
 /* one week card for Dashboard, Site Walk and SRP: same look as the Site Walk chips */
 function dWkCard(){const c=dCurCut(),W=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>addD(c,-7*k)),bd=(Bc||B).dd;
  return`<div class="wwk dwkc"><div class="wwh"><span>Week</span><small>${dWk?'W'+sWeek(dWk)+' · '+dsh(dWk):'Live, with today\'s site walk'}</small></div><div class="wwc">${W.map((d,i)=>{const now=i===0,ok=now||!(d<bd)||!!PH[d]?.x,on=now?!dWk:dWk===d;if(!ok)return'';return`<button class="${on?'on':''}" data-dwk="${now?'':d}"><b>W${sWeek(d)}</b><small>${now?'Now':dsh(d)}</small></button>`}).join('')}</div></div>`}
@@ -1996,7 +2003,7 @@ function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}c
   ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg">'+'<button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r={...R6[0],p6:R6[0].wk},v=r.pl!=null?+act.toFixed(2)-+r.pl.toFixed(2):null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${lastWk!=null?`<div><small>Last week · ${dsh(pcut)}</small><b>${lastWk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:(q=>q?`Overall <b>${q.c.toFixed(2)}%</b> · plan ${q.p.toFixed(2)}%`:canAdmin?'Overall: re-import XER':'')((o=>o&&!dWk&&o.wk!=null?{...o,c:o.wk,v:o.wk-o.p}:o)(ovP(B.dd,dWk||today()))),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:null,tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
 ${dWkCard()}${apvBanner()}${milHTML()}${rptHTML(R6,AT)}${cxHTML()}${excHTML(exc.map(({a})=>a),bl,lt)}<div class="lac">${laHero(la)}</div>
   <footer class="pdft2">Build ${BUILD}</footer></div>`;if(q===2&&dH===sd.__h)return;sd.__h=dH;sd.innerHTML=dH;
-  if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
+  if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2);setTimeout(()=>{if(e.isConnected)e.textContent=v.toFixed(dc)},800)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
 }
 
 /* ---------- interactive charts ---------- */
@@ -2132,7 +2139,7 @@ function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW[
  <div class="slhint">Update the counts, then tap Save. That is W${w} done.</div>
  <div class="slsum" id="slSum"></div>
  <div class="dsrc ${sv?'ok':''}">${sv?`W${w} saved${sv.by?' by '+esc(sv.by):''} · ${new Date(sv.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:`W${w} not saved yet · showing ${from?'W'+from:'W75'} quantities. Change them, then Save.`}</div>
- <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} poles</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
+ <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} pole${z[1]>1?'s':''}</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
  <div class="slt" id="slTot"></div><div class="err" id="slErr"></div><button class="save" data-slsave>Save W${w}</button>
  ${SLM.id?`<button class="ghost" data-slxl>Download Excel · W${w}</button>`:''}
@@ -2687,7 +2694,7 @@ function renderSync(){
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Street lighting',d:SLW['W'+W0]?`Saved W${W0}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
    {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Site manpower',d:MPW['W'+W0]?`${mpTot(MPW['W'+W0].v)} pax · peak ${dsh(MPW['W'+W0].peak)}`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
    {n:4,a:'data-sgen',b:'Download',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Done ${dsh(ymd(new Date(gen.at)))}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',b:'Make',t:'Meeting slides',d:`${nd} of ${DKD.length} slides in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
+   {n:4,a:'data-dkopen',b:'Make',t:'Meeting slides',d:`Departments ${nd} of ${DKD.length} in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
@@ -2698,7 +2705,7 @@ function renderSync(){
   $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">${cur?'This week · W'+W0:'Past week · W'+W0}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div>
   <div class="syq">${done===S.length?'All done for W'+W0:lastS?'Last synced '+lastS:'Nothing synced yet for W'+W0}</div></div>
   ${apvBanner()}
-  ${!cur?`<button class="sybk" data-syw="${sWeek(cutMax())}">← Back to this week (W${sWeek(cutMax())})</button>`:''}
+  <div class="wwk sywk"><div class="wwh"><span>Week</span><small>${cur?'This week':'W'+W0+' · '+dsh(wkCut(W0))}</small></div><div class="wwc">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>sWeek(cutMax())-i).map(w=>`<button class="${w===W0?'on':''}" data-syw="${w}"><b>W${w}</b><small>${w===sWeek(cutMax())?'Now':dsh(wkCut(w))}</small></button>`).join('')}</div></div>
   <div class="zstp">${S.map(step).join('')}</div>
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
   <div class="exl syl symenu">${R('data-sypg="wk"',IX.list,'Past weeks','Check or fix an earlier week')}${R('data-sypg="setup"',IX.lock,'Setup files','Change the baseline or templates')}${R('data-sypg="adm"',IX.box,'Admin','Download, back up or reset')}</div>
@@ -2726,7 +2733,7 @@ function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
 function goTab(t){$('#tipb')?.remove();if(t==='srp'&&tab!=='srp')srpAnim=true;if(t!=='home')$('#fw')?.remove();const TO=['dash','home','srp','acc','sync'],dir=Math.sign(TO.indexOf(t)-TO.indexOf(tab));if(t!=='sync')syPg=null;tab=t;A=phA();window.__pull&&window.__pull();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['home','dash','sync','srp','acc'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==t));$('#s-room').classList.toggle('hide',t!=='home');
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
-  if(t==='home'){renderHome(true);lotJS().catch(()=>{});}if(t==='dash'){renderDash()}if(t==='sync')renderSync();if(t==='srp'){hSlide=null;renderSrp()}if(t==='acc')renderAcc();vib(6);moveTind();
+  if(t==='home'){renderHome(true);lotJS().catch(()=>{});}if(t==='dash'){const c=dCurCut();dWk=gWk==null?null:[1,2,3,4,5,6,7,8,9,10,11].map(k=>addD(c,-7*k)).find(x=>sWeek(x)===gWk)||null;renderDash()}if(t==='sync'){const w=gWk??sWeek(cutMax());sCut=wkCut(w);dkWk=w;slWk=w;renderSync()}if(t==='srp'){hSlide=gWk;renderSrp()}if(t==='acc')renderAcc();vib(6);moveTind();
   if(dir&&goTab.n++&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})}goTab.n=0;
 function moveTind(){tabDots();try{dRstShow()}catch(e){}const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
@@ -2861,7 +2868,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if(d.dkfmt){dkFmt=d.dkfmt;try{localStorage.setItem('dkFmt',dkFmt)}catch(e){}dkSheet(dkW());return}if('dkrsave' in d){if(Date.now()-(window.__gc||0)>700)dkSave();return}if('dkrx' in d){$('#dkr')?.remove();return}if(d.dkdes){dkDes=d.dkdes;dkSheet(dkW());return}if('v4pv' in d){v4Preview();return}if('v4x' in d){$('#v4pv')?.remove();return}if(d.isopen){issSheet(+d.isopen);return}if('isai' in d){issAI();return}if('isadd' in d){const v=issRead();v.rows.push({status:'Open'});issSheet(v.w);return}if(d.isdel!=null&&'isdel' in d){const v=issRead();v.rows.splice(+d.isdel,1);issSheet(v.w);return}if(d.issave){issSave(+d.issave);return}
   if('mpsave' in d){mpSave();return}if(d.mpxl){mpExcel(+d.mpxl);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else if(d.dkto==='mp')mpSheet(dkW());else{closeSheet();goTab('srp')}return}
   if('slsave' in d){slSave();return}
-  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}if('mphx' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>mpMaster(f.files[0]);f.click();return}
+  if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;gSet(w);syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}if('mphx' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>mpMaster(f.files[0]);f.click();return}
   if('dkgo' in d){if(dkDes==='v4')v4Go();else dkGo();return}
   if('slxl' in d){slExcel(slWk||sWeek(cutMax()));return}
   if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
@@ -2906,7 +2913,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('plgo' in d){const v=$('#plpin').value.trim();if(await pinOK(v)){try{localStorage.setItem('kt_pin',v);localStorage.setItem('kt_role','admin')}catch(e){}toast('Planner mode');setTimeout(()=>location.reload(),500)}else $('#plerr').textContent='Wrong PIN';return}
   if('logout' in d){if(!confirm('Log out from this phone?'))return;try{['kt_pin','kt_role','kt_name'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();return}
   if('drst' in d){dR='';dD='';hxK='';arSel=null;dnSel=null;flOpen.clear();renderDash(1);vib(6);return}
-  if('dwk' in d){dWk=d.dwk||null;renderDash(2);vib(5);return}
+  if('dwk' in d){dWk=d.dwk||null;gSet(dWk?sWeek(dWk):null);renderDash(2);vib(5);return}
   if('msall' in d){msAll=!msAll;renderDash(1);return}
   if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('msreset' in d){msSave(true);return}
   if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#apin').value.replace(/\D/g,''),r:$('#apr').value});return}
@@ -2931,7 +2938,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('aiclose' in d){aiClose();return}
   if(d.ask){ask(d.ask);return}
   if(t.id==='aiBtn'){aiOpen();return}
-  if(d.rt){if(oRoom===d.rt){oRoom=null;oItem=null;renderHome(false)}else startRoom(d.rt,false);return}
+  if(d.rt){if(oRoom===d.rt){oRoom=null;oItem=null}else{romp=ROOMS[d.rt][0];oRoom=d.rt;oItem=null;qPanel='';RMF=d.rt}renderHome(false);vib(6);return}
   if(d.rsame){const k=d.rsame,l=toCheck(k),old={};l.forEach(a=>old[sid(a.id)]=U[sid(a.id)]?{...U[sid(a.id)]}:null);let ok=0;
     for(const a of l)if(await saveMeta(a,{chk:Date.now(),wd:wDate,ev:wEv}))ok++;
     undo=async()=>{for(const [key,o] of Object.entries(old)){if(o){U[key]=o;db&&await db.doc('upd/'+key).set(o)}else{delete U[key];db&&await db.doc('upd/'+key).delete()}}rerender()};
@@ -3254,7 +3261,7 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
 let srpAnim=true;function settle(el){el.querySelectorAll('[data-n]').forEach(e=>e.textContent=(+e.dataset.n).toFixed(+(e.dataset.dec||0)));el.querySelectorAll('.v[data-d]').forEach(v=>v.setAttribute('stroke-dasharray',v.dataset.d));el.querySelectorAll('[data-w]').forEach(i=>{if(i.dataset.w&&/%$/.test(i.dataset.w))i.style.width=i.dataset.w})}
 let hSlide=null;
 function srpTrack(W0){const t=$('#s-srp .hwt');if(!t||!t.clientWidth)return;const sl=[...t.children],dots=[...document.querySelectorAll('#s-srp .hwd button')];const go=w=>sl.findIndex(e=>+e.dataset.w===w);let cur=-1,jmp=0;
-  const mark=()=>{if(!t.clientWidth)return;const i=Math.round(t.scrollLeft/(t.clientWidth||1));if(i===cur)return;if(cur>=0&&!jmp)hap('sel');cur=i;sl.forEach((e,k)=>e.classList.toggle('off',k!==i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));hSlide=+sl[i]?.dataset.w;document.querySelectorAll('#s-srp [data-srw]').forEach(b=>b.classList.toggle('on',+b.dataset.srw===hSlide));const sc=$('#s-srp .slcd');if(sc&&+sc.dataset.w!==hSlide)sc.outerHTML=slCard(hSlide);const pc=$('#s-srp .prc');if(pc&&+pc.dataset.w!==hSlide){pc.outerHTML=rptCard(hSlide);$('#s-srp .prc')?.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}};
+  const mark=()=>{if(!t.clientWidth)return;const i=Math.round(t.scrollLeft/(t.clientWidth||1));if(i===cur)return;if(cur>=0&&!jmp)hap('sel');cur=i;sl.forEach((e,k)=>e.classList.toggle('off',k!==i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));hSlide=+sl[i]?.dataset.w;if(tab==='srp'&&hSlide)gSet(hSlide);document.querySelectorAll('#s-srp [data-srw]').forEach(b=>b.classList.toggle('on',+b.dataset.srw===hSlide));const sc=$('#s-srp .slcd');if(sc&&+sc.dataset.w!==hSlide)sc.outerHTML=slCard(hSlide);const pc=$('#s-srp .prc');if(pc&&+pc.dataset.w!==hSlide){pc.outerHTML=rptCard(hSlide);$('#s-srp .prc')?.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}};
   const i0=Math.max(0,go(hSlide!=null&&go(hSlide)>=0?hSlide:W0));t.scrollLeft=i0*t.clientWidth;mark();t.addEventListener('scroll',mark,{passive:true});
   t.addEventListener('scrollend',()=>jmp=0);
   /* swipe anywhere on the hero to move one week (the track itself lets taps reach the bars) */
@@ -3449,7 +3456,7 @@ const actDot=a=>{try{const s=actStat(a);return s.k==='up'||s.k==='dn'?`<i class=
 /* Acceleration key milestones: date order, and one sheet with dates, variance and a leading indicator */
 const accMs=()=>[...(accPlan().ms||[])].filter(m=>m&&m.p).sort((a,b)=>a.p<b.p?-1:1);
 /* one source for key milestones: Accel tab and Dashboard show the same tiles */
-function kmTiles(){const t=today(),L=accMs();return L.length?`<div class="acm acmx">${L.map(m=>{const g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null;return`<div data-accms="${esc(m.n)}"${g<0?' class="ps"':''}><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em>${m.b?`<i>base ${dsh(m.b)}</i><i class="${bf>=0?'bf':'bl'}">${bf>=0?'+':''}${bf} d</i>`:''}</div>`}).join('')}</div>`:''}
+function kmTiles(){const t=today(),KO=['H2C','PFHO','PCO'],ko=m=>{const i=KO.indexOf(String(m.n).toUpperCase());return i<0?9:i},L=accMs().sort((a,b)=>ko(a)-ko(b)||(a.p<b.p?-1:1));return L.length?`<div class="acm acmx">${L.map(m=>{const g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null;return`<div data-accms="${esc(m.n)}"${g<0?' class="ps"':''}><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+'d to go':'passed'}</em>${m.b?`<i>base ${dsh(m.b)}</i><i class="${bf>=0?'bf':'bl'}">${bf>=0?'+':''}${bf} d</i>`:''}</div>`}).join('')}</div>`:''}
 function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=today(),L=accAll(),g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null,
  by=L.filter(a=>a.f&&a.f<=m.p),dn=by.filter(a=>accAc(a)>=100).length,bh=by.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length,
  nx=L.filter(a=>a.f&&a.f>=t&&a.f<=addD(t,14)),nxb=nx.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length;
