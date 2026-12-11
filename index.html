@@ -1042,6 +1042,21 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #app .dwkc,#app .srwk{margin:14px 16px 0}
 #s-srp .hwd{display:none!important}
 #app .wwk{box-shadow:none;border-radius:12px}
+
+/* v16: photo gallery */
+#gal{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#gal .sypn{padding-top:env(safe-area-inset-top);height:calc(44px + env(safe-area-inset-top))}#gal .sypn button{justify-self:end;font-weight:600}
+.galb{padding:4px 16px}.galseg{margin:10px 0 4px!important}
+.galh{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}.galh b{font-size:20px;font-weight:700}.galh span{font-size:13px;color:var(--mute)}
+.galg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.galt{display:block;text-align:left;border:0;padding:0;background:none;color:var(--ink);min-width:0}
+.galt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--card2)}
+.galt b{display:block;margin-top:5px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.galt small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galm{margin:16px 0 0;width:100%}
+#galv{position:fixed;inset:0;z-index:950;background:#000;display:flex;flex-direction:column}
+#galv img{flex:1;min-height:0;width:100%;object-fit:contain}
+.galvx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:1;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px}
+.galvc{padding:14px 16px max(16px,env(safe-area-inset-bottom));color:#fff}.galvc b{display:block;font-size:15px;font-weight:600}.galvc small{display:block;margin:2px 0 12px;font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -1301,7 +1316,7 @@ function renderHome(anim){$('#s-home')?.classList.toggle('noanim',!anim);setTime
   const mixc=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join(''),pt=Math.min(1,done/Math.max(1,tot)),allDone=tot>0&&done>=tot,[ws0,we0]=wkWin(),inW=a=>{const u=U[sid(a.id)],d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=ws0&&d<we0},WL=A.filter(a=>isOpen(a)||inW(a)),wDn=WL.filter(inW).length,wTot=WL.length,wAll=wTot>0&&wDn>=wTot;
   const hbg=`radial-gradient(120% 80% at 100% 0,${mixc('2a5cc4','2fbf7a',pt)} 0,transparent 55%),radial-gradient(80% 60% at 0 100%,${pt>.5?'rgba(94,240,168,.35)':'rgba(210,58,70,.45)'},transparent 60%),linear-gradient(165deg,${mixc('0f2a5c','0f6b45',pt)},${mixc('081631','06301f',pt)} 75%)`;
   let nS=0,nP=0;try{nS=sPendAll().length}catch(e){}try{nP=A.filter(pend).length}catch(e){}
-  $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-find aria-label="Find an activity, ahead or delay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
+  $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-gal aria-label="Photos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg></button><button class="hbtn hbp" data-find aria-label="Find an activity, ahead or delay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
    <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked · W${sWeek(we0)}</div></div></div>
    ${false?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
    <div class="hxb"><i class="b1" style="width:${wTot?Math.min(100,wDn/wTot*100):0}%"></i></div></div>
@@ -3293,6 +3308,27 @@ boot();setTimeout(moveTind,50);
  const ra=renderAcc;renderAcc=function(){const r=ra.apply(this,arguments);requestAnimationFrame(()=>placeSeg('#s-acc .accseg',true));return r};
  document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('.lasel select')){laN=+t.value;laMore=false;renderDash(1);vib(4)}});
  addEventListener('resize',()=>{placeSeg('#s-home .pfseg');placeSeg('#s-acc .accseg');placeSS(false)})})();
+
+/* photo gallery: every photo saved on an activity, newest first, by week; uses the stored photos as they are (no copies) */
+let galF='',galN=3;
+function galList(){const out=[],now=Date.now();for(const a of AA){const u=U[sid(a.id)];if(!u||!Array.isArray(u.ph))continue;const r=ROOMS[a.area]||[];
+  for(const id of u.ph){let t=/^[a-z0-9]{12,16}$/.test(id)?parseInt(id.slice(0,8),36):0;if(!(t>16e11&&t<now+864e5))t=u.pat||u.at||(u.wd?new Date(u.wd+'T12:00').getTime():0);
+   const d=ymd(new Date(t||now)),w=sWeek(addD(wkWin(d)[0],7));out.push({id,t,d,w,a,fl:r[0]||'',rm:r[1]||a.area||''})}}
+ return out.sort((x,y)=>y.t-x.t)}
+function galRender(){const el=$('#gal');if(!el)return;const L=galList(),F=L.filter(x=>!galF||x.fl===galF),W=[...new Set(F.map(x=>x.w))],sh=W.slice(0,galN);
+ const fls=[['','All'],...FLRS.map(r=>[r,({R3:'First',R4:'Ground',RF:'Roof'})[r]||FL[r]])];
+ el.innerHTML=`<div class="sypn"><span></span><b>Photos</b><button data-galx>Done</button></div><div class="galb"><div class="sseg2 galseg one">${segRow(fls,galF,'gfl')}</div>
+ ${F.length?sh.map(w=>{const P=F.filter(x=>x.w===w);return`<div class="galh"><b>W${w}</b><span>${P.length} photo${P.length>1?'s':''}</span></div><div class="galg">${P.map(x=>`<button class="galt" data-gpic="${esc(x.id)}"><img src="/_blob/${esc(x.id)}" alt="" loading="lazy" decoding="async"><b>${esc(x.rm)}</b><small>${esc(x.a.sn)}</small></button>`).join('')}</div>`}).join('')+(W.length>galN?`<button class="lamr galm" data-galm>Show older weeks</button>`:''):`<p class="dhint">No photos${galF?' on this floor':''} yet. Add one from an activity during the walk.</p>`}</div>`;
+ requestAnimationFrame(()=>placeSeg('#gal',true))}
+function galOpen(){$('#gal')?.remove();const el=document.createElement('div');el.id='gal';document.body.appendChild(el);galN=3;galRender();if(!RM.matches)el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'})}
+function galClose(){const el=$('#gal');if(!el)return;$('#galv')?.remove();if(RM.matches||!el.animate)return el.remove();el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>el.remove()}
+function galView(id){const x=galList().find(p=>p.id===id);if(!x)return;$('#galv')?.remove();const v=document.createElement('div');v.id='galv';
+ v.innerHTML=`<button class="galvx" data-gvx aria-label="Close">✕</button><img src="/_blob/${esc(id)}" alt="Site photo"><div class="galvc"><b>${esc(x.a.sn)}</b><small>${esc(FL[x.fl]||'')}${FL[x.fl]?' · ':''}${esc(x.rm)} · W${x.w} · ${dsh(x.d)}</small><button class="save" data-ggo="${esc(x.a.id)}">Go to activity</button></div>`;
+ document.body.appendChild(v);if(!RM.matches)v.animate([{opacity:0},{opacity:1}],{duration:200})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gal],[data-galx],[data-gfl],[data-gpic],[data-gvx],[data-ggo],[data-galm]');if(!b)return;const d=b.dataset;
+ if('gal' in d){galOpen();vib(4)}else if('galx' in d)galClose();else if('gfl' in d){galF=d.gfl;galN=3;galRender();vib(4)}else if('galm' in d){galN+=3;galRender()}
+ else if(d.gpic)galView(d.gpic);else if('gvx' in d)$('#galv')?.remove();else if(d.ggo){const id=d.ggo;$('#galv')?.remove();$('#gal')?.remove();openSheet(id)}
+ e.stopPropagation()},true);
 </script>
 </body>
 </html>
