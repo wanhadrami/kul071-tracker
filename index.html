@@ -1062,6 +1062,15 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .asd{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}.asd.up{background:var(--ok)}.asd.dn{background:var(--r4)}
 .ast{display:flex;flex-direction:column;gap:1px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:var(--card2)}.ast b{font-size:14px;font-weight:600}.ast small{font-size:12px;color:var(--mute)}
 .ast.up b,.ast.done b{color:var(--ok)}.ast.dn b{color:var(--r4)}
+
+/* v18: Acceleration milestones */
+.acmg{cursor:pointer}.acmc{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.acmt{font-weight:700;fill:var(--ink)}
+.acml{margin-left:auto;display:flex;gap:6px;align-items:center}.acml button{border:0;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--ink);font:600 11px var(--font)}
+.acnote{margin:2px 20px 0;font-size:11px;color:var(--mute)}
+.acmx>div[data-accms]{cursor:pointer}
+.hxms{border:0;text-align:right;color:inherit;font:inherit}.hxms b{font-size:20px!important}
+.msg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.msg>div{padding:10px 12px;border-radius:10px;background:var(--card2)}.msg small{display:block;font-size:12px;color:var(--mute)}.msg b{font-size:16px;font-weight:600}.msg b.dn,.msl b.dn{color:var(--r4)}.msg b.up{color:var(--ok)}
+.msl{border-radius:10px;background:var(--card2);overflow:hidden;margin-bottom:12px}.msl>div{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-top:.5px solid var(--line)}.msl>div:first-child{border-top:0}.msl b{min-width:52px;font-size:15px;font-weight:600}.msl span{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1480,12 +1489,12 @@ const accDisc=()=>[...new Set(accAll().map(a=>a.d).filter(Boolean))].sort();
 const accFl=s=>/first/i.test(s.fl||'')?'FF':'GF';
 const accTone=(ac,pl)=>ac>=100?'ok':ac-pl>=-.5?'up':'dn';
 const accPts=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
-function accCurve(){const L=accAll(),ms=accPlan().ms||[],s0=L.reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),f0=[...L.map(a=>a.f),...ms.map(m=>m.p)].reduce((m,d)=>d&&d>m?d:m,''),t=today();if(!f0)return''; /* runs to the last milestone */
+function accCurve(){const L=accAll(),ms=accPlan().ms||[],s0=L.reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),f0=[...L.map(a=>a.f),today()].reduce((m,d)=>d&&d>m?d:m,''),t=today();if(!f0)return''; /* runs to the last planned finish: after that the plan is 100% and a flat line says nothing */
  const pts=[];for(let d=addD(s0,-7);d<=addD(f0,7);d=addD(d,7))pts.push(d);const W=340,H=150,x=d=>12+(W-24)*accN(pts[0],d)/accN(pts[0],pts[pts.length-1]),y=v=>H-18-(H-30)*v/100;
  const pl=pts.map(d=>`${x(d).toFixed(1)},${y(accAgg(L,d).pl).toFixed(1)}`).join(' '),aD=pts.filter(d=>d<=t).concat(t>pts[0]&&t<=pts[pts.length-1]?[t]:[]),ac=aD.map(d=>`${x(d).toFixed(1)},${y(accAgg(L,d).ac).toFixed(1)}`).join(' ');
  const tx=t>=pts[0]&&t<=pts[pts.length-1]?x(t):null,mo=[...new Set(pts.map(d=>d.slice(0,7)))].map(m=>{const d=m+'-01'>pts[0]?m+'-01':pts[0];return`<text x="${x(d).toFixed(1)}" y="${H-3}" class="acx">${new Date(d+'T00:00').toLocaleDateString('en-GB',{month:'short'})}</text>`}).join('');
- return`<svg viewBox="0 0 ${W} ${H}" class="accv" role="img" aria-label="Plan and actual progress over time">${[0,50,100].map(v=>`<line x1="12" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" class="acg"/><text x="${W-12}" y="${v?y(v)+11:y(v)-3}" class="acx" text-anchor="end">${v}%</text>`).join('')}${tx!=null?`<line x1="${tx}" x2="${tx}" y1="8" y2="${H-18}" class="act"/>`:''}${ms.filter(m=>m.p>=pts[0]&&m.p<=pts[pts.length-1]).map(m=>`<line x1="${x(m.p).toFixed(1)}" x2="${x(m.p).toFixed(1)}" y1="14" y2="${H-18}" class="acmk"/><text x="${x(m.p).toFixed(1)}" y="11" class="acx" text-anchor="middle">${esc(m.n)}</text>`).join('')}<polyline points="${pl}" class="acp"/>${ac?`<polyline points="${ac}" class="aca"/>`:''}${mo}</svg>
- <div class="acl"><span><i class="p"></i>Plan (R1)</span><span><i class="a"></i>Actual</span>${tx!=null?'<span><i class="t"></i>Today</span>':''}</div>`}
+ return`<svg viewBox="0 0 ${W} ${H}" class="accv" role="img" aria-label="Plan and actual progress over time">${[0,50,100].map(v=>`<line x1="12" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" class="acg"/><text x="${W-12}" y="${v?y(v)+11:y(v)-3}" class="acx" text-anchor="end">${v}%</text>`).join('')}${tx!=null?`<line x1="${tx}" x2="${tx}" y1="8" y2="${H-18}" class="act"/>`:''}${accMs().filter(m=>m.p>=pts[0]&&m.p<=pts[pts.length-1]).map(m=>`<g class="acmg" data-accms="${esc(m.n)}"><rect x="${(x(m.p)-16).toFixed(1)}" y="0" width="32" height="${H-18}" fill="transparent"/><line x1="${x(m.p).toFixed(1)}" x2="${x(m.p).toFixed(1)}" y1="14" y2="${H-18}" class="acmk"/><circle cx="${x(m.p).toFixed(1)}" cy="${y(100).toFixed(1)}" r="3.5" class="acmc"/><text x="${x(m.p).toFixed(1)}" y="11" class="acx acmt" text-anchor="middle">${esc(m.n)}</text></g>`).join('')}<polyline points="${pl}" class="acp"/>${ac?`<polyline points="${ac}" class="aca"/>`:''}${mo}</svg>
+ <div class="acl"><span><i class="p"></i>Plan (R1)</span><span><i class="a"></i>Actual</span>${tx!=null?'<span><i class="t"></i>Today</span>':''}${(()=>{const l=accMs().filter(m=>m.p>pts[pts.length-1]);return l.length?`<span class="acml">Later: ${l.map(m=>`<button data-accms="${esc(m.n)}">${esc(m.n)} ${dsh(m.p)}</button>`).join('')}</span>`:''})()}</div><div class="acnote">Plan reaches 100% on ${dsh(L.reduce((m,a)=>a.f>m?a.f:m,''))}, the last planned finish.</div>`}
 /* one section-row component, shared by Acceleration and Site Walk */
 function secHead(o){const w=x=>Math.max(0,Math.min(100,+x||0)).toFixed(1);return`<span class="acsn">${o.n}</span><span class="acst"><b>${o.t}</b><small>${o.sub}</small><span class="acb"><i style="width:${w(o.ac)}%"></i>${o.pl!=null?`<em style="left:${w(o.pl)}%"></em>`:''}</span></span><span class="acv ${o.tn||''}"><b>${o.v}</b><small>${o.vs}</small></span>`}
 function renderAcc(){const P=accPlan(),t=today(),L=accAll(),O=accAgg(L,t),v=O.ac-O.pl,ms=P.ms||[],nea=ms.find(m=>/nea/i.test(m.n));
@@ -1496,10 +1505,10 @@ function renderAcc(){const P=accPlan(),t=today(),L=accAll(),O=accAgg(L,t),v=O.ac
  const secs=P.sec.map(s=>{const l=s.a.map(a=>({...a,sec:s})),f=l.filter(keep);if(!f.length)return'';const g=accAgg(l,t),op=accO[s.n]||accF.bh||accF.d,tn=accTone(g.ac,g.pl);
   return`<div class="acs${op?' op':''}"><button class="ach" data-accsec="${esc(s.n)}">${secHead({n:esc(s.n),t:esc(s.s),sub:`${accFl(s)==='FF'?'First floor':'Ground floor'} · ${g.n.c}/${l.length} done · finish ${dsh(g.f)}`,ac:g.ac,pl:g.pl,tn:t<P.r1?'':tn,v:g.ac.toFixed(1)+'%',vs:t<P.r1?'actual':'plan '+g.pl.toFixed(1)+'%'})}</button>${op?`<div class="acrs">${f.map(row).join('')}</div>`:''}</div>`}).join('');
  const pre=t<P.r1,dR1=accN(t,P.r1);
- const lab=`<div class="hst">${pre?`<div><small>R1 starts</small><b>${dsh(P.r1)} · ${dR1} d</b></div>`:`<div><small>Plan today</small><b>${O.pl.toFixed(1)}%</b></div><div><small>${v>=0?'Ahead':'Behind'}</small><b class="${v>=0?'up':'dn'}">${accPts(v)} pts</b></div>`}<div><small>Work done</small><b>${Math.round(O.ea)} / ${O.w} d</b></div><div><small>Started</small><b>${O.n.c+O.n.p}/${L.length} · ${O.n.c} done</b></div>${nea?`<div><small>NEA · ${dsh(nea.p)}</small><b>${accN(t,nea.p)} d to go</b></div>`:''}</div>`;
- $('#s-acc').innerHTML=heroX({eye:`ROMP 3 & 4 · ${esc(P.rev||'')}`,title:'Acceleration',btn:'<button class="hbtn hbp" data-accx aria-label="Export Excel">XLS</button>',st:{cls:'idle',txt:pre?`R1 starts ${dsh(P.r1)}`:(lastU?`Updated ${new Date(lastU).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'Tap an activity to update')},val:O.ac,label:lab,mark:pre?null:O.pl})+`
+ const lab=`<div class="hst">${pre?`<div><small>R1 starts</small><b>${dsh(P.r1)} · ${dR1} d</b></div>`:`<div><small>Plan today</small><b>${O.pl.toFixed(1)}%</b></div><div><small>${v>=0?'Ahead':'Behind'}</small><b class="${v>=0?'up':'dn'}">${accPts(v)} pts</b></div>`}<div><small>Work done</small><b>${Math.round(O.ea)} / ${O.w} d</b></div><div><small>Started</small><b>${O.n.c+O.n.p}/${L.length} · ${O.n.c} done</b></div></div>`;
+ $('#s-acc').innerHTML=heroX({eye:`ROMP 3 & 4 · ${esc(P.rev||'')}`,title:'Acceleration',btn:'<button class="hbtn hbp" data-accx aria-label="Export Excel">XLS</button>',st:{cls:'idle',txt:pre?`R1 starts ${dsh(P.r1)}`:(lastU?`Updated ${new Date(lastU).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'Tap an activity to update')},val:O.ac,label:lab,mark:pre?null:O.pl,box:(()=>{const m=accMs().find(m=>m.p>=t);return m?`<button class="hxc hxms" data-accms="${esc(m.n)}"><small>Next milestone</small><b>${esc(m.n)}</b><span>${dsh(m.p)} · ${accN(t,m.p)} d</span></button>`:''})()})+`
   <div class="sec"><h2>Key milestones</h2></div>
-  <div class="acm acmx">${ms.map(m=>{const g=accN(t,m.p),bf=accN(m.p,m.b);return`<div><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em><i>base ${dsh(m.b)}</i><i class="bf">+${bf} d</i></div>`}).join('')}</div>
+  <div class="acm acmx">${accMs().map(m=>{const g=accN(t,m.p),bf=accN(m.p,m.b);return`<div data-accms="${esc(m.n)}"><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em><i>base ${dsh(m.b)}</i><i class="bf">+${bf} d</i></div>`}).join('')}</div>
   <div class="sec"><h2>Plan vs actual</h2></div><div class="acc1">${accCurve()}</div>
   <div class="sec"><h2>Sections</h2><button class="acbh" data-accbh aria-pressed="${accF.bh}">Behind only</button></div>
   <div class="sseg2 accseg${disc.length>2?' st':''}">${segRow([['','All'],['GF','Ground'],['FF','First']],accF.fl,'accfl')}${segRow([['','All'],...disc.map(x=>[x,esc(x)])],accF.d,'accd')}</div>
@@ -1832,7 +1841,7 @@ function laHero(la){const risk=la.filter(riskA).length,sh=laMore?la:la.slice(0,5
 function heroX(o){const f=v=>v.toFixed(2);
  return`<div class="hx"><div class="hxg"></div><div class="hrow"><div><div class="hello">${o.eye}</div><div class="proj">${o.title}</div></div>${o.btn}</div>
   ${o.st?`<div class="hxs ${o.st.cls}"><i></i><span>${o.st.txt}</span></div>`:''}
-  ${o.prev?`<div class="hwk"><div class="hwt">${o.prev.join('')}<div class="hws cur" data-w="${o.curW}">${o.curTag||''}`:''}<div class="hxm"><div><div class="hxv"><b data-n="${f(o.val)}" data-dec="2">0</b><em>%</em></div><div class="hxl">${o.label}</div></div>${o.chip?`<div class="hxc ${o.chip.d<0?'dn':''}"><small>${o.chip.lab}</small><b>${f(o.chip.v)}%</b><span>${o.chip.d>=0?'▲ +':'▼ '}${f(o.chip.d)}%</span></div>`:''}</div>
+  ${o.prev?`<div class="hwk"><div class="hwt">${o.prev.join('')}<div class="hws cur" data-w="${o.curW}">${o.curTag||''}`:''}<div class="hxm"><div><div class="hxv"><b data-n="${f(o.val)}" data-dec="2">0</b><em>%</em></div><div class="hxl">${o.label}</div></div>${o.box||''}${o.chip?`<div class="hxc ${o.chip.d<0?'dn':''}"><small>${o.chip.lab}</small><b>${f(o.chip.v)}%</b><span>${o.chip.d>=0?'▲ +':'▼ '}${f(o.chip.d)}%</span></div>`:''}</div>
   ${o.curve?`<div class="hxcv"><svg id="hxcs"></svg><div class="hxlg"><span><i class="p"></i>Baseline</span><span><i class="a"></i>Actual</span><span><i class="f"></i>Forecast</span></div>${o.la||''}</div>`:''}<div class="hxb"${o.curve?' hidden':''}><i class="b1" style="width:${Math.min(100,o.val)}%"></i>${o.bar2!=null?`<i class="b2" style="left:${Math.min(100,o.val)}%;width:${Math.max(0,Math.min(100,o.bar2)-Math.min(100,o.val))}%"></i>`:''}${o.mark!=null?`<u style="left:${Math.min(100,o.mark)}%" title="Plan"></u>`:''}</div>${o.curX||''}
   ${o.prev?`</div>${o.next||''}</div><div class="hwd">${o.dots}</div></div>`:''}
   
@@ -3344,6 +3353,17 @@ function actStat(a){const e=eff(a),t=today(),u=U[sid(a.id)],src=e.src==='site'?`
  const k=v>=5?'up':v<=-5?'dn':'ok',lab=k==='up'?`Ahead ${Math.max(1,dd)} day${Math.abs(dd)>1?'s':''}`:k==='dn'?`Behind ${Math.max(1,-dd)} day${Math.abs(dd)>1?'s':''}`:'On track';
  return{k,t:`${lab} · ${e.pct}% done, plan ${Math.round(pl)}%`,src}}
 const actDot=a=>{try{const s=actStat(a);return s.k==='up'||s.k==='dn'?`<i class="asd ${s.k}" title="${s.k==='up'?'Ahead':'Behind'}"></i>`:''}catch(e){return''}};
+
+/* Acceleration key milestones: date order, and one sheet with dates, variance and a leading indicator */
+const accMs=()=>[...(accPlan().ms||[])].filter(m=>m&&m.p).sort((a,b)=>a.p<b.p?-1:1);
+function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=today(),L=accAll(),g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null,
+ by=L.filter(a=>a.f&&a.f<=m.p),dn=by.filter(a=>accAc(a)>=100).length,bh=by.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length,
+ nx=L.filter(a=>a.f&&a.f>=t&&a.f<=addD(t,14)),nxb=nx.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length;
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(m.n)}</h3><div class="sub">Key milestone · ${esc(accPlan().rev||'')}</div>
+ <div class="msg"><div><small>Forecast</small><b>${dmy(m.p)}</b></div><div><small>Baseline</small><b>${m.b?dmy(m.b):'–'}</b></div><div><small>Variance</small><b class="${bf!=null&&bf<0?'dn':'up'}">${bf==null?'–':bf===0?'On baseline':Math.abs(bf)+' d '+(bf>0?'early':'late')}</b></div><div><small>${g>=0?'To go':'Passed'}</small><b>${Math.abs(g)} d</b></div></div>
+ <div class="lb">Leading indicator</div><div class="msl"><div><b>${dn} of ${by.length}</b><span>activities planned before ${esc(m.n)} are done</span></div><div><b class="${bh?'dn':'up'}">${bh}</b><span>of them behind plan today</span></div><div><b>${nx.length}</b><span>due in the next 14 days${nxb?`, ${nxb} behind`:''}</span></div></div>
+ <button class="ghost" data-cancelsheet>Done</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-accms]');if(!b)return;e.stopPropagation();accMsSheet(b.dataset.accms)},true);
 </script>
 </body>
 </html>
