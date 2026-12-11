@@ -7,7 +7,7 @@ const H=()=>({'x-pin':pin||'','x-edit':window.__EDIT||'','x-user':encodeURICompo
 async function api(url,opt={}){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),opt.to||15e3);let r;
  try{r=await fetch(url,{...opt,signal:ac.signal,headers:{...(opt.headers||{}),...H(),...(opt.xh||{})}})}catch(e){throw{code:'offline'}}finally{clearTimeout(tm)}
  if(r.status===401){if(opt.bg)throw{code:'unavailable',message:'PIN'};LS.set('kt_pin','');location.reload();throw{code:'revoked'}}
- if(!r.ok){const m=await r.text().catch(()=>'');throw{code:r.status>=500||r.status===408||r.status===429?'unavailable':'invalid_argument',message:m||'Not allowed'}}return r}
+ if(!r.ok){const m=await r.text().catch(()=>'');throw{code:r.status===409?'stale':r.status>=500||r.status===408||r.status===429?'unavailable':'invalid_argument',message:m||'Not allowed'}}return r}
 async function gate(){if(name&&(pin!==null))return;
  let open=false,openRole='';try{const r=await fetch('/api/whoami',{headers:{'x-pin':''}});if(r.ok){open=true;openRole=(await r.json()).role}}catch(e){}
  if(open){role=openRole||'team';name=name&&name!=='Site team'?name:(role==='admin'?'Planner':'Site team');pin='';LS.set('kt_name',name);LS.set('kt_pin','');LS.set('kt_role',role);return}
@@ -47,10 +47,10 @@ async function send(o){if(!navigator.onLine)throw{code:'offline'};const x={bg:1,
 /* refused updates are never deleted: kept in kt_qf until retried */
 let F=[];try{F=JSON.parse(LS.get('kt_qf')||'[]')}catch(e){}const saveF=()=>{LS.set('kt_qf',JSON.stringify(F));window.dispatchEvent(new CustomEvent('kqf',{detail:F.length}))};
 window.__qfRetry=()=>{Q.push(...F.map(o=>{delete o.err;return o}));F=[];saveF();saveQ();return flush()};window.__qf=()=>F;
-let fl=null;function flush(){return fl||(fl=(async()=>{let dropped=0;if(navigator.onLine)await flushPhotos();while(Q.length){const o=Q[0];try{await send(o)}catch(e){if(netErr(e)||e?.code==='unavailable')break;dropped++;o.err=e?.message||'refused';F.push(o);saveF()}Q.shift();saveQ()}if(dropped)window.dispatchEvent(new CustomEvent('kqdrop',{detail:dropped}))})().finally(()=>fl=null))}
+let fl=null;function flush(){return fl||(fl=(async()=>{let dropped=0,stale=0;if(navigator.onLine)await flushPhotos();while(Q.length){const o=Q[0];try{await send(o)}catch(e){if(netErr(e)||e?.code==='unavailable')break;if(e?.code==='stale'){o.stale=e.message;stale++;Q.shift();saveQ();continue}dropped++;o.err=e?.message||'refused';F.push(o);saveF()}Q.shift();saveQ()}if(dropped)window.dispatchEvent(new CustomEvent('kqdrop',{detail:dropped}));if(stale)window.dispatchEvent(new CustomEvent('kqstale',{detail:stale}))})().finally(()=>fl=null))}
 /* phone first: the update is stored before any network call. Wait max 3 s so a refusal can still show on screen. */
 async function write(o){if(window.__EDIT)o.e=window.__EDIT;Q=Q.filter(x=>x.p!==o.p);const solo=!Q.length&&navigator.onLine;Q.push(o);saveQ();
- if(!solo){flush();return}await Promise.race([flush(),new Promise(r=>setTimeout(r,3e3))]);const i=F.indexOf(o);if(i>=0){F.splice(i,1);saveF();throw{code:'invalid_argument',message:o.err}}}
+ if(!solo){flush();return}await Promise.race([flush(),new Promise(r=>setTimeout(r,3e3))]);if(o.stale)throw{code:'invalid_argument',message:o.stale==='week mismatch'?'Wrong week – reopen and save again':'Newer data on the server – reopen and save again'};const i=F.indexOf(o);if(i>=0){F.splice(i,1);saveF();throw{code:'invalid_argument',message:o.err}}}
 addEventListener('online',()=>pull());try{navigator.storage?.persist?.()}catch(e){}setTimeout(saveF,0);ph('getAllKeys').then(k=>{if(k.length)window.__lp=1}).catch(()=>{});setInterval(()=>{if(Q.length||window.__lp)flush().then(()=>{if(!Q.length)pull()})},20000);setTimeout(saveQ,0);
 let timer=null;const startPoll=()=>{if(!timer){timer=1;if(Object.keys(cache).length)setTimeout(fire,0);pull()}};
 
