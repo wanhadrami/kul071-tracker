@@ -984,6 +984,23 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #s-home .rmb .it{border:0!important;border-radius:0!important;margin:0!important;background:none!important;border-bottom:1px solid var(--line)!important;opacity:1}
 #s-home .rmb>div:last-child .it{border-bottom:0!important}
 #s-home .rmb .it.ck:not(.op){opacity:.55}
+
+/* v11 Site Walk: compact iOS segmented pickers, fixed-height hero */
+#s-home .swl{display:none}
+#s-home .phz,#s-home .sw{margin:12px 16px 0!important;padding:2px!important;border-radius:9px!important;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24))!important;box-shadow:none!important}
+#s-home .phz button,#s-home .sw button{height:34px!important;border-radius:7px!important;font-size:13px!important;font-weight:600!important;color:var(--ink)!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;padding:0 4px!important;line-height:1}
+#s-home .phz button small,#s-home .sw small{display:inline!important;margin:0!important;font-size:12px!important;font-weight:500!important;color:var(--mute)!important;opacity:1!important}
+#s-home .phz button.on,#s-home .phz.cx button.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+#s-home .sw>i{top:2px!important;bottom:2px!important;left:2px!important;width:calc((100% - 4px)/3)!important;border-radius:7px!important;background:var(--card)!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);transition:transform .3s var(--ease)!important}
+#s-home .sw button[aria-pressed=true]{color:var(--ink)!important}
+#s-home .sw .fli,#s-home .sw .flck{display:none!important}
+#s-home .sw .flt{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+#s-home .sw .fl{font-size:13px}
+#s-home .sw button.fdone small{color:var(--ok)!important}
+#s-home .hx .hxs{white-space:nowrap;overflow:hidden}
+#s-home .hx .hxs span,#s-home .hx .hxl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#s-home .hx .hxm>div:first-child{min-width:0}
+#s-home .wwh small{min-height:1.2em}
 </style>
 </head>
 <body>
@@ -1246,7 +1263,7 @@ function renderHome(anim){$('#s-home')?.classList.toggle('noanim',!anim);setTime
   $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-find aria-label="Find an activity, ahead or delay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
    <div class="hxs ${hs.c}">${hs.c==='run'?WM:'<i></i>'}<span>${hs.t}</span></div>
    <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked · W${sWeek(we0)}${new Date(today()+'T00:00').getDay()===3?` · W${sWeek(cutMax())} closed, report today`:''}</div></div><div class="hxc wpc"><small>${wDate===today()?'Today':dmy(wDate)}</small><b>${Object.keys(U).filter(inWalk).length}</b><span>${wAll?'week done ✓':(wTot-wDn)+' left'}</span></div></div>
-   ${allDone&&wkWin(wDate)[0]===wkWin(today())[0]?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
+   ${false?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
    <div class="hxb"><i class="b1" style="width:${pc}%"></i></div></div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
   <div class="wwk"><div class="wwh"><span>Walk week</span><small>${wDate===today()?'':'saves as '+dsh(wDate)}</small></div><div class="wwc"><label class="wwd" aria-label="Pick a date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="wDate" value="${wDate}" max="${today()}"></label>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const s0=addD(wkWin(today())[0],-7*i);return`<button class="${s0===ws0?'on':''}" data-wwk="${s0}"><b>W${sWeek(addD(s0,7))}</b><small>${i?dsh(s0):'This week'}</small></button>`}).join('')}</div></div>
