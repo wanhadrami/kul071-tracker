@@ -2176,7 +2176,7 @@ function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],d
   <details class="mpd"><summary>All days</summary><div class="mpw"><table class="mpt"><tr><th></th>${days.map(d=>`<th class="${d===pk?'pk':''}">${wd(d)}<small>${d.slice(8)}</small></th>`).join('')}</tr>
   ${MPC.map(([k,l])=>`<tr><td>${l}</td>${days.map(d=>`<td class="${d===pk?'pk':WN[d]?.[k]?'wn':''}">${d===pk?(v?.[k]??''):(D[d]?.[k]??'')}</td>`).join('')}</tr>`).join('')}
   <tr class="tt"><td>Total</td>${days.map(d=>`<td class="${d===pk?'pk':''}">${d===pk?mpTot(v||{}):D[d]?mpTot(D[d]):''}</td>`).join('')}</tr></table></div></details>
-  <button class="save" data-mpsave>Save W${w}</button>`:`<div class="mpe">${mpT?`That chat has no headcount posts between ${dsh(days[0])} and ${dsh(days[6])}. Export the chat again after the week ends.`:`Manpower for W${w} is not saved yet. Upload the chat to read each day's headcount.`}</div>`}`;
+  <button class="save" data-mpsave>Save W${w}</button>`:mpT?`<div class="mpe">${mpT?`That chat has no headcount posts between ${dsh(days[0])} and ${dsh(days[6])}. Export the chat again after the week ends.`:`Manpower for W${w} is not saved yet. Upload the chat to read each day's headcount.`}</div>`:''}`;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');
  if(pk&&!mpT)mpT={w,D,wn:WN,pk,v:{...v}};
  $('#sheet').oninput=e=>{if(e.target.matches('.mpi')&&mpT){mpT.v[e.target.dataset.mpk]=+e.target.value||0;$('#mpTt').textContent=mpTot(mpT.v)}};
@@ -2626,8 +2626,8 @@ function renderSync(){
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
-   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Import this week into P6',d:nP6?`Download, then in P6: File › Import › Spreadsheet · ${nP6} update${nP6>1?'s':''}${held?` · ${held} held for next week`:''}`:'Nothing new to import',ok:p6Ok,wed:1},
-   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Import P6 update into the app',d:xerOk?`Imported · data date ${dsh(B.dd)}`:`Export the XER from P6, then upload it here · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
+   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Import this week into P6',d:nP6?`Download, then import it in P6 · ${nP6} update${nP6>1?'s':''}${held?` · ${held} held for next week`:''}`:'Nothing new to import',ok:p6Ok,wed:1},
+   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Import P6 update into the app',d:xerOk?`Imported · data date ${dsh(B.dd)}`:`Upload the XER from P6 · last ${dsh(B.dd)}`,ok:xerOk,wed:1},
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Save street lighting',d:SLW['W'+W0]?`Saved for W${W0}`:`Enter footing, pole and cable counts`,ok:!!SLW['W'+W0]},
    {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Add site manpower',d:MPW['W'+W0]?`Peak ${dsh(MPW['W'+W0].peak)} · ${mpTot(MPW['W'+W0].v)} pax`:'Upload the EHS WhatsApp chat',ok:!!MPW['W'+W0]},
    {n:4,a:'data-sgen',b:'Download',t:'Get the SRP report for the client',d:nS?`Review ${nS} suggestion${nS>1?'s':''} in SRP first`:gen?`Downloaded ${dsh(ymd(new Date(gen.at)))}`:'Download the Excel, then send it',ok:!!gen&&!nS,wed:1},
