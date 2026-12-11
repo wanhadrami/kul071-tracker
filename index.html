@@ -1134,13 +1134,15 @@ body{font-family:var(--font);letter-spacing:-.1px}
 /* tidy pass: no date split over two lines, milestone tiles read left, SRP undo sits beside the week tag */
 .acst small .nw{white-space:nowrap}
 .kmt,.kmt b,.kmt small,.kmt em,.kmt i{text-align:left}
+#s-acc .acleg{justify-content:flex-end}
 #s-srp .srwk .srst{display:flex;align-items:center;gap:8px}#s-srp .srwk .hwr2{position:static!important;margin:0!important;padding:4px 10px!important;border-radius:99px;background:color-mix(in srgb,var(--r4,#d33) 12%,transparent);color:var(--r4,#c62828);font-size:12px!important;font-weight:700;min-height:0!important}
 /* Site Walk hero: % beside the count, a slightly thicker bar */
 #s-home .hxv{display:flex;align-items:baseline}#s-home .swpc{align-self:center;font-style:normal;margin-left:10px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#cfe0ff;font-size:13px;font-weight:700;line-height:1.3}
 #s-home .hxb{height:10px!important}
 /* Site Walk: Build/Cx + floor picker stays at the top while the route scrolls */
-#s-home>.pfseg{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;transition:box-shadow .2s}
-#s-home>.pfseg.stuck{box-shadow:0 calc(-10px - env(safe-area-inset-top,0px)) 0 16px var(--bg,#f2f2f7),0 6px 16px rgba(15,30,60,.10)}
+#s-home>.pfseg,#s-dash .dwkc,#s-acc>.accseg{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;transition:box-shadow .2s}
+#s-acc>.accseg{background:var(--card,#fff)}
+#s-home>.pfseg.stuck,#s-dash .dwkc.stuck,#s-acc>.accseg.stuck{box-shadow:0 calc(-10px - env(safe-area-inset-top,0px)) 0 16px var(--bg,#f2f2f7),0 6px 16px rgba(15,30,60,.10)}
 
 /* v37: Dashboard key milestones swipe like the week card */
 .kms{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:4px}.kms::-webkit-scrollbar{display:none}
@@ -1960,7 +1962,7 @@ function dRstShow(){let b=$('#dRst');const on=tab==='dash'&&!!(dR||dD||hxK||arSe
 const LOTCHK='{"v":"5.7.4","fr":60,"ip":0,"op":48,"w":100,"h":100,"layers":[{"ty":4,"ind":1,"ip":0,"op":48,"st":0,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[50,50,0]},"a":{"a":0,"k":[50,50,0]},"s":{"a":1,"k":[{"t":0,"s":[55,55,100],"o":{"x":[0.3],"y":[0]},"i":{"x":[0.5],"y":[1.7]}},{"t":24,"s":[100,100,100]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"c":false,"v":[[27,52],[43,68],[74,35]],"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]]}}},{"ty":"tm","s":{"a":0,"k":0},"e":{"a":1,"k":[{"t":4,"s":[0],"o":{"x":[0.4],"y":[0]},"i":{"x":[0.2],"y":[1]}},{"t":30,"s":[100]}]},"o":{"a":0,"k":0},"m":1},{"ty":"st","c":{"a":0,"k":[0.024,0.188,0.122,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":11},"lc":2,"lj":2},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]}]}';
 function lotJS(){return lotJS.p||(lotJS.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js';s.onload=res;s.onerror=()=>{lotJS.p=null;rej()};document.head.appendChild(s)}))}
 function lot(el){if(!el||RM.matches)return;lotJS().then(()=>{if(!el.isConnected)return;try{el.textContent='';el.classList.add('lt');window.lottie.loadAnimation({container:el,renderer:'svg',loop:false,autoplay:true,animationData:JSON.parse(LOTCHK)})}catch(e){el.textContent='✓'}},()=>{})}
-let dashAnimEnd=0,dashT=0;function dashRefresh(){clearTimeout(dashT);const w=dashAnimEnd-Date.now();if(w>0){dashT=setTimeout(dashRefresh,w);return}renderDash(2)}
+let dashAnimEnd=0,dashT=0;function dashRefresh(){clearTimeout(dashT);const w=dashAnimEnd-Date.now();dashT=setTimeout(()=>{if(dashAnimEnd-Date.now()>0)return dashRefresh();if(tab==='dash')renderDash(2)},Math.max(w,300))}
 /* past weeks: the dashboard reads that week's own XER (Sync › P6 weeks); the loaded P6 stays as it is */
 const XW={};let xwBusy=null,Bc=null;
 function renderDash(q){const pd=dWk&&dWk<B.dd?dWk:null;
@@ -1988,10 +1990,10 @@ function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}c
   const areaRows=floors.map(r=>{const lf=L.filter(a=>a.R===r);return`<tr class="grp"><th colspan="8">${FL[r]} · ${RN[r]}</th></tr>`+ORDER[r].map(k=>{const l=lf.filter(a=>a.area===k);return l.length?line(ROOMS[k][1],l,'arow" data-room="'+esc(k)):''}).join('')+line('Subtotal',lf,'sub')}).join('')+line('Total',L,'tot');
   const exc=[...bl.map(a=>({a,b:1})),...lt.filter(a=>!blk(a)).map(a=>({a,b:0}))].sort((x,y)=>(y.b-x.b)||(daysLate(y.a)-daysLate(x.a)));
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+laN-1).sort((x,y)=>x.pf<y.pf?-1:1);
-  $('#s-dash').innerHTML=`<div class="pd2">
+  const dH=`<div class="pd2">
   ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg">'+'<button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r={...R6[0],p6:R6[0].wk},v=r.pl!=null?+act.toFixed(2)-+r.pl.toFixed(2):null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${lastWk!=null?`<div><small>Last week · ${dsh(pcut)}</small><b>${lastWk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:(q=>q?`Overall <b>${q.c.toFixed(2)}%</b> · plan ${q.p.toFixed(2)}%`:canAdmin?'Overall: re-import XER':'')((o=>o&&!dWk&&o.wk!=null?{...o,c:o.wk,v:o.wk-o.p}:o)(ovP(B.dd,dWk||today()))),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:null,tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
 ${dWkCard()}${apvBanner()}${milHTML()}${rptHTML(R6,AT)}${cxHTML()}${excHTML(exc.map(({a})=>a),bl,lt)}<div class="lac">${laHero(la)}</div>
-  <footer class="pdft2">Build ${BUILD}</footer></div>`;
+  <footer class="pdft2">Build ${BUILD}</footer></div>`;if(q===2&&dH===sd.__h)return;sd.__h=dH;sd.innerHTML=dH;
   if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
 }
 
@@ -3459,7 +3461,7 @@ boot();setTimeout(moveTind,50);
 }
 
 /* mark the Site Walk picker as stuck so it gets its cover and shadow */
-(()=>{const h=document.getElementById('s-home');if(!h)return;let r=0;h.addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const g=h.querySelector(':scope>.pfseg');if(!g)return;const top=parseFloat(getComputedStyle(g).top)||0;g.classList.toggle('stuck',g.getBoundingClientRect().top-h.getBoundingClientRect().top<=top+1&&h.scrollTop>0)})},{passive:true})})();
+[['s-home',':scope>.pfseg'],['s-dash','.dwkc'],['s-acc',':scope>.accseg']].forEach(([id,sel])=>{const h=document.getElementById(id);if(!h)return;let r=0;h.addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const g=h.querySelector(sel);if(!g)return;const top=parseFloat(getComputedStyle(g).top)||0;g.classList.toggle('stuck',g.getBoundingClientRect().top-h.getBoundingClientRect().top<=top+1&&h.scrollTop>0)})},{passive:true})});
 </script>
 </body>
 </html>
