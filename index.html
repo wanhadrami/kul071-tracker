@@ -1135,6 +1135,9 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .acst small .nw{white-space:nowrap}
 .kmt,.kmt b,.kmt small,.kmt em,.kmt i{text-align:left}
 #s-srp .hws.cur>.hwe.hwr2{right:20px}
+/* Site Walk hero: % beside the count, a slightly thicker bar */
+#s-home .hxv{display:flex;align-items:baseline}#s-home .swpc{align-self:center;font-style:normal;margin-left:10px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#cfe0ff;font-size:13px;font-weight:700;line-height:1.3}
+#s-home .hxb{height:10px!important}
 
 /* v37: Dashboard key milestones swipe like the week card */
 .kms{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:4px}.kms::-webkit-scrollbar{display:none}
@@ -1404,7 +1407,7 @@ function renderHome(anim){$('#s-home')?.classList.toggle('noanim',!anim);setTime
   const hbg=`radial-gradient(120% 80% at 100% 0,${mixc('2a5cc4','2fbf7a',pt)} 0,transparent 55%),radial-gradient(80% 60% at 0 100%,${pt>.5?'rgba(94,240,168,.35)':'rgba(210,58,70,.45)'},transparent 60%),linear-gradient(165deg,${mixc('0f2a5c','0f6b45',pt)},${mixc('081631','06301f',pt)} 75%)`;
   let nS=0,nP=0;try{nS=sPendAll().length}catch(e){}try{nP=A.filter(pend).length}catch(e){}
   $('#s-home').innerHTML=`<div class="hx hxw${allDone?' alld':''}" style="background:${hbg}"><div class="hxg"></div><div class="hrow"><div><div class="hello">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="proj">Site Walk</div></div><div style="display:flex;gap:8px"><button class="hbtn hbp" data-gal aria-label="Photos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg></button><button class="hbtn hbp" data-find aria-label="Find an activity, ahead or delay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="hbtn hbi" data-help aria-label="How it works">i</button></div></div>
-   <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em></div><div class="hxl">checked · W${sWeek(we0)}</div></div></div>
+   <div class="hxm"><div><div class="hxv"><b data-n="${wDn}">${anim?0:wDn}</b><em>/ ${wTot}</em><i class="swpc">${wTot?Math.round(wDn/wTot*100):0}%</i></div><div class="hxl">${wTot-wDn>0?(wTot-wDn)+' left to check':'All checked'} · W${sWeek(we0)}</div></div></div>
    ${false?`<div class="hxr"><div class="ok"><small>Walk</small><b>✓ Done</b><span>${tot} checked</span></div><button data-tab="srp" class="${nS?'go':'ok'}"><small>SRP</small><b>${nS?'Ready':'✓ Up to date'}</b><span>${nS?nS+' to review ›':'nothing new'}</span></button><button data-tab="sync" class="${nP?'go':'ok'}"><small>P6</small><b>${nP?'Ready':'✓ Matches'}</b><span>${nP?nP+' to export ›':'nothing to send'}</span></button></div>`:''}
    <div class="hxb"><i class="b1" style="width:${wTot?Math.min(100,wDn/wTot*100):0}%"></i></div></div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}
