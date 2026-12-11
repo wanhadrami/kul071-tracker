@@ -1131,6 +1131,14 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #app .stp .acsn{display:none!important}
 #app .stp .rmh.ach,#app .stp .acs>.ach{grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;padding:12px 14px!important}
 #app .stp .acst b{font-size:15px}.stp .acst small{font-size:12px}
+
+/* v37: Dashboard key milestones swipe like the week card */
+.kms{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:4px}.kms::-webkit-scrollbar{display:none}
+.kmt{flex:0 0 calc((100% - 18px)/4);min-width:0;scroll-snap-align:start;padding:9px 8px;border-radius:14px;background:var(--card2);cursor:default}.kmt[data-accms]{cursor:pointer}
+.kmt small{display:block;min-height:2.5em;font-size:11px;font-weight:700;line-height:1.25;color:var(--mute)}
+.kmt b{display:block;font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
+.kmt em{display:block;font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}.kmt em.lt{color:var(--r4)}.kmt em.wn{color:#2f6fd0}
+.kmt i{display:block;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}.kmt i.bf{color:var(--ok);font-weight:700}.kmt i.bl{color:var(--r4);font-weight:700}.kmt.ps{opacity:.55}
 </style>
 </head>
 <body>
@@ -1720,9 +1728,13 @@ async function admBk(k,x){try{if(k==='rm'){if(!confirm(`Delete backup ${x.slice(
  if(v)window.__EDIT=v;const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
 async function admTg(){$('#tgr').textContent='Connecting…';try{const r=await (await API('/api/tg?setup=1')).json();$('#tgr').textContent=r.ok?(r.chat?'Connected. Send /start to your bot to test.':'Webhook set. Now send /start to your bot to get your chat id (step 4).'):'Not connected: '+(r.why||'')}catch(e){$('#tgr').textContent='Not connected: '+(e.message||'')}}
 let msAll=false;
-function milHTML(){const k=kmTiles();if(k){const M0=milRows(),eM=canAdmin?'<button class="msed" data-msed>Edit</button>':'';
-  return`<section class="blk kmd"><div class="bh"><h2>Key milestones</h2><span>ROMP 3 &amp; 4</span></div>${k}${M0.length?`<div class="kmsub"><div class="kmsh"><b>Inspections &amp; other dates</b>${eM}</div>${msAll?`<ul class="mls">${M0.map(m=>`<li><b>${esc(m.nm)}</b><small>${m.win?dsh(m.a)+' – '+dsh(m.b):dsh(m.a)}</small><em class="${m.st==='past'?'lt':m.st==='win'?'wn':''}">${m.chip}</em></li>`).join('')}</ul>`:''}<button class="msall" data-msall>${msAll?'Hide dates':'Show '+M0.length+' dates'}</button></div>`:''}</section>`}
- return milHTML0()}
+function milHTML(){const t=today(),K=accMs(),kn=new Set(K.map(m=>String(m.n).toLowerCase()));
+ /* one swipeable set: Accel key milestones + planner dates, by date; opens at the next one */
+ const R=[...K.map(m=>{const g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null;return{d:m.p,h:`<div data-accms="${esc(m.n)}" class="kmt${g<0?' ps':''}"><small>${esc(m.n)}</small><b>${dsh(m.p)}</b><em>${g>=0?g+' d to go':'passed'}</em>${m.b?`<i>base ${dsh(m.b)}</i><i class="${bf>=0?'bf':'bl'}">${bf>=0?'+':''}${bf} d</i>`:''}</div>`}}),
+  ...milRows().filter(m=>!kn.has(String(m.nm).toLowerCase())).map(m=>({d:m.e,h:`<div class="kmt${m.st==='past'?' ps':''}"><small>${esc(m.nm)}</small><b>${dsh(m.a)}</b><em class="${m.st==='past'?'lt':m.st==='win'?'wn':''}">${m.chip}</em><i>${m.win?'to '+dsh(m.b):'one date'}</i></div>`}))].sort((x,y)=>x.d<y.d?-1:1);
+ if(!R.length)return milHTML0();
+ setTimeout(()=>{const k=document.querySelector('#s-dash .kms');if(!k||k.dataset.s)return;k.dataset.s=1;const f=k.querySelector('.kmt:not(.ps)');if(f)k.scrollLeft=f.offsetLeft-k.firstElementChild.offsetLeft},0);
+ return`<section class="blk kmd"><div class="bh"><h2>Key milestones</h2>${canAdmin?'<button class="msed" data-msed>Edit</button>':`<span>${R.length} dates · swipe</span>`}</div><div class="kms">${R.map(r=>r.h).join('')}</div></section>`}
 function milHTML0(){const M0=milRows(),up=M0.filter(m=>m.st!=='past'),M=msAll?M0:(up.length?up:M0).slice(0,3);
  return`<section class="blk"><div class="bh"><h2>Milestones ${tip('Romp 3 & 4 milestones set by the planner. Window = inspection can happen between the two dates. Days count to the date or to the end of the window.')}</h2>${canAdmin?'<button class="msed" data-msed>Edit</button>':'<span>Romp 3 &amp; 4</span>'}</div>
  <ul class="mls">${M.map(m=>`<li><b>${esc(m.nm)}</b><small>${m.win?dsh(m.a)+' – '+dsh(m.b):dsh(m.a)}</small><em class="${m.st==='past'?'lt':m.st==='win'?'wn':''}">${m.chip}</em></li>`).join('')}</ul>${M0.length>3?`<button class="msall" data-msall>${msAll?'Show next 3':'Show all '+M0.length}</button>`:''}</section>`}
