@@ -1,5 +1,5 @@
 /* KUL071 offline: app opens without signal. Data writes wait in shim.js queue. */
-const V='kul071-v39',CORE=['/','/index.html','/shim.js?v=12','/baseline.json','/b1.json','/pmx-logo.png','/pmx-logo-dark.png','/manifest.webmanifest','/apple-touch-icon.png','/icon-192.png'];
+const V='kul071-v40',CORE=['/','/index.html','/shim.js?v=12','/baseline.json','/b1.json','/pmx-logo.png','/pmx-logo-dark.png','/manifest.webmanifest','/apple-touch-icon.png','/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const lp=id=>new Promise(res=>{const o=indexedDB.open('kt',1);o.onupgradeneeded=()=>o.result.createObjectStore('ph');o.onsuccess=()=>{const q=o.result.transaction('ph').objectStore('ph').get(id);q.onsuccess=()=>res(q.result?new Response(q.result.blob,{headers:{'content-type':q.result.blob.type||'image/jpeg'}}):new Response('',{status:404}));q.onerror=()=>res(new Response('',{status:404}))};o.onerror=()=>res(new Response('',{status:404}))});

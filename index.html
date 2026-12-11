@@ -1138,6 +1138,9 @@ body{font-family:var(--font);letter-spacing:-.1px}
 /* Site Walk hero: % beside the count, a slightly thicker bar */
 #s-home .hxv{display:flex;align-items:baseline}#s-home .swpc{align-self:center;font-style:normal;margin-left:10px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#cfe0ff;font-size:13px;font-weight:700;line-height:1.3}
 #s-home .hxb{height:10px!important}
+/* Site Walk: Build/Cx + floor picker stays at the top while the route scrolls */
+#s-home>.pfseg{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;transition:box-shadow .2s}
+#s-home>.pfseg.stuck{box-shadow:0 calc(-10px - env(safe-area-inset-top,0px)) 0 16px var(--bg,#f2f2f7),0 6px 16px rgba(15,30,60,.10)}
 
 /* v37: Dashboard key milestones swipe like the week card */
 .kms{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:4px}.kms::-webkit-scrollbar{display:none}
@@ -3454,6 +3457,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-accms]');i
 /* boot last: every helper above lives in the same block and is ready */
 boot();setTimeout(moveTind,50);
 }
+
+/* mark the Site Walk picker as stuck so it gets its cover and shadow */
+(()=>{const h=document.getElementById('s-home');if(!h)return;let r=0;h.addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const g=h.querySelector(':scope>.pfseg');if(!g)return;const top=parseFloat(getComputedStyle(g).top)||0;g.classList.toggle('stuck',g.getBoundingClientRect().top-h.getBoundingClientRect().top<=top+1&&h.scrollTop>0)})},{passive:true})})();
 </script>
 </body>
 </html>
