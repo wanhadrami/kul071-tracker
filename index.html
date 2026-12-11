@@ -1057,6 +1057,11 @@ body{font-family:var(--font);letter-spacing:-.1px}
 #galv img{flex:1;min-height:0;width:100%;object-fit:contain}
 .galvx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:1;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px}
 .galvc{padding:14px 16px max(16px,env(safe-area-inset-bottom));color:#fff}.galvc b{display:block;font-size:15px;font-weight:600}.galvc small{display:block;margin:2px 0 12px;font-size:12px;opacity:.7}
+
+/* v17: activity status */
+.asd{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}.asd.up{background:var(--ok)}.asd.dn{background:var(--r4)}
+.ast{display:flex;flex-direction:column;gap:1px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:var(--card2)}.ast b{font-size:14px;font-weight:600}.ast small{font-size:12px;color:var(--mute)}
+.ast.up b,.ast.done b{color:var(--ok)}.ast.dn b{color:var(--r4)}
 </style>
 </head>
 <body>
@@ -1279,7 +1284,7 @@ function goItem(id,dir=0){navTo(id,dir)}
 let lastSh=null,qDet=false,phFor=null,navDir=0;function itemRow(a,fx){const e=eff(a),u=U[sid(a.id)]||{},ck=checked(a),op=fx===true&&oItem===a.id,sh=op&&lastSh!==a.id;if(op)lastSh=a.id;const _x=0,col=RC[a.R],opts=[25,50,75,90,100].filter(p=>p>e.pct);
   const nv=op&&navDir?(navDir>0?' navf':' navb'):'';if(op&&navDir)setTimeout(()=>navDir=0);return`<div class="it ${op?'op':''} ${sh&&!nv?'sh':''}${nv} ${ck?'ck':''}" id="it-${esc(sid(a.id))}" style="--c:${col}"><button class="ith" data-item="${esc(a.id)}">
    <span class="ir">${ring(e.pct,11,e.st==='C'?'var(--ok)':'var(--navy2)')}<b>${e.pct}</b></span>
-   <span class="itx"><b>${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span>${avdTag(a)}${stalled(a)?`<em title="No progress for 14 days">${daysLate(a)}d late</em>`:late(a)?'Forecast '+dmy(a.ef>today()?a.ef:today()):'Due '+dmy(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · <i class="upd">Updated ${dsh(u.wd)}</i>`:''}${u.na===wDate&&!u.cons?' · <i class="nak">🔒 No access</i>':''}${u.cons?' · <i class="bk">⛔ '+esc(u.cons.split(' – ')[0])+'</i>':''}</small></span>
+   <span class="itx"><b>${actDot(a)}${esc(a.sn)}</b><small><span class="dtag ${a.D==='MECH'?'m':a.D==='FIRE'?'f':''}">${a.D}</span>${avdTag(a)}${stalled(a)?`<em title="No progress for 14 days">${daysLate(a)}d late</em>`:late(a)?'Forecast '+dmy(a.ef>today()?a.ef:today()):'Due '+dmy(a.pf)}${u.wd&&u.wd!==wDate&&!ck?` · <i class="upd">Updated ${dsh(u.wd)}</i>`:''}${u.na===wDate&&!u.cons?' · <i class="nak">🔒 No access</i>':''}${u.cons?' · <i class="bk">⛔ '+esc(u.cons.split(' – ')[0])+'</i>':''}</small></span>
    <span class="ist">${ck?WI.ok:op?'▴':'▾'}</span></button>
   ${op?`<div class="itb">
    ${(r=>r.l?infoCard({ac:r.ac,pl:r.pl,ml:r.k==='dn'?'Delay':r.k==='up'?'Ahead':'Status',mv:r.k==='on'?'On plan':Math.abs(r.d)+' d',mc:r.k,ms:(r.v>=0?'+':'−')+Math.abs(Math.round(r.v))+' pts',st:a.as||a.ps,base:r.bf,fc:a.ef&&a.ef>today()?a.ef:today()}):'')(avd(a))}
@@ -1401,7 +1406,7 @@ function closeSheet(){window.__gc=Date.now();$('#sheet').classList.remove('on');
 function dialSVG(p,col){const r=92,c=2*Math.PI*r,ang=(p/100)*2*Math.PI-Math.PI/2,kx=115+r*Math.cos(ang),ky=115+r*Math.sin(ang);
   return`<svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="${r}" fill="none" stroke="var(--soft)" stroke-width="20"/><circle cx="115" cy="115" r="${r}" fill="none" stroke="${col}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 115 115)"/><circle class="knob" cx="${kx}" cy="${ky}" r="15" fill="#fff" stroke="${col}" stroke-width="5"/></svg>`}
 function drawSheet(){const f=F,a=f.a,ro=canWrite?'':'disabled',col=f.pct===100?'var(--ok)':RC[a.R];
-  $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(a.sn)}</h3><div class="sub">${esc(a.id)} · ${RN[a.R]} ${esc(a.rm)} · plan ${dsh(a.ps)}–${dmy(a.pf)} · P6 ${a.pct}%</div>
+  $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(a.sn)}</h3><div class="sub">${esc(a.id)} · ${RN[a.R]} ${esc(a.rm)} · plan ${dsh(a.ps)}–${dmy(a.pf)} · P6 ${a.pct}%</div>${(()=>{try{const s=actStat(a);return`<div class="ast ${s.k}"><b>${s.t}</b><small>updated ${esc(s.src)}</small></div>`}catch(e){return''}})()}
   <div class="dial" id="dial" style="--c:${col}">${dialSVG(f.pct,col)}<div class="mid"><b id="dv">${f.pct}%</b><span id="ds">${STN[f.st]}</span></div></div>
   <div class="dhint">${canWrite?'Drag the ring or tap a value':'View only'}</div>
   <div class="qp">${[25,50,75,90,100].filter(p=>p>f.pct||p===100).map(p=>`<button data-pct="${p}" class="${p===100?'dn':''}" aria-pressed="${f.pct===p}" ${ro}>${p===100?'Done':p+'%'}</button>`).join('')}</div>
@@ -3329,6 +3334,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gal],[data
  if('gal' in d){galOpen();vib(4)}else if('galx' in d)galClose();else if('gfl' in d){galF=d.gfl;galN=3;galRender();vib(4)}else if('galm' in d){galN+=3;galRender()}
  else if(d.gpic)galView(d.gpic);else if('gvx' in d)$('#galv')?.remove();else if(d.ggo){const id=d.ggo;$('#galv')?.remove();$('#gal')?.remove();openSheet(id)}
  e.stopPropagation()},true);
+
+/* one status per activity: actual % (latest of Site Walk or P6) against plan % today from its P6 planned dates (straight line, start to finish) */
+function actStat(a){const e=eff(a),t=today(),u=U[sid(a.id)],src=e.src==='site'?`Site Walk ${u&&u.wd?dsh(u.wd):''}`.trim():`P6 ${dsh(B.dd)}`;
+ if(e.st==='C'||e.pct>=100)return{k:'done',t:`Done${e.af?' on '+dsh(e.af):''}`,src};
+ if(!a.ps||!a.pf)return{k:'nodate',t:`${e.pct}% done · no planned dates in P6`,src};
+ const pl=planAt(a,dn(t)),dur=Math.max(1,dn(a.pf)-dn(a.ps)),v=e.pct-pl,dd=Math.round(v/100*dur);
+ if(t<a.ps&&e.pct===0)return{k:'ok',t:`Starts ${dsh(a.ps)}`,src};
+ const k=v>=5?'up':v<=-5?'dn':'ok',lab=k==='up'?`Ahead ${Math.max(1,dd)} day${Math.abs(dd)>1?'s':''}`:k==='dn'?`Behind ${Math.max(1,-dd)} day${Math.abs(dd)>1?'s':''}`:'On track';
+ return{k,t:`${lab} · ${e.pct}% done, plan ${Math.round(pl)}%`,src}}
+const actDot=a=>{try{const s=actStat(a);return s.k==='up'||s.k==='dn'?`<i class="asd ${s.k}" title="${s.k==='up'?'Ahead':'Behind'}"></i>`:''}catch(e){return''}};
 </script>
 </body>
 </html>
