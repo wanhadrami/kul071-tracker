@@ -1,6 +1,7 @@
 import {getStore} from '@netlify/blobs';import {auth,deny,elev} from './_auth.mjs';import {notifyDraft,notifyAuto,chk} from './tg.mjs';const ADMIN_ONLY=['base/','xerw/','xlog/','p6sum/','p6h/','cfg/'],HIDDEN=['cfg/users','tg/'];
 export default async req=>{const A=await auth(req);if(!A)return deny();const r=A.r;const st=getStore({name:'kul071',consistency:'strong'});const u=new URL(req.url);
  if(req.method==='GET'){const gp=u.searchParams.get('path');// one weekly XER (big, so not in the full sync)
+  if(gp&&/^upd\/[A-Za-z0-9_\-.~:@+]+$/.test(gp)){const d=await st.get(gp,{type:'json'});return Response.json({d:d??null})}// one record, for the save check
   if(gp){if(!/^xerw\/\d{4}-\d\d-\d\d$/.test(gp)||r!=='admin')return new Response('admin only',{status:403});return Response.json(await st.get(gp,{type:'json'}))}
   const {blobs}=await st.list();const out={};await Promise.all(blobs.filter(b=>!HIDDEN.some(h=>b.key.startsWith(h))&&!b.key.startsWith('xerw/')).map(async b=>{out[b.key]=await st.get(b.key,{type:'json'})}));return Response.json(out)}
  const path=req.method==='DELETE'?u.searchParams.get('path'):(await req.clone().json()).path;
