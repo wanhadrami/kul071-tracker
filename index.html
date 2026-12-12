@@ -1220,18 +1220,18 @@ html,body{background:var(--bg)}
 .slsv.tick{animation:svpop .45s cubic-bezier(.3,1.6,.5,1);background:#1a9a52!important;color:#fff!important}
 /* meeting slides sections */
 .dkst{margin:6px 0 4px!important}#app .dkst>.acs,.dkst>.acs{margin-left:42px!important}
-.dks .dksh{display:grid;grid-template-columns:1fr auto;align-items:center}
-.dks .ach{grid-template-columns:minmax(0,1fr) auto 14px!important;padding:12px 6px 12px 14px!important;gap:8px!important}
-.dks .acst small{white-space:normal;line-height:1.35}
+.dkx .dksh{display:grid;grid-template-columns:1fr auto;align-items:center}
+.dkx .ach{grid-template-columns:minmax(0,1fr) auto 14px!important;padding:12px 6px 12px 14px!important;gap:8px!important}
+.dkx .acst small{white-space:normal;line-height:1.35}
 .dkpl{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .dkpl.ok{background:color-mix(in srgb,#1a9a52 15%,transparent);color:light-dark(#11733c,#7fe0a6)}
 .dkpl.no{background:color-mix(in srgb,#d23a46 14%,transparent);color:light-dark(#b0212f,#ff9aa3)}
 .dkcv{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;justify-self:center}
-.dks.op .dkcv{transform:rotate(45deg)}
+.dkx.op .dkcv{transform:rotate(45deg)}
 .dkin{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}.dkin input{position:absolute;opacity:0;pointer-events:none}
 .dkin i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;color:transparent}
 .dkin i svg{width:14px;height:14px}.dkin input:checked+i{background:var(--tint);box-shadow:none;color:#fff}.dkin input:disabled+i{opacity:.4}
-.dks:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.dkx:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
 .dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}
 .dkp6{margin-top:8px}.dkp6 textarea{width:100%;box-sizing:border-box}
 </style>
@@ -3611,7 +3611,7 @@ function walkFrac(){const[s0,e0]=wkWin(today()),inW=u=>{const d=u&&(u.wd||(u.pat
 function stDk(w){try{if(w<75||w>sWeek(cutMax()))return null;const P=DKS.map(([id])=>dkSt(id,w).s),D=DKD.map((l,i)=>!!(DKF[`W${w}_d${i}`]||(i===4&&ISS['W'+w]?.rows?.length)));return(P.filter(x=>x==='ok'||x==='part').length+D.filter(Boolean).length)/(P.length+D.length)}catch(e){return null}}
 function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};let n=0;
  const ck=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
- const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs dks${dkO[key]?' op':''}${ok?' done':''}" data-step="${n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
+ const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs dkx${dkO[key]?' op':''}${ok?' done':''}" data-step="${n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
  const inc=(id,on,dis,l)=>`<label class="dkin" aria-label="Put ${esc(l)} in the slides"><input type="checkbox" data-dk="${id}" ${on?'checked':''} ${dis?'disabled':''}><i>${ck}</i></label>`;
  const pmx=DKS.map(([id])=>{const st=dkSt(id,w),ok=st.s==='ok'||st.s==='part',go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'',l=lab[id]||id;
   const body=(go?`<div class="dkbt"><button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button></div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
@@ -3621,7 +3621,7 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
   const body=`<div class="dkbt">${i===4?`<button class="dkgo" data-isopen="${w}">Write</button>`:''}<label class="dkgo">${f?'Replace':'Upload'}<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden></label>${f?`<button class="dkgo wn" data-dkdrm="${i}">Remove</button>`:''}</div>`;
   return sec('d'+i,ok,esc(l),t,ok?(f?'Received':'Written'):'Missing',inc('d'+i,ok,!ok,l),body)}).join('');
  return`<div class="dkh">PMX slides</div><div class="acl2 stepl dkst">${pmx}</div><div class="dkh">Other departments</div><div class="acl2 stepl dkst">${dep}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dksec]');if(!b)return;e.stopPropagation();const k=b.dataset.dksec,c=b.closest('.dks');dkO[k]=!dkO[k];c.classList.toggle('op',dkO[k]);vib(4)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dksec]');if(!b)return;e.stopPropagation();const k=b.dataset.dksec,c=b.closest('.dkx');dkO[k]=!dkO[k];c.classList.toggle('op',dkO[k]);vib(4)},true);
 /* ---- undo pop-up after a save ---- */
 async function kvUndo(path,old,put,name){try{if(old)await db.doc(path).set(old);else await db.doc(path).delete();put(old);if($('#sheet').classList.contains('on')){if(path.startsWith('slw/')&&$('#svBtn[data-slsave]'))slSheet(+path.slice(5));if(path.startsWith('mpw/')&&$('[data-mpsave]')){mpT=null;mpSheet(+path.slice(5))}}if(tab==='sync')renderSync();toast(`${name} put back as before`)}catch(e){toast('Not undone – try again')}}
 /* ---- saved tick: short check-mark when Save worked ---- */
