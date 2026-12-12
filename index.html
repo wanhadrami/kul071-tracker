@@ -2751,7 +2751,7 @@ function renderSync(){
    cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Send to P6',d:nP6?`${nP6} update${nP6>1?'s':''} for P6${held?` · ${held} held`:''}`:'Nothing new',ok:p6Ok,wed:1},
    cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load P6 update',d:xerOk?`Data date ${dsh(B.dd)}`:'Latest XER from P6',ok:xerOk,wed:1},
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'Edit':'Save',t:'Street lighting',d:SLW['W'+W0]?`Saved W${W0}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
-   {n:3,a:`data-mpopen="${W0}"`,b:'Upload',t:'Site manpower',d:MPW['W'+W0]?`${mpTot(MPW['W'+W0].v)} pax · peak ${dsh(MPW['W'+W0].peak)}`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
+   {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Upload',t:'Site manpower',d:MPW['W'+W0]?`${mpTot(MPW['W'+W0].v)} pax · peak ${dsh(MPW['W'+W0].peak)}`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
    {n:4,a:'data-sgen',b:'Download',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Done ${dsh(ymd(new Date(gen.at)))}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
    {n:4,a:'data-dkopen',b:'Make',t:'Meeting slides',d:`Departments ${nd} of ${DKD.length} in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
