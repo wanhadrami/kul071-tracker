@@ -3548,13 +3548,6 @@ function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=tod
  <div class="lb">Leading indicator</div><div class="msl"><div><b>${dn} of ${by.length}</b><span>activities planned before ${esc(m.n)} are done</span></div><div><b class="${bh?'dn':'up'}">${bh}</b><span>of them behind plan today</span></div><div><b>${nx.length}</b><span>due in the next 14 days${nxb?`, ${nxb} behind`:''}</span></div></div>
  `;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-accms]');if(!b)return;e.stopPropagation();accMsSheet(b.dataset.accms)},true);
-/* boot last: every helper above lives in the same block and is ready */
-boot();setTimeout(moveTind,50);
-}
-
-/* mark the Site Walk picker as stuck so it gets its cover and shadow */
-[['s-home',':scope>.pfseg'],['s-dash','.dwkc'],['s-acc',':scope>.accseg']].forEach(([id,sel])=>{const h=document.getElementById(id);if(!h)return;let r=0;h.addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const g=h.querySelector(sel);if(!g)return;const top=parseFloat(getComputedStyle(g).top)||0;g.classList.toggle('stuck',g.getBoundingClientRect().top-h.getBoundingClientRect().top<=top+1&&h.scrollTop>0)})},{passive:true})});
-
 /* ---- week chip status (green done / red pending) ---- */
 function kvSt(v){return v===true?' data-st="done"':v===false?' data-st="pend"':''}
 function stWalk(s0){try{if(s0===wkWin(today())[0])return walkWeek()==='done';if(s0>today())return null;const e0=addD(s0,7),ms=Date.parse(s0+'T00:00:00+08:00'),me0=Date.parse(e0+'T00:00:00+08:00'),inW=u=>!!u&&((u.wd&&u.wd>=s0&&u.wd<e0)||(u.hist||[]).some(h=>h.t>=ms&&h.t<me0));return A.filter(a=>effAt(a,ms).st!=='C').every(a=>inW(U[sid(a.id)]))}catch(e){return null}}
@@ -3585,6 +3578,13 @@ function srpSheet(){const w=sWeek(sCut),g=SG[w],nS=sPendAll().length,same=!!g&&S
 renderHome=kvWrap(renderHome,'#s-home');renderRoom=kvWrap(renderRoom,'#s-room');renderDash=kvWrap(renderDash,'#s-dash');renderSync=kvWrap(renderSync,'#s-sync');renderSrp=kvWrap(renderSrp,'#s-srp');renderAcc=kvWrap(renderAcc,'#s-acc');renderFind=kvWrap(renderFind,'#s-find');
 slSheet=kvWrapSh(slSheet,'sl');dkSheet=kvWrapSh(dkSheet,'dk');mpSheet=kvWrapSh(mpSheet,'mp');srpSheet=kvWrapSh(srpSheet,'srp');
 closeSheet=(f=>function(){kvShN='';return f.apply(this,arguments)})(closeSheet);
+/* boot last: every helper above lives in the same block and is ready */
+boot();setTimeout(moveTind,50);
+}
+
+/* mark the Site Walk picker as stuck so it gets its cover and shadow */
+[['s-home',':scope>.pfseg'],['s-dash','.dwkc'],['s-acc',':scope>.accseg']].forEach(([id,sel])=>{const h=document.getElementById(id);if(!h)return;let r=0;h.addEventListener('scroll',()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const g=h.querySelector(sel);if(!g)return;const top=parseFloat(getComputedStyle(g).top)||0;g.classList.toggle('stuck',g.getBoundingClientRect().top-h.getBoundingClientRect().top<=top+1&&h.scrollTop>0)})},{passive:true})});
+
 </script>
 </body>
 </html>
