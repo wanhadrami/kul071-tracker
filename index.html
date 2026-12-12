@@ -1162,6 +1162,35 @@ html,body{background:var(--bg)}
 #mapv,#v4pv{background:#0b1a3d}
 .grab,#fw::before{background:light-dark(#c9d1df,#2a3858)!important}
 .dki em{background:light-dark(#eef2f8,#1a2643)}.slc i{background:light-dark(#e3e8f1,#1a2643)}
+
+/* pass 8: meeting slides sheet, compact; badges; progress card */
+#sheet .dkl{gap:4px;margin:8px 0}
+#sheet .dki{padding:8px 10px;gap:8px;border-radius:11px}
+#sheet .dkt b{font-size:14px;font-weight:650}
+#sheet .dkt small{font-size:11px;margin-top:1px;line-height:1.3}
+#sheet .dkh{margin:12px 0 2px}
+#sheet .dkgo{padding:5px 10px;font-size:11.5px}
+#sheet .dkgo.wn{background:#b26a00}
+#sheet .dki em.pt{background:light-dark(#fff3d6,#3a2e12);color:light-dark(#8a5a00,#ffcf70)}
+#sheet .dki em.wn{background:light-dark(#fde8e6,#3a1d1b);color:light-dark(#b42318,#ff9b90)}
+#sheet .dkop{margin:8px 0 2px;font-size:11.5px;line-height:1.35;padding:7px 10px;border-radius:10px;background:var(--card);color:var(--mute)}
+#sheet .dkop.on{background:light-dark(#fff7e0,#2e2610);color:light-dark(#8a5a00,#ffcf70)}
+#sheet .dsg{gap:6px;margin-top:8px}#sheet .dsg button{padding:8px 10px}#sheet .dsg b{font-size:14px}
+#sheet .dkp{margin-top:8px;padding:8px 10px}
+#sheet .dkb{margin-top:10px;gap:6px}
+#sheet .dkb button:disabled{opacity:.5}
+#sheet .mph{font-size:11px;margin-top:4px}
+#v4pv{position:fixed!important;inset:0;z-index:150!important}
+#dkpg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(6,14,32,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#dkpg .pgc{width:min(320px,100%);padding:14px 16px;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#dkpg .pgt{display:flex;align-items:center;gap:10px;font-size:14px}
+#dkpg .pgt b{flex:1;font-weight:650}
+#dkpg .pgt em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:#18489c}
+#dkpg .pgs{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,#18489c 25%,transparent);border-top-color:#18489c;animation:pgsp .8s linear infinite}
+@keyframes pgsp{to{transform:rotate(360deg)}}
+#dkpg .pgb{height:6px;margin-top:10px;border-radius:99px;background:color-mix(in srgb,#18489c 14%,transparent);overflow:hidden}
+#dkpg .pgb i{display:block;height:100%;width:0;border-radius:99px;background:#18489c;transition:width .25s}
+#dkr{z-index:210!important}
 </style>
 </head>
 <body>
@@ -2187,17 +2216,32 @@ const DKS=[ // id, label, slide text marker (lower case)
  ['mp','Manpower (last data – date kept)',t=>t.includes('manpower')]];
 const DKD=['Documentation (SD/MSA/WMS)','Testing & Commissioning','QAQC','Commercial','Issue / Concern'];
 let dkWk=null;const dkW=()=>dkWk||sWeek(cutMax());
-function dkReady(id,w=dkW()){if(id==='sl')return!!SLW['W'+w];if(id==='p6')return!!P6V['W'+w]?.txt||(!!B.dd&&!!B1);if(id==='mp')return!!MPW['W'+w];
- const s=SRP.find(x=>x.k===id);return!!SG[w]||(w===sWeek(cutMax())&&s.rows.some(([r])=>soG(id+r,w)))}
-function dkSrc(id,w){const W0=sWeek(cutMax()),d=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
- if(id==='sl')return SLW['W'+w]?`From Street lighting · W${w} saved`:`Street lighting not saved for W${w}`;
- if(id==='p6')return P6V['W'+w]?.txt?'P6 figures pasted below':B.dd&&B1?`Plan: P6 baseline at ${dkD2(wkCut(w))} · Actual: P6 + approved site walk`:'Import the P6 XER and baseline first';
- if(id==='mp')return MPW['W'+w]?`Peak ${dsh(MPW['W'+w].peak)} · ${mpTot(MPW['W'+w].v)} pax`:`No chat for W${w} yet`;
- return SG[w]?`From SRP tab · exported ${d(SG[w].at)}`:w===W0?'From SRP tab · not exported yet':`SRP W${w} not exported`}
+/* meeting slides, per week: week w = data Wed..Tue 23:59, meeting Wed wkCut(w). A week still open is "In progress", never "Ready".
+   P6 keeps no history per activity, so a past week uses its own kept figures (pasted P6, P6 summary, import snapshot), never today's P6. */
+function dkWkI(w){const cut=wkCut(w),tue=cutTue(cut);return{cut,tue,lo:addD(cut,-7),open:today()<=tue}}
+const dkDm=t=>new Date(typeof t==='string'?t+'T00:00':t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function p6Hist(w){const{cut,lo}=dkWkI(w),inW=d=>d>lo&&d<=cut,k=Object.keys(P6S).filter(inW).sort().pop();
+ if(k){const o={};for(const[id,r]of Object.entries(P6S[k].rows||{}))if(r&&r.p!=null)o[id]={p:r.p,c:r.c??null,v:r.v??(r.c!=null?r.c-r.p:null)};if(Object.keys(o).length)return{dd:k,R:o}}
+ const h=Object.keys(PH).filter(d=>inW(d)&&PH[d]?.oc!=null).sort().pop();if(h){const x=PH[h],o={proj:{p:x.op,c:x.oc,v:x.oc-x.op}};if(x.pl!=null&&x.p6!=null)o.con={p:x.pl,c:x.p6,v:x.p6-x.pl};return{dd:h,R:o}}return null}
+function p6Wk(w){const{cut}=dkWkI(w);if(B.dd&&B.dd>cut)return p6Hist(w)?.R||{};return p6App(cut)}
+function srpKPw(k,cut){if(!(B.dd&&B.dd>cut))return srpKPI(k,cut);const w=sWeek(cut),H=SRPK['W'+w]||SRPK0['W'+w];
+ if(H&&H[k]&&(!H.dd||H.dd<=cut))return{p:H[k][0],a:H[k][1]??0,rd:H[k][1]!=null};return{...srpKPI(k,cut),rd:false}} /* no kept actual for that week: plan only */
+function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(I.tue)}`:'';
+ if(id==='sl'){const v=SLW['W'+w];if(!v){let k=w-1;while(k>w-60&&!SLW['W'+k])k--;return{s:'none',t:`Not saved for W${w}`+(SLW['W'+k]?` · last saved W${k}`:'')}}return{s:I.open?'part':'ok',t:`Saved ${dkDm(v.at||Date.now())}`+op}}
+ if(id==='p6'){if(P6V['W'+w]?.txt)return{s:'ok',t:'P6 figures pasted below'};if(!B.dd||!B1)return{s:'none',t:'Import the P6 XER and baseline first'};
+  if(B.dd>I.cut){const h=p6Hist(w);return h?{s:'ok',t:`From P6 data date ${dkD2(h.dd)}`}:{s:'none',t:`No P6 figures kept for W${w} · paste them below`}}
+  return{s:I.open?'part':'ok',t:(B.dd>I.lo?`P6 data date ${dkD2(B.dd)}`:`P6 ${dkD2(B.dd)} + approved site walk`)+op}}
+ if(id==='mp'){const m=MPW['W'+w];return m?{s:I.open?'part':'ok',t:`Peak ${dsh(m.peak)} · ${mpTot(m.v)} pax`+op}:{s:'none',t:`No chat for W${w} yet`}}
+ const S=SRP.find(x=>x.k===id),g=SWK[w];
+ if(!g||!g.v)return I.open&&S.rows.some(([r])=>soG(id+r,w))?{s:'part',t:'Being updated in SRP'+op}:{s:'none',t:I.open?'Not exported yet'+op:`SRP W${w} not saved`};
+ const late=!!g.at&&ymd(new Date(g.at))>I.cut,n=SWK[w+1],same=late&&!!n?.v&&S.rows.every(([r])=>JSON.stringify(g.v[id+r])===JSON.stringify(n.v[id+r]));
+ if(same)return{s:'warn',t:`Same as W${w+1}, saved after the W${w} meeting · re-save W${w}`};
+ return{s:late?'warn':I.open?'part':'ok',t:(g.at?`Saved ${dkDm(g.at)}`:'From the original file')+(late?` · after the W${w} meeting, check it`:op)}}
+function dkReady(id,w=dkW()){return dkSt(id,w).s!=='none'}
 function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
- const row=([id,l])=>{const r=dkReady(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${r?'checked':''}><span class="dkt"><b>${l}</b><small>${dkSrc(id,w)}</small></span>${r?'<em class="ok">Ready</em>':go?`<button class="dkgo" data-dkto="${go}">Update</button>`:'<em>–</em>'}</label>`};
+ const I=dkWkI(w),row=([id,l])=>{const st=dkSt(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${st.s!=='none'?'checked':''}><span class="dkt"><b>${l}</b><small>${esc(st.t)}</small></span>${st.s==='ok'?'<em class="ok">Ready</em>':st.s==='part'?'<em class="pt">In progress</em>':go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':'Update'}</button>`:st.s==='warn'?'<em class="wn">Check</em>':'<em>–</em>'}</label>`};
  const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Meeting slides · W${w}</h3>${wkChips(w,'dkw')}<div class="slhint">Tick the slides you want, then tap Generate.</div>
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Meeting slides · W${w}</h3>${wkChips(w,'dkw')}<div class="dkop${I.open?' on':''}">${I.open?`W${w} is still open until Tue ${dkDm(I.tue)}, 23:59. Slides show progress so far.`:`W${w} closed Tue ${dkDm(I.tue)}, 23:59. Slides use W${w} figures only.`}</div>
  ${dkDes==='v4'?`<div class="dsg dsf">${['pptx','pdf'].map(x=>`<button class="${dkFmt===x?'on':''}" data-dkfmt="${x}"><b>${x.toUpperCase()}</b><small>${x==='pptx'?'Editable slides':'Same as Preview'}</small></button>`).join('')}</div>`:''}
  ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Add last week\'s deck in Sync › Setup files.':' Ask the planner to add it.'}</div>`}
  <div class="dkh">PMX slides</div><div class="dkl">${DKS.map(([id])=>row([id,lab[id]])).join('')}
@@ -2206,7 +2250,7 @@ function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Stre
  <div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
  <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(P6V['W'+w]?.txt||'')}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></details>
  <div class="dkh">Other departments</div><div class="dkl">${DKD.map((l,i)=>{const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=f||is?.rows?.length;return`<div class="dki${ok?'':' off'}"><input type="checkbox" data-dk="d${i}" ${ok?'checked':'disabled'}><span class="dkt"><b>${l}</b><small>${[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`Received · ${f.ph.length} page${f.ph.length>1?'s':''}${f.by?' · '+esc(f.by):''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`}</small></span>${i===4?`<button class="dkgo" data-isopen="${w}">Write</button>`:''}${f?`<button class="dkx" data-dkdrm="${i}" aria-label="Remove">✕</button>`:''}<label class="dkgo">${f?'Replace':'Upload'}<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden></label></div>`}).join('')}</div>
- <div class="mph">Add each department's PDF or photos. Each page becomes one slide.</div>
+ <div class="mph">PDF or photos · each page becomes one slide. PPTX: export it as PDF first.</div>
  <div class="dkb"><button class="ghost" data-v4pv>Preview</button><button class="save" data-dkgo>Generate W${w} · ${dkDes==='v3'?'PPTX':dkFmt.toUpperCase()}</button></div>
  <div class="mph" style="text-align:center">${dkDes==='v3'?'Uses your slide template.':'Uses the new format.'} <button type="button" data-dkdes="${dkDes==='v3'?'v4':'v3'}" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit">${dkDes==='v3'?'Try new format':'Back to template format'}</button></div>
  `;
@@ -2312,19 +2356,19 @@ async function v4Pages(w,sel){const T=await v4Tpl(),cut=wkCut(w),P=[],pg=b=>P.pu
  if(sel.has('sl')){const v=slGet(w),pv=SLW['W'+(w-1)],h=SLH0['W'+(w-1)],T0=SLZ.reduce((x,z)=>x+z[1],0),sd=slAsOf(w),plan=d=>{let a=0;SLZ.forEach(z=>{if(!z[1])return;const e=z[8]||z[6]||z[4];a+=z[1]*(e&&d>=e?1:0)});return a/T0},a1=slAct(v)/100,p1=plan(sd),a0=pv?slAct(pv)/100:h?.a,p0=pv?plan(slAsOf(w-1)):h?.p,n=k=>v[k].reduce((a,b)=>a+b,0);
   const rows=SLZ.map((z,i)=>z[1]?`<tr><td class="vl">${v4E(z[0])}</td><td>${z[1]}</td>${['f','p','c'].map(k=>`<td><div style="display:flex;align-items:center;gap:8px"><div class="vbar" style="flex:1"><i style="width:${v[k][i]/z[1]*100}%;${v[k][i]>=z[1]?'background:#1e9e5a':''}"></i></div><b style="width:44px;text-align:right">${v[k][i]}/${z[1]}</b></div></td>`).join('')}<td>${z[8]?dkD2(z[8]):''}</td><td class="vl" style="font-weight:500;color:#b42318;white-space:normal">${v4E(v.r[i]||'')}</td></tr>`:'').join('');
   if(SLMAP.id)pg(v4Hd(w,'Street lighting','Site overall layout')+`<div class="vcd" style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px"><img data-blob="${SLMAP.ph?.[0]||SLMAP.id}" style="max-width:100%;max-height:560px;object-fit:contain"></div>`);
-  pg(v4Hd(w,'Site progress of week','Street lighting',`as of ${dkD2(sd)} (W${w})`)+v4Kp([['Plan',v4p(p1),'',`last week ${v4p(p0)}`],['Actual',v4p(a1),'',`last week ${v4p(a0)}`],['Delay / ahead',v4p(a1-p1),v4c(a1-p1),`last week ${a0==null?'–':v4p(a0-p0)}`],['Forecast completion',v.fc||'–','',pv?.fc&&pv.fc!==v.fc?`last week ${pv.fc}`:'unchanged']])+
+  pg(v4Hd(w,'Site progress of week','Street lighting',SLW['W'+w]?`as of ${dkD2(sd)} (W${w})`:`W${w} not saved · last saved figures`)+v4Kp([['Plan',v4p(p1),'',`last week ${v4p(p0)}`],['Actual',v4p(a1),'',`last week ${v4p(a0)}`],['Delay / ahead',v4p(a1-p1),v4c(a1-p1),`last week ${a0==null?'–':v4p(a0-p0)}`],['Forecast completion',v.fc||'–','',pv?.fc&&pv.fc!==v.fc?`last week ${pv.fc}`:'unchanged']])+
    `<div style="display:flex;gap:14px;flex:1;min-height:0"><div style="flex:1"><table><tr><th style="text-align:left">Zone / run</th><th>Poles</th><th>Footing</th><th>Pole</th><th>Cable</th><th>Cable plan end</th><th style="text-align:left">Remarks</th></tr>${rows}<tr><td class="vl">Total</td><td><b>${T0}</b></td>${['f','p','c'].map(k=>`<td><b>${n(k)}/${T0}</b> · ${Math.round(n(k)/T0*100)}%</td>`).join('')}<td></td><td></td></tr></table></div></div><div class="vft">Zones ${SLZ.filter(z=>!z[1]).map(z=>z[0].replace('Zone ','')).join(', ')}: no lighting pole in that area.</div>`)}
- for(const s of SRP){if(!sel.has(s.k))continue;const k=s.k,pl=([a,b])=>cut>=b?1:cut<=a?0:dkDays(a,cut)/dkDays(a,b),items=s.rows.map(([r,area,,Pd])=>({area,v:sFinal(k+r)||[0,0,0],p:Pd.map(pl),Pd})),KP=srpKPI(k,cut),PK=(SRPK['W'+(w-1)]||SRPK0['W'+(w-1)])?.[k];
+ for(const s of SRP){if(!sel.has(s.k))continue;const k=s.k,pl=([a,b])=>cut>=b?1:cut<=a?0:dkDays(a,cut)/dkDays(a,b),items=s.rows.map(([r,area,,Pd])=>({area,v:sFinal(k+r)||[0,0,0],p:Pd.map(pl),Pd})),KP=srpKPw(k,cut),PK=(SRPK['W'+(w-1)]||SRPK0['W'+(w-1)])?.[k];
   const fl=k[0]==='g'?'GF':'FF',fc=fl==='GF'?'#18489c':'#0f766e',tt=k[2]==='a'?'ACMV System':'Electrical Works',tp=T.srp[k]||{done:[],rsn:{}},WT=[.5,.3,.2];
   const rows=items.map(o=>{const ph=o.v.reduce((x,a,i)=>x+a*WT[i],0),rs=tp.rsn[dkK(o.area)]||'';return`<tr><td class="vl">${v4E(o.area)}</td>${[0,1,2].map(i=>`<td><div style="display:flex;align-items:center;gap:6px;justify-content:center"><div class="vbar" style="width:60px;min-width:60px"><i style="width:${o.v[i]*100}%"></i><u style="left:${Math.min(1,o.p[i])*100}%"></u></div><b style="width:40px;text-align:right">${Math.round(o.v[i]*100)}%</b><span class="${v4c(o.v[i]-o.p[i])}" style="width:44px;text-align:right;font-size:11px">${o.v[i]-o.p[i]>=0?'+':''}${((o.v[i]-o.p[i])*100).toFixed(1)}</span></div></td>`).join('')}<td><b>${(ph*100).toFixed(1)}%</b></td><td class="vl" style="font-weight:500;white-space:normal;font-size:11.5px;color:#475569">${v4E(rs)}</td></tr>`}).join('');
   pg(v4Hd(w,'KUL071 · Shell 1 · Romp 3&4',`<span style="display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:${fc};color:#fff;font-size:17px;font-weight:800;margin-right:12px;vertical-align:middle">${fl}</span><span style="color:${fc}">${fl==='GF'?'Ground Floor':'First Floor'}</span> – ${tt}`)+
    v4Kp([['Plan',v4p(KP.p/100),'',`last week ${PK?v4p(PK[0]/100):'–'}`],['Actual',KP.rd?v4p(KP.a/100):'','',`last week ${PK&&PK[1]!=null?v4p(PK[1]/100):'–'}`],['Delay / ahead',KP.rd?(KP.a-KP.p>=0?'+':'')+v4p((KP.a-KP.p)/100):'',KP.rd?v4c(KP.a-KP.p):'',`last week ${PK&&PK[1]!=null?(PK[1]-PK[0]>=0?'+':'')+v4p((PK[1]-PK[0])/100):'–'}`],['Open areas',String(items.length),'',`${tp.done.length} areas complete (Romp 1&2)`]])+
    `<div style="flex:1;min-height:0"><table><tr><th style="text-align:left">Area (Romp 3&amp;4)</th><th>1st fix</th><th>2nd fix</th><th>3rd fix</th><th>Physical</th><th style="text-align:left;width:32%">Reason of delay</th></tr>${rows}</table>
    ${tp.done.length?`<div style="margin-top:10px;font-size:11.5px;color:#64748b"><b style="color:#1e7d32">✓ Romp 1&amp;2 complete</b> – ${tp.done.length} areas at 100% (${v4E(tp.done.join(', '))}).</div>`:''}<div style="margin-top:6px;font-size:11px;color:#94a3b8">Bar = actual · marker = plan at ${dkD2(cut)} · Var in % points</div></div>${T.disc?`<div class="vft">${v4E(T.disc)}</div>`:''}`)}
- if(sel.has('p6')){const tx=$('#dkP6t')?.value.trim(),R=tx?dkP6Parse(tx):P6V['W'+w]?.txt?(P6V['W'+w].rows||dkP6Parse(P6V['W'+w].txt)):p6App(cut),L=[['proj','Overall – Romp 3 & 4',0],['con','Construction',1],['gf','Ground Floor',2],['ff','First Floor',2],['rf','Roof Floor',2]].filter(([k])=>R[k]);
+ if(sel.has('p6')){const tx=$('#dkP6t')?.value.trim(),R=tx?dkP6Parse(tx):P6V['W'+w]?.txt?(P6V['W'+w].rows||dkP6Parse(P6V['W'+w].txt)):p6Wk(w),L=[['proj','Overall – Romp 3 & 4',0],['con','Construction',1],['gf','Ground Floor',2],['ff','First Floor',2],['rf','Roof Floor',2]].filter(([k])=>R[k]);
   const rows=L.map(([k,l,ind])=>{const y=R[k];return`<div style="display:grid;grid-template-columns:300px 1fr 90px 100px 100px;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid #edf0f5"><div style="padding-left:${ind*18}px;font-weight:${ind?ind===1?700:500:800};font-size:${ind?13.5:15}px">${l}</div><div class="vbar" style="height:10px"><i style="width:${y.c??0}%"></i><u style="left:${Math.min(100,y.p)}%"></u></div><div style="text-align:right;color:#64748b">${y.p.toFixed(2)}%</div><div style="text-align:right;font-weight:800">${y.c==null?'':y.c.toFixed(2)+'%'}</div><div style="text-align:right" class="${y.v==null?'':v4c(y.v)}"><b>${y.v==null?'':(y.v>=0?'+':'')+y.v.toFixed(2)+'%'}</b></div></div>`}).join('');
   const dl=(T.delays||[]).map(l=>l.replace(/^[\s\-‐•]+/,'')).filter(l=>l&&!/^B\. Construction/.test(l)).map(l=>/^(Ground Floor|Roof Area|First Floor)$/i.test(l)?`<div style="margin-top:10px"><span class="vtag">${v4E(l)}</span></div>`:/^mitigation/i.test(l)?`<div style="margin-top:10px"><span class="vtag" style="background:#e8f5e9;color:#1e7d32">Mitigation</span></div><div style="font-size:12px;line-height:1.5;margin-top:4px">${v4E(l.split(':').slice(1).join(':').trim())}</div>`:`<div style="font-size:12px;line-height:1.5;margin-top:4px">• ${v4E(l)}</div>`).join('');
-  pg(v4Hd(w,'KUL071 · Romp 3 & 4','Progress summary vs plan')+(L.length?`<div style="display:flex;gap:14px;flex:1"><div class="vcd" style="flex:1"><div style="display:grid;grid-template-columns:300px 1fr 90px 100px 100px;gap:14px;font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><span>WBS</span><span>% complete vs % plan</span><span style="text-align:right">% Plan</span><span style="text-align:right">% Complete</span><span style="text-align:right">Variance</span></div>${rows}</div>${dl?`<div class="vcd" style="width:400px;flex:none"><h3>Delays &amp; mitigation – construction</h3>${dl}</div>`:''}</div>`:'<div class="vcd">Paste the P6 figures for this week first.</div>'))}
+  pg(v4Hd(w,'KUL071 · Romp 3 & 4','Progress summary vs plan')+(L.length?`<div style="display:flex;gap:14px;flex:1"><div class="vcd" style="flex:1"><div style="display:grid;grid-template-columns:300px 1fr 90px 100px 100px;gap:14px;font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><span>WBS</span><span>% complete vs % plan</span><span style="text-align:right">% Plan</span><span style="text-align:right">% Complete</span><span style="text-align:right">Variance</span></div>${rows}</div>${dl?`<div class="vcd" style="width:400px;flex:none"><h3>Delays &amp; mitigation – construction</h3>${dl}</div>`:''}</div>`:`<div class="vcd">No P6 figures kept for W${w}. Paste them in “Use exact P6 figures”, then preview again.</div>`))}
  if(sel.has('mp')){const hp=await v4Hist(w);if(hp)pg(hp);pg(v4Plan(w))}
  const iss=ISS['W'+w];
  DKD.forEach((l,i)=>{if(!sel.has('d'+i))return;const f=DKF[`W${w}_d${i}`];if(i===4&&iss?.rows?.length){div(i+2,'Issue / Concern',[]);pg(v4Iss(w,iss))}if(f){if(i!==4||!iss?.rows?.length)div(i+2,l,[]);f.ph.forEach(id=>pg(v4Hd(w,l,v4E(l))+`<div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0"><img data-blob="${id}" style="max-width:100%;max-height:590px;object-fit:contain"></div>`))}});
@@ -2350,9 +2394,16 @@ function v4Iss(w,iss){const C={Open:'#c62828',Monitoring:'#b26a00',Closed:'#1e7d
 async function v4Mount(P){const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:1280px';host.innerHTML=`<style>${V4CSS}</style>`+P.join('');document.body.appendChild(host);
  await Promise.all([...host.querySelectorAll('img[data-blob]')].map(async im=>{const b=await getBlob(im.dataset.blob);if(b){im.src=URL.createObjectURL(new Blob([b]));await new Promise(r=>{im.onload=im.onerror=r})}}));await document.fonts?.ready;return host}
 function v4Lib(src,g){return new Promise((res,rej)=>{if(window[g])return res(window[g]);const s=document.createElement('script');s.src=src;s.onload=()=>res(window[g]);s.onerror=()=>rej(new Error('Tool did not load – check signal'));document.head.appendChild(s)})}
-async function v4Preview(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));toast('Preparing preview…');const P=dkDes==='v4'?await v4Pages(w,sel):(ISS['W'+w]?.rows?.length?[`<div class="vs">${v4Iss(w,ISS['W'+w])}</div>`]:[]);
+/* progress card: shows at once on tap, blocks double taps, paints between steps */
+function pgOn(t){$('#dkpg')?.remove();const o=document.createElement('div');o.id='dkpg';o.innerHTML=`<div class="pgc" role="status"><div class="pgt"><span class="pgs"></span><b id="dkpgT">${esc(t)}</b><em id="dkpgP">0%</em></div><div class="pgb"><i id="dkpgB"></i></div></div>`;document.body.appendChild(o);document.querySelectorAll('[data-dkgo],[data-v4pv]').forEach(b=>b.disabled=true)}
+function pgSet(p,t){const b=$('#dkpgB');if(!b)return;const n=Math.max(0,Math.min(100,Math.round(p*100)));b.style.width=n+'%';$('#dkpgP').textContent=n+'%';if(t)$('#dkpgT').textContent=t}
+function pgOff(){$('#dkpg')?.remove();document.querySelectorAll('[data-dkgo],[data-v4pv]').forEach(b=>b.disabled=false)}
+const pgPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+async function v4Preview(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));if($('#dkpg'))return;pgOn('Preparing preview…');await pgPaint();pgSet(.15,'Reading W'+w+' figures…');let P;const sc0=sCut;sCut=wkCut(w);
+ try{P=dkDes==='v4'?await v4Pages(w,sel):(ISS['W'+w]?.rows?.length?[`<div class="vs">${v4Iss(w,ISS['W'+w])}</div>`]:[])}catch(e){pgOff();return toast('Preview failed – '+(e.message||e))}finally{sCut=sc0}
+ pgSet(.85,`Drawing ${P.length} slides…`);await pgPaint();pgOff();
  if(dkDes!=='v4'&&!P.length)return toast('Preview shows the new format and the Issue / Concern slide');
- const v=document.createElement('div');v.id='v4pv';const sc=Math.min(1,(innerWidth-24)/1280);v.innerHTML=`<div class="mvh"><b>Preview · W${w} · ${dkDes} · ${P.length} slides</b><button data-v4x aria-label="Close">✕</button></div><div class="v4b"><style>${V4CSS}</style>${P.map(p=>`<div class="v4w" style="width:${1280*sc}px;height:${720*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:1280px">${p}</div></div>`).join('')}</div>`;$('#app').appendChild(v);
+ const v=document.createElement('div');v.id='v4pv';const sc=Math.min(1,(innerWidth-24)/1280);v.innerHTML=`<div class="mvh"><b>Preview · W${w} · ${dkDes} · ${P.length} slides</b><button data-v4x aria-label="Close">✕</button></div><div class="v4b"><style>${V4CSS}</style>${P.map(p=>`<div class="v4w" style="width:${1280*sc}px;height:${720*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:1280px">${p}</div></div>`).join('')}</div>`;$('#v4pv')?.remove();document.body.appendChild(v);
  v.querySelectorAll('img[data-blob]').forEach(async im=>{const b=await getBlob(im.dataset.blob);if(b)im.src=URL.createObjectURL(new Blob([b]))})}
 /* v3 manpower page body: the v4 plan without its own header, cut to the slide body (title and subtitle come from the v3 layout) */
 const MPH=620;
@@ -2360,19 +2411,19 @@ async function mpPlanShot(w){const h2c=await v4Lib('https://cdnjs.cloudflare.com
  try{const el=host.querySelector('.vs'),c=await h2c(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',width:1280,height:MPH,windowWidth:1280});return c.toDataURL('image/jpeg',.92)}finally{host.remove()}}
 async function v4Shots(P){const h2c=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),host=await v4Mount(P),out=[];
  try{for(const el of host.querySelectorAll('.vs')){const c=await h2c(el,{scale:1.5,useCORS:true,backgroundColor:'#ffffff',width:1280,height:720,windowWidth:1280});out.push(c.toDataURL('image/jpeg',.9))}}finally{host.remove()}return out}
-async function v4Go(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));if(!sel.size)return toast('Tick at least one item');if(!dl)return toast('Downloads work in the published app');
- const pt=$('#dkP6t')?.value.trim()||'';if(pt){P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{})}srpkSave(w,wkCut(w));
+async function v4Go(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));if(!sel.size)return toast('Tick at least one item');if(!dl)return toast('Downloads work in the published app');if($('#dkpg'))return;pgOn('Generating slides…');
+ const pt=$('#dkP6t')?.value.trim()||'';if(pt){P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{})}if(!(B.dd&&B.dd>wkCut(w)&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,wkCut(w));
  const d=new Date(wkCut(w)+'T00:00'),base=`${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getFullYear()).slice(2)}_KM-PMX_Weekly_Meeting_W${w}`,pdf=dkFmt==='pdf';let step='reading data';
- try{toast('Building v4 slides…');const sc0=sCut;sCut=wkCut(w);let P;try{P=await v4Pages(w,sel)}finally{sCut=sc0}
+ try{await pgPaint();pgSet(.05,'Reading W'+w+' figures…');const sc0=sCut;sCut=wkCut(w);let P;try{P=await v4Pages(w,sel)}finally{sCut=sc0}
   let blob;if(pdf){step='loading PDF tool';const h2c=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),jp=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf');
    const doc=new jp.jsPDF({orientation:'landscape',unit:'px',format:[1280,720],hotfixes:['px_scaling']}),host=await v4Mount(P);step='drawing slides';
-   try{let i=0;for(const el of host.querySelectorAll('.vs')){toast(`Drawing slide ${i+1} of ${P.length}…`);const c=await h2c(el,{scale:1.5,useCORS:true,backgroundColor:'#ffffff',width:1280,height:720,windowWidth:1280});if(i++)doc.addPage([1280,720],'landscape');doc.addImage(c,'JPEG',0,0,1280,720,undefined,'FAST');c.width=c.height=0}}finally{host.remove()}
+   try{let i=0;for(const el of host.querySelectorAll('.vs')){pgSet(.1+.85*i/P.length,`Generating slide ${i+1} of ${P.length}…`);const c=await h2c(el,{scale:1.5,useCORS:true,backgroundColor:'#ffffff',width:1280,height:720,windowWidth:1280});if(i++)doc.addPage([1280,720],'landscape');doc.addImage(c,'JPEG',0,0,1280,720,undefined,'FAST');c.width=c.height=0}}finally{host.remove()}
    blob=doc.output('blob')}
   else{step='loading PPTX tool';const PG=await v4Lib('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','PptxGenJS'),pp=new PG();pp.layout='LAYOUT_WIDE';pp.title=base;const host=await v4Mount(P);step='building editable slides';
-   try{let i=0;for(const el of host.querySelectorAll('.vs')){toast(`Slide ${++i} of ${P.length}…`);await v4Native(el,pp.addSlide())}}finally{host.remove()}
-   step='saving file';blob=await pp.write({outputType:'blob'})}
+   try{let i=0;for(const el of host.querySelectorAll('.vs')){++i;pgSet(.1+.85*i/P.length,`Generating slide ${i} of ${P.length}…`);await v4Native(el,pp.addSlide())}}finally{host.remove()}
+   step='saving file';pgSet(.97,'Saving file…');blob=await pp.write({outputType:'blob'})}
   dkOut={blob,fn:base+(pdf?'.pdf':'.pptx')};closeSheet();dkReadyCard(`W${w} · new format · ${P.length} slides`)}
- catch(e){console.error(e);toast(`Could not build slides (${step}) – ${e.message||e}`)}}
+ catch(e){console.error(e);toast(`Could not build slides (${step}) – ${e.message||e}`)}finally{pgOff()}}
 /* v4 page -> native PowerPoint shapes and text, so every word stays editable */
 const V4F='Segoe UI';
 function v4Hex(c){const m=String(c).match(/[\d.]+/g);if(!m||m.length<3)return null;const a=m[3]==null?1:+m[3];if(a<.04)return null;return{color:m.slice(0,3).map(v=>Math.round(+v).toString(16).padStart(2,'0')).join('').toUpperCase(),transparency:Math.round((1-a)*100)}}
@@ -2402,7 +2453,7 @@ async function v4Native(S,sl){const R0=S.getBoundingClientRect(),I=1/96,B=r=>({x
   for(const n of el.children)await walk(n)};
  await walk(S)}
 function dkReadyCard(t){$('#dkr')?.remove();const o=document.createElement('div');o.id='dkr';o.className='on';o.style.cssText='position:fixed;inset:0;z-index:95;display:grid;place-items:end center;padding:16px;background:rgba(6,14,32,.55)';
- o.innerHTML=`<div class="shc" role="dialog" aria-label="Slides ready" style="transform:none"><div class="wrh"><span class="wrk">✓</span><div><b>${esc(t)} ready</b><small>${esc(dkOut.fn)}</small></div></div><button class="wrb" data-dkrsave>Save or share file ›</button><button class="wrb2" data-dkrx>Close</button></div>`;document.body.appendChild(o);window.__gc=Date.now()}
+ o.innerHTML=`<div class="shc" role="dialog" aria-label="Slides ready" style="transform:none"><div class="wrh"><span class="wrk">✓</span><div><b>${esc(t)} ready</b><small>${esc(dkOut.fn)}</small></div></div><button class="wrb" data-dkrsave>Open or save file ›</button><button class="wrb2" data-dkrx>Close</button></div>`;document.body.appendChild(o);window.__gc=Date.now()}
 async function dkSave(){if(!dkOut)return;const ty=/\.pdf$/.test(dkOut.fn)?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation',f=new File([dkOut.blob],dkOut.fn,{type:ty});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:dkOut.fn});return}}catch(e){if(e.name==='AbortError')return}
  await dl.save({filename:dkOut.fn,data:new Blob([dkOut.blob],{type:ty})});toast('Saved')}
@@ -2428,6 +2479,7 @@ function pdfJS(){return pdfJS.p||(pdfJS.p=new Promise((res,rej)=>{const s=docume
 async function pdfPages(f){const L=await pdfJS(),d=await L.getDocument({data:await f.arrayBuffer()}).promise,out=[];
  for(let n=1;n<=d.numPages;n++){const pg=await d.getPage(n),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1920/v.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}return out}
 async function dkdUp(i,files){const w=dkW();if(!assets||!db)return toast('Upload works in the published app');toast('Reading pages…');
+ if(files.some(f=>/\.(pptx?|key)$/i.test(f.name)||/presentation|powerpoint/i.test(f.type)))return toast('PPTX cannot become slides here. In PowerPoint tap ⋯ › Export › PDF, then upload the PDF.');
  try{const imgs=[];for(const f of files){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))imgs.push(...await pdfPages(f));else imgs.push(f)}if(!imgs.length)return toast('No pages found');
   const ph=[];for(const b of imgs){const r=await assets.upload(new File([b],'dept.jpg',{type:b.type||'image/jpeg'}));ph.push(r.id)}
   const k=`W${w}_d${i}`,doc={ph,name:files[0].name,by:me||'',at:Date.now(),w,d:i};DKF[k]=doc;await db.doc('dkd/'+k).set(doc);toast(`${DKD[i]} · ${ph.length} page${ph.length>1?'s':''} added`);dkSheet()}
@@ -2536,7 +2588,7 @@ function srpKPI(k,pd){pd=pd||B.dd;const[lv,sy]=SRPKM[k],l=B.acts.filter(a=>a.lvl
 function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=a?0:dkDays(a,d)/dkDays(a,b),pl=(a,b)=>pl2([a,b],cut);
  const items=S.rows.map(([r,area,,P])=>{const v=sFinal(k+r)||[0,0,0];return{r,area,P,v,p:P.map(([a,b])=>pl(a,b)),dur:P.map(([a,b])=>Math.max(1,dkDays(a,b)))}});
  const wm=(i,f)=>{const W=items.reduce((x,o)=>x+o.dur[i],0);return items.reduce((x,o)=>x+o.dur[i]*f(o),0)/W},sum=[0,1,2].map(i=>({p:wm(i,o=>o.p[i]),a:wm(i,o=>o.v[i])}));
- const WT=[.5,.3,.2],wk=sWeek(cut),KP=srpKPI(k,cut),oP=KP.p/100,oA=KP.a/100;
+ const WT=[.5,.3,.2],wk=sWeek(cut),KP=srpKPw(k,cut),oP=KP.p/100,oA=KP.a/100;
  for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
   if(txt.includes('Summary Progress')&&R.length<8){const put=(l,v)=>{const r=R.find(r=>dkT(dkCells(r)[0]).startsWith(l));if(r){const C=dkCells(r);dkSet(C[1],dkT(C[2])||dkT(C[1]));dkSet(C[2],v)}};
    // previous column = last week (W-1): plan at last cut, actual from last week's exported SRP if saved
@@ -2556,7 +2608,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
     dkSet(C[PC[i]],dkP(o.p[i]));dkSet(C[PC[i]+1],dkP(o.v[i]));dkSet(C[PC[i]+2],dkP(o.v[i]-o.p[i]))});
    dkSet(C[last],dkP(WT.reduce((x,t,i)=>x+t*o.v[i],0)));at.after(tr);at=tr});old.forEach(r=>r.remove())}}
 function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov)o.proj={p:ov.p,c:pr?ov.c:null,v:pr?ov.c-ov.p:null};rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl==null)return;const rd=actReady(S.filter(a=>!r.lv||a.lvl===r.lv),cut);o[ID[r.lv]]={p:r.pl,c:rd?r.wk:null,v:rd?r.wk-r.pl:null}});return o}
-function dkP6(doc,PV={},cut){const A=p6App(cut),f=x=>x==null?'':x.toFixed(2)+'%',ID={'CONSTRUCTION':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'};
+function dkP6(doc,PV={},cut){const A=p6Wk(sWeek(cut)),f=x=>x==null?'':x.toFixed(2)+'%',ID={'CONSTRUCTION':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'};
  for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
   const x=A[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];
   const pv=PV[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];const y=pv||x; // P6 paste wins: exact P6 figures
@@ -2620,12 +2672,12 @@ function stStyle(doc,sec){
 /* ---- build ---- */
 async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl)return toast('Downloads work in the published app');
  const sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk)),wx=$('[data-dkx]')?.checked;if(wx)await slExcel(dkW());if(!sel.size){if(!wx)toast('Tick at least one item');else closeSheet();return}if(!DK.id)return toast('No slide template yet');
- const w=dkW(),W0=sWeek(cutMax()),cut=wkCut(w),sc0=sCut,pt=$('#dkP6t')?.value.trim()||'';P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});toast('Building slides…');srpkSave(w,cut);
+ const w=dkW(),W0=sWeek(cutMax()),cut=wkCut(w),sc0=sCut,pt=$('#dkP6t')?.value.trim()||'';P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});if($('#dkpg'))return;pgOn('Generating slides…');if(!(B.dd&&B.dd>cut&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,cut);
  sCut=cut;try{const buf=await getBlob(DK.id);if(!buf)return toast('Template missing on the server – upload it again');const z=await JSZip.loadAsync(buf),X=new DOMParser(),S=new XMLSerializer(),hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const pres=X.parseFromString(await z.file('ppt/presentation.xml').async('string'),'application/xml'),rels=X.parseFromString(await z.file('ppt/_rels/presentation.xml.rels').async('string'),'application/xml'),ct=X.parseFromString(await z.file('[Content_Types].xml').async('string'),'application/xml');
   const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')],tL=await stTitleLayout(z);
   let i=0,mp=0,dept=0,mpDone=0,srp=['gfa','gfe','ffa','ffe'].some(k=>sel.has(k));
-  for(const sid of ids){i++;const rel=tgt(sid.getAttribute('r:id')),path='ppt/'+rel.getAttribute('Target').replace(/^\/?ppt\//,''),doc=X.parseFromString(await z.file(path).async('string'),'application/xml'),t=dkT(doc).toLowerCase();
+  for(const sid of ids){i++;pgSet(.05+.85*i/ids.length,`Generating slide ${i} of ${ids.length}…`);const rel=tgt(sid.getAttribute('r:id')),path='ppt/'+rel.getAttribute('Target').replace(/^\/?ppt\//,''),doc=X.parseFromString(await z.file(path).async('string'),'application/xml'),t=dkT(doc).toLowerCase();
    let sec=i===1||t.includes('table of contents')?'keep':(DKS.find(([,,m])=>m(t))||[])[0]||(t.includes('shell 1')&&srp?'keep':null);
    if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
    // manpower plan: the template's two pages (Detailed manpower plan + Resource loading) become the single v4 manpower plan page
@@ -2644,7 +2696,7 @@ async function dkGo(){if(typeof JSZip==='undefined')return toast('Zip tool did n
   z.file('ppt/presentation.xml',hd+S.serializeToString(pres).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('ppt/_rels/presentation.xml.rels',hd+S.serializeToString(rels).replace(/^<\?xml[^>]*\?>\s*/,''));z.file('[Content_Types].xml',hd+S.serializeToString(ct).replace(/^<\?xml[^>]*\?>\s*/,''));
   const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'}),d=new Date(cut+'T00:00'),fn=`${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getFullYear()).slice(2)}_KM-PMX_Weekly_Meeting_W${w}.pptx`;
   dkOut={blob:new Blob([data],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),fn};closeSheet();dkReadyCard(`W${w} slides · ${sel.size} section${sel.size>1?'s':''}`)}
- catch(e){toast('Could not build slides – '+(e.message||e))}finally{sCut=sc0}}
+ catch(e){toast('Could not build slides – '+(e.message||e))}finally{sCut=sc0;pgOff()}}
 
 
 // recompute cached formula values (iPhone preview does not recalc): SUM, AVERAGE, + - * /, %, shared formulas
@@ -2866,7 +2918,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('psedit' in d){psSheet();return}
   if(d.wwk){const s0=d.wwk,cur=s0===wkWin(today())[0];flDone=null;wDate=cur?today():addD(s0,6)>today()?today():addD(s0,6);renderHome(false);vib(4);toast(cur?'This week · saves as today':`W${sWeek(addD(s0,7))} · saves as ${dmy(wDate)}`);return}
   if('slmap' in d){slMapOpen();return}if('mappick' in d||'slmapup' in d){const f=document.createElement('input');f.type='file';f.accept='image/*,application/pdf,.pdf';f.onchange=()=>slMapSave(f.files[0]);f.click();return}if('dktpl' in d){const f=document.createElement('input');f.type='file';f.accept='.pptx';f.onchange=()=>dkTplSave(f.files[0]);f.click();return}if('slfmt' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>slFmtSave(f.files[0]);f.click();return}if('mapx' in d){const m=$('#mapv');if(m){if(RM.matches||!m.animate)m.remove();else m.animate([{opacity:1},{opacity:0,transform:'translateY(16px)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>m.remove()}return}
-  if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if(d.dkfmt){dkFmt=d.dkfmt;try{localStorage.setItem('dkFmt',dkFmt)}catch(e){}dkSheet(dkW());return}if('dkrsave' in d){if(Date.now()-(window.__gc||0)>700)dkSave();return}if('dkrx' in d){$('#dkr')?.remove();return}if(d.dkdes){dkDes=d.dkdes;dkSheet(dkW());return}if('v4pv' in d){v4Preview();return}if('v4x' in d){$('#v4pv')?.remove();return}if(d.isopen){issSheet(+d.isopen);return}if('isai' in d){issAI();return}if('isadd' in d){const v=issRead();v.rows.push({status:'Open'});issSheet(v.w);return}if(d.isdel!=null&&'isdel' in d){const v=issRead();v.rows.splice(+d.isdel,1);issSheet(v.w);return}if(d.issave){issSave(+d.issave);return}
+  if('slopen' in d){slSheet(d.slopen);return}if('slw' in d){slSheet(d.slw);return}if('dkw' in d){dkSheet(d.dkw);return}if(d.dkfmt){dkFmt=d.dkfmt;try{localStorage.setItem('dkFmt',dkFmt)}catch(e){}dkSheet(dkW());return}if('dkrsave' in d){if(Date.now()-(window.__gc||0)>350)dkSave();return}if('dkrx' in d){$('#dkr')?.remove();return}if(d.dkdes){dkDes=d.dkdes;dkSheet(dkW());return}if('v4pv' in d){v4Preview();return}if('v4x' in d){$('#v4pv')?.remove();return}if(d.isopen){issSheet(+d.isopen);return}if('isai' in d){issAI();return}if('isadd' in d){const v=issRead();v.rows.push({status:'Open'});issSheet(v.w);return}if(d.isdel!=null&&'isdel' in d){const v=issRead();v.rows.splice(+d.isdel,1);issSheet(v.w);return}if(d.issave){issSave(+d.issave);return}
   if('mpsave' in d){mpSave();return}if(d.mpxl){mpExcel(+d.mpxl);return}if('dkdrm' in d){ev.preventDefault();dkdRm(+d.dkdrm);return}if('dkto' in d){ev.preventDefault();if(d.dkto==='sl')slSheet(dkW());else if(d.dkto==='mp')mpSheet(dkW());else{closeSheet();goTab('srp')}return}
   if('slsave' in d){slSave(+d.slsave||null);return}
   if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;gSet(w);syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}if('mphx' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>mpMaster(f.files[0]);f.click();return}
