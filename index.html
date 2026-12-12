@@ -1205,6 +1205,35 @@ html,body{background:var(--bg)}
 .slsv:disabled{opacity:.5}
 .srvt td,.srvt th{text-align:center;padding:7px 6px;font-size:13px}
 .srvt td:first-child,.srvt th:first-child{text-align:left}
+
+/* rings: percent done on week chips and tab dots */
+.wwc button,.dwk button{position:relative}
+.wkc button[data-pc]::after,.wwc button[data-pc]::after,.dwk button[data-pc]::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:conic-gradient(currentColor calc(var(--pc,0)*1%),color-mix(in srgb,currentColor 25%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 2.4px,#000 3px);mask:radial-gradient(circle,transparent 2.4px,#000 3px);pointer-events:none}
+.tabs button[data-st]::after{width:11px!important;height:11px!important;box-shadow:none!important;-webkit-mask:radial-gradient(circle,transparent 2.6px,#000 3.2px);mask:radial-gradient(circle,transparent 2.6px,#000 3.2px)}
+.tabs button[data-st=none]::after{background:conic-gradient(#d23a46 calc(var(--pc,0)*1%),color-mix(in srgb,#d23a46 30%,transparent) 0)!important}
+.tabs button[data-st=done]::after{background:#1a9a52!important}
+/* sticky week strip */
+#s-sync .sywk,#s-srp .srwk,#s-acc>.wkc{position:sticky;top:0;z-index:6;background:var(--bg)}
+#sheet>.wkc{position:sticky;top:-1px;z-index:6;background:inherit;margin-left:0;margin-right:0}
+/* saved tick */
+@keyframes svpop{0%{transform:scale(.85)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.slsv.tick{animation:svpop .45s cubic-bezier(.3,1.6,.5,1);background:#1a9a52!important;color:#fff!important}
+/* meeting slides sections */
+.dkst{margin:6px 0 4px!important}#app .dkst>.acs,.dkst>.acs{margin-left:42px!important}
+.dks .dksh{display:grid;grid-template-columns:1fr auto;align-items:center}
+.dks .ach{grid-template-columns:minmax(0,1fr) auto 14px!important;padding:12px 6px 12px 14px!important;gap:8px!important}
+.dks .acst small{white-space:normal;line-height:1.35}
+.dkpl{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.dkpl.ok{background:color-mix(in srgb,#1a9a52 15%,transparent);color:light-dark(#11733c,#7fe0a6)}
+.dkpl.no{background:color-mix(in srgb,#d23a46 14%,transparent);color:light-dark(#b0212f,#ff9aa3)}
+.dkcv{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;justify-self:center}
+.dks.op .dkcv{transform:rotate(45deg)}
+.dkin{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}.dkin input{position:absolute;opacity:0;pointer-events:none}
+.dkin i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;color:transparent}
+.dkin i svg{width:14px;height:14px}.dkin input:checked+i{background:var(--tint);box-shadow:none;color:#fff}.dkin input:disabled+i{opacity:.4}
+.dks:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}
+.dkp6{margin-top:8px}.dkp6 textarea{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -2221,7 +2250,7 @@ async function slSave(wb){const w=wb||slWk||sWeek(cutMax()),v=slRead();if(v.bad)
  if(slLocked(w)){$('#slErr').textContent=`W${w} is locked: a later week already has data`;toast(`W${w} is locked`);return}
  if($('#svBtn')?.classList.contains('ok')){toast(`W${w} already saved`);return}
  const doc={...v,w,fc:$('#sl_fc').value.trim(),by:me||'',at:Date.now()},old=SLW['W'+w];SLW['W'+w]=doc;
- if(db){try{await db.doc('slw/W'+w).set(doc);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`)}catch(e){if(old)SLW['W'+w]=old;else delete SLW['W'+w];toast('Not saved – try again')}}
+ if(db){try{await db.doc('slw/W'+w).set(doc);undo=()=>kvUndo('slw/W'+w,old,x=>{if(x)SLW['W'+w]=x;else delete SLW['W'+w]},`Street lighting W${w}`);toast(`Street lighting W${w} saved · ${slAct(doc).toFixed(0)}%`,true)}catch(e){if(old)SLW['W'+w]=old;else delete SLW['W'+w];toast('Not saved – try again')}}
  if($('#sheet').classList.contains('on')&&$('#svBtn[data-slsave]'))slSheet(w);if(tab==='sync')renderSync()}
 /* Weekly slides: checklist -> PPTX built in the phone from the planner's slide template (KUL071 KM-PMX weekly meeting).
    Slides are found by their text, so the template can change slide order. Uses globals from index.html. */
@@ -2265,15 +2294,10 @@ function dkReady(id,w=dkW()){return dkSt(id,w).s!=='none'}
 function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
  const I=dkWkI(w),row=([id,l])=>{const st=dkSt(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${st.s!=='none'?'checked':''}><span class="dkt"><b>${l}</b><small>${esc(st.t)}</small></span>${st.s==='ok'?'<em class="ok">Ready</em>':st.s==='part'?'<em class="pt">In progress</em>':go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':'Update'}</button>`:st.s==='warn'?'<em class="wn">Check</em>':'<em>–</em>'}</label>`};
  const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Meeting slides · W${w}</h3>${wkChips(w,'dkw',stSync)}<div class="dkop${I.open?' on':''}">${I.open?`W${w} is still open until Tue ${dkDm(I.tue)}, 23:59. Slides show progress so far.`:`W${w} closed Tue ${dkDm(I.tue)}, 23:59. Slides use W${w} figures only.`}</div>
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>Meeting slides · W${w}</h3>${wkChips(w,'dkw',stDk)}<div class="dkop${I.open?' on':''}">${I.open?`W${w} is still open until Tue ${dkDm(I.tue)}, 23:59. Slides show progress so far.`:`W${w} closed Tue ${dkDm(I.tue)}, 23:59. Slides use W${w} figures only.`}</div>
  ${dkDes==='v4'?`<div class="dsg dsf">${['pptx','pdf'].map(x=>`<button class="${dkFmt===x?'on':''}" data-dkfmt="${x}"><b>${x.toUpperCase()}</b><small>${x==='pptx'?'Editable slides':'Same as Preview'}</small></button>`).join('')}</div>`:''}
  ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Add last week\'s deck in Sync › Setup files.':' Ask the planner to add it.'}</div>`}
- <div class="dkh">PMX slides</div><div class="dkl">${DKS.map(([id])=>row([id,lab[id]])).join('')}
- </div>
- <details class="dkp"${P6V['W'+w]?.txt?' open':''}><summary>Use exact P6 figures (optional)</summary>
- <div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
- <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(P6V['W'+w]?.txt||'')}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></details>
- <div class="dkh">Other departments</div><div class="dkl">${DKD.map((l,i)=>{const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=f||is?.rows?.length;return`<div class="dki${ok?'':' off'}"><input type="checkbox" data-dk="d${i}" ${ok?'checked':'disabled'}><span class="dkt"><b>${l}</b><small>${[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`Received · ${f.ph.length} page${f.ph.length>1?'s':''}${f.by?' · '+esc(f.by):''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`}</small></span>${i===4?`<button class="dkgo" data-isopen="${w}">Write</button>`:''}${f?`<button class="dkx" data-dkdrm="${i}" aria-label="Remove">✕</button>`:''}<label class="dkgo">${f?'Replace':'Upload'}<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden></label></div>`}).join('')}</div>
+ ${dkSecs(w)}
  <div class="mph">PDF or photos · each page becomes one slide. PPTX: export it as PDF first.</div>
  <div class="dkb"><button class="ghost" data-v4pv>Preview</button><button class="save" data-dkgo>Generate W${w} · ${dkDes==='v3'?'PPTX':dkFmt.toUpperCase()}</button></div>
  <div class="mph" style="text-align:center">${dkDes==='v3'?'Uses your slide template.':'Uses the new format.'} <button type="button" data-dkdes="${dkDes==='v3'?'v4':'v3'}" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit">${dkDes==='v3'?'Try new format':'Back to template format'}</button></div>
@@ -2318,7 +2342,7 @@ function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],d
   const A=mpParse(txt),D2={},WN={};days.forEach(d=>{if(A[d])D2[d]=A[d];if(A._w[d]&&Object.keys(A._w[d]).length)WN[d]=A._w[d]});const p=mpPeak(D2,days);mpT={w,D:D2,wn:WN,pk:p,v:p?MPC.reduce((o,[k])=>(o[k]=D2[p][k]||0,o),{}):null};mpSheet(w);toast(p?`${Object.keys(D2).length} days read · peak ${dsh(p)}`:'No headcount for W'+w)}catch(err){toast('Could not read chat – '+(err.message||err))}});
 }
 async function mpMaster(f){if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram template saved');renderSync()}catch(err){toast('Not saved – planner PIN needed')}}
-async function mpSave(){if(!mpT?.pk)return;if($('#svBtn')?.classList.contains('ok')){toast(`W${mpT.w} already saved`);return}const w=mpT.w,doc={w,d:mpT.D,wn:mpT.wn||{},peak:mpT.pk,v:mpT.v,by:me||'',at:Date.now()};MPW['W'+w]=doc;try{await db.doc('mpw/W'+w).set(doc);toast(`Manpower W${w} saved · ${mpTot(doc.v)} pax`);mpT=null;mpSheet(w);if(tab==='sync')renderSync()}catch(e){toast('Not saved – '+(e.message||'retry'))}}
+async function mpSave(){if(!mpT?.pk)return;if($('#svBtn')?.classList.contains('ok')){toast(`W${mpT.w} already saved`);return}const w=mpT.w,doc={w,d:mpT.D,wn:mpT.wn||{},peak:mpT.pk,v:mpT.v,by:me||'',at:Date.now()},old=MPW['W'+w];MPW['W'+w]=doc;try{await db.doc('mpw/W'+w).set(doc);undo=()=>kvUndo('mpw/W'+w,old,x=>{if(x)MPW['W'+w]=x;else delete MPW['W'+w]},`Manpower W${w}`);toast(`Manpower W${w} saved · ${mpTot(doc.v)} pax`,true);mpT=null;mpSheet(w);if(tab==='sync')renderSync()}catch(e){toast('Not saved – '+(e.message||'retry'))}}
 /* chart caches: iPhone shows the cached chart, so refresh every numeric series that reads this sheet */
 async function xlCharts(z,sheet,x){const V={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
  for(const m of x.matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){if(/t="(s|inlineStr|str|e)"/.test(m[2]))continue;const v=((m[3]||'').match(/<v>([^<]*)<\/v>/)||[])[1];if(v!=null&&v!==''&&!isNaN(+v))V[m[1]]=+v}
@@ -2771,10 +2795,10 @@ function renderSync(){
   const S=[
    cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Send to P6',d:nP6?`${nP6} update${nP6>1?'s':''} for P6${held?` · ${held} held`:''}`:'Nothing new',ok:p6Ok,wed:1},
    cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load P6 update',d:xerOk?`Data date ${dsh(B.dd)}`:'Latest XER from P6',ok:xerOk,wed:1},
-   {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'View':'Open',t:'Street lighting',d:SLW['W'+W0]?`Saved W${W0}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
-   {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Open',t:'Site manpower',d:MPW['W'+W0]?`${mpTot(MPW['W'+W0].v)} pax · peak ${dsh(MPW['W'+W0].peak)}`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
-   {n:4,a:'data-srpv',b:gen&&!nS?'View':'Open',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Done ${dsh(ymd(new Date(gen.at)))}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',b:nd===DKD.length?'View':'Open',t:'Meeting slides',d:`Departments ${nd} of ${DKD.length} in`,ok:nd===DKD.length,wed:1}].filter(Boolean);
+   {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'View':'Open',t:'Street lighting',d:SLW['W'+W0]?`Saved ${kvTm(SLW['W'+W0].at)}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
+   {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Open',t:'Site manpower',d:MPW['W'+W0]?`Saved ${kvTm(MPW['W'+W0].at)} · ${mpTot(MPW['W'+W0].v)} pax`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
+   {n:4,a:'data-srpv',b:gen&&!nS?'View':'Open',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Saved ${kvTm(gen.at)}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
+   {n:4,a:'data-dkopen',b:nd===DKD.length?'View':'Open',t:'Meeting slides',d:`Departments ${nd} of ${DKD.length} in`+(dkLast(W0)?` · last ${kvTm(dkLast(W0))}`:''),ok:nd===DKD.length,wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
@@ -2806,7 +2830,7 @@ async function rstAll(){if(ED())return resetAsk('all');const p=$('#rstPin')?.val
 function wkWin(d=wDate){const s=addD(d,-((new Date(d+'T00:00Z').getUTCDay()-3+7)%7));return[s,addD(s,7)]}
 function walkWeek(){const[s0,e0]=wkWin(today()),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));if(!L.length)return'done';const n=L.filter(a=>inW(U[sid(a.id)])).length;return n>=L.length?'done':n?'part':'none'}
 function tabDots(){try{const w=sWeek(cutMax()),sd=SG[w]?'done':SIDS.some(id=>soG(id,w))?'part':'none',wk=walkWeek(),T={home:wk,srp:sd==='done'&&wk!=='done'?'part':sd,acc:accWeek()},L={done:'done this week',part:'in progress this week',none:'not done this week'};
- for(const[k,v] of Object.entries(T)){const b=document.querySelector(`.tabs [data-tab="${k}"]`);if(b){b.dataset.st=v==='done'?'done':'none';/* red until done, green when done */b.title=(k==='home'?'Site walk ':k==='acc'?'Acceleration ':'SRP ')+(k==='srp'&&sd==='done'&&wk!=='done'?'waits for this week\'s site walk':L[v])}}}catch(e){}}
+ for(const[k,v] of Object.entries(T)){const b=document.querySelector(`.tabs [data-tab="${k}"]`);if(b){b.dataset.st=v==='done'?'done':'none';/* red until done, green when done */b.style.setProperty('--pc',Math.round(100*(v==='done'?1:k==='home'?walkFrac():k==='srp'?(sd==='done'?.5:SIDS.filter(id=>soG(id,w)).length/SIDS.length/2):v==='part'?.5:0)));b.title=(k==='home'?'Site walk ':k==='acc'?'Acceleration ':'SRP ')+(k==='srp'&&sd==='done'&&wk!=='done'?'waits for this week\'s site walk':L[v])}}}catch(e){}}
 function rerender(){tabDots();if(tab==='home'){if(!qPanel)renderHome(false)}if(tab==='dash')dashRefresh();if(tab==='sync')renderSync();if(tab==='acc'&&!$('#sheet').classList.contains('on'))renderAcc();if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp();if(!$('#s-find').classList.contains('off-r'))renderFind()}
 let liveP=false;const busy=()=>!!(oRoom||qPanel||F||$('#sheet')?.classList.contains('on'));
 function live(){if(busy())liveP=true;else{liveP=false;rerender()}}
@@ -3301,7 +3325,7 @@ const wPh=x=>avg(SIDS.map(id=>sPh(x.v[id]||SITEM[id].base)));
 async function hReset(w){if(!ED()){hOpen=SWK[w]?w:null;renderSrp();toast('Enter the planner PIN first, then tap Undo again');return}
   const e=SE[w],g=SG[w];if(!confirm(e?`Undo your edit of W${w}? It goes back to the exported/original values.`:`Undo export of W${w}?\n\n${g.rev?.length?'The app goes back to the export before this one.':'The app forgets this export. W'+w+' shows Draft again, so you can check and export it again.'}\n\nThe Excel file already downloaded or shared is not changed.`))return;
   try{if(e){await db.doc('srpw/'+sWid(w)).delete();delete SE[w]}else if(g){const r=g.rev||[];if(r.length){const p=r[r.length-1],n={...g,v:p.v,at:Date.now(),by:p.by,cut:p.cut,rev:r.slice(0,-1)};await db.doc('srpg/'+sWid(w)).set(n);SG[w]=n}else{await db.doc('srpg/'+sWid(w)).delete();delete SG[w]}}
-   sMerge();hOpen=null;renderSrp();toast(`W${w} reset`)}catch(err){toast('Not reset – '+(err.message||'check PIN'))}}
+   sMerge();hOpen=null;renderSrp();undo=async()=>{try{if(e){await db.doc('srpw/'+sWid(w)).set(e);SE[w]=e}else if(g){await db.doc('srpg/'+sWid(w)).set(g);SG[w]=g}sMerge();renderSrp();if(tab==='sync')renderSync();toast(`W${w} brought back`)}catch(x){toast('Not brought back – try again')}};toast(`W${w} reset`,true)}catch(err){toast('Not reset – '+(err.message||'check PIN'))}}
 function hEdit(x){if(!ED())return`<div class="hpw"><span>🔒 Enter planner PIN to edit W${x.w}</span><div><input type="password" id="hpw" inputmode="numeric" placeholder="PIN" autocomplete="off"><button data-hunlock>Unlock</button></div><small id="hpe"></small></div>`;
  if(!hDraft||hDraft.w!==x.w)hDraft={w:x.w,v:Object.fromEntries(SIDS.map(id=>[id,(x.v[id]||SITEM[id].base).slice()]))};
  return`<div class="hedit">${SRP.map(s=>`<div class="hsh">${s.label}<span>1st</span><span>2nd</span><span>3rd</span></div>${s.rows.map(([r])=>{const id=s.k+r;return`<div class="her"><b>${esc(sArea(id))}</b>${[0,1,2].map(k=>`<input class="hin" type="number" inputmode="decimal" min="0" max="100" step="1" data-hid="${id}" data-hk="${k}" value="${Math.round(hDraft.v[id][k]*1000)/10}">`).join('')}</div>`}).join('')}`).join('')}
@@ -3549,10 +3573,10 @@ function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=tod
  `;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-accms]');if(!b)return;e.stopPropagation();accMsSheet(b.dataset.accms)},true);
 /* ---- week chip status (green done / red pending) ---- */
-function kvSt(v){return v===true?' data-st="done"':v===false?' data-st="pend"':''}
-function stWalk(s0){try{if(s0===wkWin(today())[0])return walkWeek()==='done';if(s0>today())return null;const e0=addD(s0,7),ms=Date.parse(s0+'T00:00:00+08:00'),me0=Date.parse(e0+'T00:00:00+08:00'),inW=u=>!!u&&((u.wd&&u.wd>=s0&&u.wd<e0)||(u.hist||[]).some(h=>h.t>=ms&&h.t<me0));return A.filter(a=>effAt(a,ms).st!=='C').every(a=>inW(U[sid(a.id)]))}catch(e){return null}}
+function kvSt(v){if(v==null||v!==v)return'';const p=v===true?100:v===false?0:Math.max(0,Math.min(100,Math.round(v*100)));return` data-st="${p>=100?'done':'pend'}" data-pc style="--pc:${p}"`}
+function stWalk(s0){try{if(s0===wkWin(today())[0])return walkFrac();if(s0>today())return null;const e0=addD(s0,7),ms=Date.parse(s0+'T00:00:00+08:00'),me0=Date.parse(e0+'T00:00:00+08:00'),inW=u=>!!u&&((u.wd&&u.wd>=s0&&u.wd<e0)||(u.hist||[]).some(h=>h.t>=ms&&h.t<me0));return A.filter(a=>effAt(a,ms).st!=='C').every(a=>inW(U[sid(a.id)]))}catch(e){return null}}
 function stSrp(w){const W0=sWeek(cutMax());if(w>W0)return null;return!!SG[w]&&(w<W0||walkWeek()==='done')}
-function stSync(w){if(w<75||w>sWeek(cutMax()))return null;return!!SLW['W'+w]&&!!MPW['W'+w]&&!!SG[w]&&DKD.every((l,i)=>!!DKF[`W${w}_d${i}`])}
+function stSync(w){if(w<75||w>sWeek(cutMax()))return null;const k=[!!SLW['W'+w],!!MPW['W'+w],!!SG[w],DKD.every((l,i)=>!!DKF[`W${w}_d${i}`])];return k.filter(Boolean).length/k.length}
 function stDash(d,now){try{const w=now?sWeek(cutMax()):sWeek(d),k=[...Object.keys(P6S||{}),...Object.keys(PH||{})].sort()[0];if(!k||wkCut(w)<k)return null;return!!p6Hist(w)}catch(e){return null}}
 /* ---- keep the view when a screen or sheet redraws: page scroll, chip strips, open sections ---- */
 var kvLast={},kvShN='';
@@ -3561,9 +3585,9 @@ function kvSnap(el){const x={},d=new Set();kvList(el).forEach(([k,e])=>x[k]=e.sc
 function kvCenter(el){el.querySelectorAll('.wwc,.wkc,.dwk').forEach(x=>{const b=x.querySelector('button.on');if(!b||!x.clientWidth)return;const r=b.getBoundingClientRect(),q=x.getBoundingClientRect();if(r.left<q.left+4||r.right>q.right-4)x.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)})}
 function kvPut(el,S){kvList(el).forEach(([k,e])=>{if(k in S.x)e.scrollLeft=S.x[k]});el.querySelectorAll('details:not([open]):not([data-dd])>summary').forEach(e=>{if(S.d.has(e.textContent.trim().slice(0,50)))e.parentElement.open=true});if(el.scrollTop!==S.t)el.scrollTop=S.t;kvCenter(el)}
 function kvWrap(fn,sel){return function(){const el=document.querySelector(sel),keep=!!el&&kvLast[sel]===tab,S=keep?kvSnap(el):null;let r;try{r=fn.apply(this,arguments)}catch(err){console.error(err);const x=document.querySelector(sel);if(x&&!x.children.length)x.innerHTML=`<div class="note" style="margin:80px 16px">This screen could not load: ${esc(String(err&&err.message||err))}</div>`;throw err}const e2=document.querySelector(sel);if(e2){if(S)kvPut(e2,S);requestAnimationFrame(()=>kvCenter(e2))}kvLast[sel]=tab;return r}}
-function kvWrapSh(fn,nm){return function(){const sh=$('#sheet'),keep=sh.classList.contains('on')&&kvShN===nm,S=keep?kvSnap(sh):null,r=fn.apply(this,arguments);if(S)kvPut(sh,S);requestAnimationFrame(()=>kvCenter(sh));kvShN=nm;return r}}
+function kvWrapSh(fn,nm){return function(){const sh=$('#sheet'),keep=sh.classList.contains('on')&&kvShN===nm,S=keep?kvSnap(sh):null,r=fn.apply(this,arguments);if(S)kvPut(sh,S);svTick();requestAnimationFrame(()=>kvCenter(sh));kvShN=nm;return r}}
 /* ---- Save button state in sheets ---- */
-function svSet(clean,label){const b=$('#svBtn');if(!b)return;b.disabled=false;b.className='slsv '+(clean?'ok':'dirty');b.querySelector('span').textContent=label||(clean?'Saved':'Save')}
+function svSet(clean,label){const b=$('#svBtn');if(!b)return;b.disabled=false;b.className='slsv '+(clean?'ok':'dirty');b.querySelector('span').textContent=label||(clean?'Saved':'Save');if(clean)svTick()}
 function slDirty(w){const b=$('#svBtn');if(!b)return;if(slLocked(w)){b.className='slsv';b.disabled=true;b.querySelector('span').textContent='Locked';return}const sv=SLW['W'+w];if(!sv)return svSet(false);const v=slRead(),n=a=>(a||[]).map(x=>+x||0).join();svSet(!v.bad&&['f','p','c'].every(k=>n(v[k])===n(sv[k]))&&v.r.join('|')===(sv.r||[]).join('|')&&($('#sl_fc')?.value.trim()||'')===(sv.fc||''))}
 function mpDirty(w){const sv=MPW['W'+w];if(!sv||!mpT)return svSet(false);svSet(mpT.pk===sv.peak&&MPC.every(([k])=>(+mpT.v[k]||0)===(+sv.v?.[k]||0))&&JSON.stringify(mpT.D||{})===JSON.stringify(sv.d||{}))}
 /* ---- SRP report, viewed in the app from Sync ---- */
@@ -3577,7 +3601,38 @@ function srpSheet(){const w=sWeek(sCut),g=SG[w],nS=sPendAll().length,same=!!g&&S
  $('#sheet').classList.add('on');$('#dim').classList.add('on')}
 renderHome=kvWrap(renderHome,'#s-home');renderRoom=kvWrap(renderRoom,'#s-room');renderDash=kvWrap(renderDash,'#s-dash');renderSync=kvWrap(renderSync,'#s-sync');renderSrp=kvWrap(renderSrp,'#s-srp');renderAcc=kvWrap(renderAcc,'#s-acc');renderFind=kvWrap(renderFind,'#s-find');
 slSheet=kvWrapSh(slSheet,'sl');dkSheet=kvWrapSh(dkSheet,'dk');mpSheet=kvWrapSh(mpSheet,'mp');srpSheet=kvWrapSh(srpSheet,'srp');
-closeSheet=(f=>function(){kvShN='';return f.apply(this,arguments)})(closeSheet);
+closeSheet=(f=>function(){kvShN='';dkO={};return f.apply(this,arguments)})(closeSheet);
+
+/* ---- meeting slides: numbered sections, like Site Walk and Acceleration ---- */
+var dkO={};
+const kvTm=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?([ap])m$/i,(m,x)=>' '+x.toUpperCase()+'M');
+function dkLast(w){return Math.max(0,...DKD.map((l,i)=>DKF[`W${w}_d${i}`]?.at||0))}
+function walkFrac(){const[s0,e0]=wkWin(today()),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));return L.length?L.filter(a=>inW(U[sid(a.id)])).length/L.length:1}
+function stDk(w){try{if(w<75||w>sWeek(cutMax()))return null;const P=DKS.map(([id])=>dkSt(id,w).s),D=DKD.map((l,i)=>!!(DKF[`W${w}_d${i}`]||(i===4&&ISS['W'+w]?.rows?.length)));return(P.filter(x=>x==='ok'||x==='part').length+D.filter(Boolean).length)/(P.length+D.length)}catch(e){return null}}
+function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};let n=0;
+ const ck=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+ const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs dks${dkO[key]?' op':''}${ok?' done':''}" data-step="${n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
+ const inc=(id,on,dis,l)=>`<label class="dkin" aria-label="Put ${esc(l)} in the slides"><input type="checkbox" data-dk="${id}" ${on?'checked':''} ${dis?'disabled':''}><i>${ck}</i></label>`;
+ const pmx=DKS.map(([id])=>{const st=dkSt(id,w),ok=st.s==='ok'||st.s==='part',go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'',l=lab[id]||id;
+  const body=(go?`<div class="dkbt"><button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button></div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
+ <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(P6V['W'+w]?.txt||'')}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div>`:'');
+  return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',false,l),body)}).join('');
+ const dep=DKD.map((l,i)=>{const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`Received · ${f.ph.length} page${f.ph.length>1?'s':''}${f.by?' · '+esc(f.by):''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
+  const body=`<div class="dkbt">${i===4?`<button class="dkgo" data-isopen="${w}">Write</button>`:''}<label class="dkgo">${f?'Replace':'Upload'}<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden></label>${f?`<button class="dkgo wn" data-dkdrm="${i}">Remove</button>`:''}</div>`;
+  return sec('d'+i,ok,esc(l),t,ok?(f?'Received':'Written'):'Missing',inc('d'+i,ok,!ok,l),body)}).join('');
+ return`<div class="dkh">PMX slides</div><div class="acl2 stepl dkst">${pmx}</div><div class="dkh">Other departments</div><div class="acl2 stepl dkst">${dep}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dksec]');if(!b)return;e.stopPropagation();const k=b.dataset.dksec,c=b.closest('.dks');dkO[k]=!dkO[k];c.classList.toggle('op',dkO[k]);vib(4)},true);
+/* ---- undo pop-up after a save ---- */
+async function kvUndo(path,old,put,name){try{if(old)await db.doc(path).set(old);else await db.doc(path).delete();put(old);if($('#sheet').classList.contains('on')){if(path.startsWith('slw/')&&$('#svBtn[data-slsave]'))slSheet(+path.slice(5));if(path.startsWith('mpw/')&&$('[data-mpsave]')){mpT=null;mpSheet(+path.slice(5))}}if(tab==='sync')renderSync();toast(`${name} put back as before`)}catch(e){toast('Not undone – try again')}}
+/* ---- saved tick: short check-mark when Save worked ---- */
+document.addEventListener('click',e=>{if(e.target.closest('#svBtn'))window.__svT=Date.now()},true);
+function svTick(){const b=$('#svBtn');if(!b||Date.now()-(window.__svT||0)>8000||!/\bok\b/.test(b.className))return;window.__svT=0;const g=b.querySelector('svg');if(g)g.innerHTML='<path d="M5 12.5l4.5 4.5L19 7.5"/>';b.classList.add('tick');vib(8);setTimeout(()=>b.classList.remove('tick'),1400)}
+/* ---- swipe left or right to change week ---- */
+(()=>{let sx=0,sy=0,go=false,tg=null;const hs=(el,root)=>{for(let x=el;x&&x!==root&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if((o==='auto'||o==='scroll')&&x.scrollWidth>x.clientWidth+4)return true}return false};
+ document.addEventListener('touchstart',e=>{tg=e.target;const t=e.touches[0];sx=t.clientX;sy=t.clientY;go=e.touches.length===1&&!tg.closest('input,textarea,select,canvas,svg,.mvb,.wkc,.wwc,.dwk,.kmw,[data-noswipe]')},{passive:true});
+ document.addEventListener('touchend',e=>{if(!go)return;go=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2.2)return;
+  const sh=$('#sheet'),root=sh.classList.contains('on')?sh:document.querySelector('.scr:not(.hide):not(.off-r)');if(!root||!root.contains(tg)||hs(tg,root))return;if(root.id==='s-room')return;
+  const on=root.querySelector('.wkc button.on,.wwc button.on,.dwk button.on');if(!on)return;let nx=dx<0?on.nextElementSibling:on.previousElementSibling;while(nx&&nx.tagName!=='BUTTON')nx=dx<0?nx.nextElementSibling:nx.previousElementSibling;if(nx){nx.click();toast('W'+((nx.textContent.match(/W(\d+)/)||[])[1]||''))}},{passive:true})})();
 /* boot last: every helper above lives in the same block and is ready */
 boot();setTimeout(moveTind,50);
 }
