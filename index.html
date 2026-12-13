@@ -1257,6 +1257,26 @@ html,body{background:var(--bg)}
 .mtgsec:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
 .dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}
 .dkp6{margin-top:8px}.dkp6 textarea{width:100%;box-sizing:border-box}
+
+/* v78: one type scale, Sync is the reference */
+#app .stepl .acst b,#app .route2 .acst b{font-size:14px!important;font-weight:600!important;letter-spacing:0}
+#app .stepl>.acs.dkgh .acst b{font-size:15px!important;font-weight:700!important}
+#app .stepl .acst small{font-size:12px!important}
+#app .acv b{font-size:15px!important}
+#app .acv small{font-size:11px!important}
+#app .sec h2,#app .bh h2,#app #s-dash .bh h2,#app .srpb .bh h2,#app .dh h2{font:700 17px/1.3 var(--font),sans-serif!important;letter-spacing:-.2px!important}
+/* v78: Key milestones editor, iPhone grouped list */
+#sheet .msl{gap:8px!important;background:none!important}
+#sheet .msr{grid-template-columns:1fr 1fr 30px!important;gap:6px 8px!important;padding:8px 10px 10px!important;border-radius:14px!important;background:var(--bg)!important;box-shadow:none!important;border:0!important}
+#sheet .msr>input[name=n]{grid-column:1/3!important;width:100%!important;height:36px!important;border:0!important;background:none!important;padding:0 2px!important;font:700 16px var(--font),sans-serif!important}
+#sheet .msr>.msx{position:static!important;grid-column:3;grid-row:1;align-self:center;width:28px!important;height:28px!important;border-radius:50%!important;font-size:12px!important;padding:0}
+#sheet .msr label{grid-row:2;font-size:11px!important;font-weight:600!important}
+#sheet .msr label:last-of-type{grid-column:2/4}
+#sheet .msr input[type=date]{height:38px!important;border:0!important;background:var(--card)!important;border-radius:10px!important;font:500 14px var(--font),sans-serif!important;padding:0 10px!important}
+#sheet .msadd{height:44px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--navy) 35%,transparent)!important;background:none!important;color:var(--navy)!important;font-weight:700}
+#sheet .msl~.adr{position:sticky;bottom:0;z-index:5;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:12px -20px 0;padding:10px 20px;background:var(--card);border-top:1px solid var(--line)}
+#sheet .msl~.adr .qb{height:46px;border-radius:12px;margin:0}
+#sheet .msl~.adl{display:block;margin:6px auto 0;background:none;border:0;color:#d23a46;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1290,7 +1310,7 @@ html,body{background:var(--bg)}
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="shim.js?v=13"></script>
+<script src="shim.js?v=14"></script>
 <script>
 const vr=(c,p)=>+(+c).toFixed(2)-+(+p).toFixed(2); /* variance from the shown 2-dp values, so hero and tables agree */
 function cutMs(d){return Date.parse(d+'T00:00:00+08:00')-1} /* one cut-off for all tabs: Tue 23:59:59 MYT before data date d (Wed) */
@@ -2487,27 +2507,7 @@ async function v4Preview(){const w=dkW(),sel=new Set([...document.querySelectorA
  try{P=dkDes==='v4'?await v4Pages(w,sel):(sel.has('d4')?[`<div class="vs">${v4Iss(w,ISS['W'+w]||{rows:[]})}</div>`]:[])}catch(e){pgOff();return toast('Preview failed – '+(e.message||e))}finally{sCut=sc0}
  pgSet(.85,`Drawing ${P.length} slides…`);await pgPaint();pgOff();
  if(dkDes!=='v4'&&!P.length)return toast('Preview shows the new format and the Issue / Concern slide');
- const v=document.createElement('div');v.id='v4pv';const sc=Math.min(1,(innerWidth-24)/1280);v.innerHTML=`<div class="mvh"><b>Preview · W${w} · ${dkDes} · ${P.length} slides</b><button data-v4x aria-label="Close">✕</button></div><div class="v4b"><style>${V4CSS}
-/* v78: one type scale, Sync is the reference */
-#app .stepl .acst b,#app .route2 .acst b{font-size:14px!important;font-weight:600!important;letter-spacing:0}
-#app .stepl>.acs.dkgh .acst b{font-size:15px!important;font-weight:700!important}
-#app .stepl .acst small{font-size:12px!important}
-#app .acv b{font-size:15px!important}
-#app .acv small{font-size:11px!important}
-#app .sec h2,#app .bh h2,#app #s-dash .bh h2,#app .srpb .bh h2,#app .dh h2{font:700 17px/1.3 var(--font),sans-serif!important;letter-spacing:-.2px!important}
-/* v78: Key milestones editor, iPhone grouped list */
-#sheet .msl{gap:8px!important;background:none!important}
-#sheet .msr{grid-template-columns:1fr 1fr 30px!important;gap:6px 8px!important;padding:8px 10px 10px!important;border-radius:14px!important;background:var(--bg)!important;box-shadow:none!important;border:0!important}
-#sheet .msr>input[name=n]{grid-column:1/3!important;width:100%!important;height:36px!important;border:0!important;background:none!important;padding:0 2px!important;font:700 16px var(--font),sans-serif!important}
-#sheet .msr>.msx{position:static!important;grid-column:3;grid-row:1;align-self:center;width:28px!important;height:28px!important;border-radius:50%!important;font-size:12px!important;padding:0}
-#sheet .msr label{grid-row:2;font-size:11px!important;font-weight:600!important}
-#sheet .msr label:last-of-type{grid-column:2/4}
-#sheet .msr input[type=date]{height:38px!important;border:0!important;background:var(--card)!important;border-radius:10px!important;font:500 14px var(--font),sans-serif!important;padding:0 10px!important}
-#sheet .msadd{height:44px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--navy) 35%,transparent)!important;background:none!important;color:var(--navy)!important;font-weight:700}
-#sheet .msl~.adr{position:sticky;bottom:0;z-index:5;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:12px -20px 0;padding:10px 20px;background:var(--card);border-top:1px solid var(--line)}
-#sheet .msl~.adr .qb{height:46px;border-radius:12px;margin:0}
-#sheet .msl~.adl{display:block;margin:6px auto 0;background:none;border:0;color:#d23a46;font-size:13px;font-weight:600}
-</style>${P.map(p=>`<div class="v4w" style="width:${1280*sc}px;height:${720*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:1280px">${p}</div></div>`).join('')}</div>`;$('#v4pv')?.remove();document.body.appendChild(v);
+ const v=document.createElement('div');v.id='v4pv';const sc=Math.min(1,(innerWidth-24)/1280);v.innerHTML=`<div class="mvh"><b>Preview · W${w} · ${dkDes} · ${P.length} slides</b><button data-v4x aria-label="Close">✕</button></div><div class="v4b"><style>${V4CSS}</style>${P.map(p=>`<div class="v4w" style="width:${1280*sc}px;height:${720*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:1280px">${p}</div></div>`).join('')}</div>`;$('#v4pv')?.remove();document.body.appendChild(v);
  v.querySelectorAll('img[data-blob]').forEach(async im=>{const b=await getBlob(im.dataset.blob);if(b)im.src=URL.createObjectURL(new Blob([b]))})}
 /* v3 manpower page body: the v4 plan without its own header, cut to the slide body (title and subtitle come from the v3 layout) */
 const MPH=620;
@@ -3534,7 +3534,7 @@ async function boot(){
   let C0=null;try{C0=window.__cache?await window.__cache():JSON.parse(localStorage.getItem('kt_db')||'null')}catch(e){}
   if(C0&&C0['base/current']){const d=C0['base/current'];prevBase=d.prev||null;setBase({...d});U={};Object.keys(C0).forEach(k=>{if(k.startsWith('upd/')&&k.split('/').length===2)U[k.slice(4)]=C0[k];if(k.startsWith('acc/'))ACCU[k.slice(4)]=C0[k]});if(C0['accp/plan']?.sec)ACCP=C0['accp/plan']}
   else try{const r=await fetch('baseline.json');setBase({...(await r.json()),at:0})}catch(e){}
-  if(C0?.['srpm/b1']?.acts)B1=C0['srpm/b1'];else try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
+  /* week history from the phone copy, so the first paint shows every past week chip */if(C0)Object.keys(C0).forEach(k=>{if(k.startsWith('p6h/')&&k.split('/').length===2)PH[k.slice(4)]=C0[k]});if(C0?.['srpm/b1']?.acts)B1=C0['srpm/b1'];else try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
   renderHome(true);goTab('dash');
   const W=window.claude;if(!W?.use){noteMsg='Preview – updates are not saved. Open the published app on your phone.';renderHome(false);return}
   [db,user,assets,dl,sampleFn]=await Promise.all(['db','user','assets','downloads','sample'].map(n=>W.use(n).catch(()=>null)));$('#aiBtn').hidden=true;
@@ -3555,7 +3555,7 @@ async function boot(){
   db.collection('mpw').onSnapshot(q=>{MPW={};q.docs.forEach(d=>MPW[d.id]=d.data())},()=>{});db.doc('mpm/master').onSnapshot(d=>{MPM=d.exists?d.data():{}},()=>{});
   db.collection('dkd').onSnapshot(q=>{DKF={};q.docs.forEach(d=>DKF[d.id]=d.data())},()=>{});
   db.collection('slw').onSnapshot(q=>{SLW={};q.docs.forEach(d=>SLW[d.id]=d.data())},()=>{});
-  db.collection('p6h').onSnapshot(q=>{PH={};q.docs.forEach(d=>PH[d.id]=d.data())},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
+  db.collection('p6h').onSnapshot(q=>{const o=JSON.stringify(PH);PH={};q.docs.forEach(d=>PH[d.id]=d.data());/* week chips depend on this list: redraw when it changes */if(JSON.stringify(PH)!==o&&tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpw').onSnapshot(q=>{SE={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SE[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpg').onSnapshot(q=>{SG={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SG[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
