@@ -3633,6 +3633,12 @@ async function kvUndo(path,old,put,name){try{if(old)await db.doc(path).set(old);
 /* ---- saved tick: short check-mark when Save worked ---- */
 document.addEventListener('click',e=>{if(e.target.closest('#svBtn'))window.__svT=Date.now()},true);
 function svTick(){const b=$('#svBtn');if(!b||Date.now()-(window.__svT||0)>8000||!/\bok\b/.test(b.className))return;window.__svT=0;const g=b.querySelector('svg');if(g)g.innerHTML='<path d="M5 12.5l4.5 4.5L19 7.5"/>';b.classList.add('tick');vib(8);setTimeout(()=>b.classList.remove('tick'),1400)}
+/* ---- week chip strips: the tapped week glides into view with its neighbour weeks on both sides ---- */
+const WKS={},wkScr=s=>s.scrollWidth>s.clientWidth+2?s:s.parentElement&&s.parentElement.scrollWidth>s.parentElement.clientWidth+2?s.parentElement:null,wkKey=s=>(s.closest('.scr,#sheet')?.id||'')+'|'+s.className;
+document.addEventListener('click',e=>{const b=e.target.closest('.wkc button,.wwc button');if(!b)return;const sc=wkScr(b.parentElement);if(sc)WKS[wkKey(b.parentElement)]=sc.scrollLeft;setTimeout(()=>requestAnimationFrame(wkVis),0)},true);
+function wkVis(){document.querySelectorAll('.wkc,.wwc').forEach(st=>{const on=st.querySelector('button.on'),sc=on&&wkScr(st);if(!sc)return;const k=wkKey(st),old=WKS[k];delete WKS[k];if(old!=null)sc.scrollLeft=old;
+ const bs=[...st.querySelectorAll('button')].map(b=>[b,b.getBoundingClientRect()]).sort((x,y)=>x[1].left-y[1].left),i=bs.findIndex(x=>x[0]===on),sr=sc.getBoundingClientRect(),l=(bs[i-1]||bs[i])[1],r=(bs[i+1]||bs[i])[1];
+ let d=0;if(l.left<sr.left+6)d=l.left-sr.left-6;else if(r.right>sr.right-6)d=r.right-sr.right+6;if(Math.abs(d)>1)sc.scrollBy({left:d,behavior:old!=null&&!RM.matches?'smooth':'auto'})})}
 /* ---- swipe left or right to change week ---- */
 (()=>{let sx=0,sy=0,go=false,tg=null;const hs=(el,root)=>{for(let x=el;x&&x!==root&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if((o==='auto'||o==='scroll')&&x.scrollWidth>x.clientWidth+4)return true}return false};
  document.addEventListener('touchstart',e=>{tg=e.target;const t=e.touches[0];sx=t.clientX;sy=t.clientY;go=e.touches.length===1&&!tg.closest('input,textarea,select,canvas,svg,.mvb,.wkc,.wwc,.dwk,.kmw,[data-noswipe],#s-srp .hx')},{passive:true});
