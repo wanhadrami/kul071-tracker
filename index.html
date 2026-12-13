@@ -3665,6 +3665,8 @@ function wkAlign(st,sm){const on=st.querySelector('button.on'),sc=on&&wkScr(st);
  let s0=Math.max(0,Math.min(n-k,Math.round((x0-R[0].left)/pitch)));if(i<=s0)s0=i-1;else if(i>=s0+k-1)s0=i-k+2;s0=Math.max(0,Math.min(n-k,s0));
  const d=R[s0].left-x0;if(Math.abs(d)>1)sc.scrollBy({left:d,behavior:sm&&!RM.matches?'smooth':'auto'})}
 document.addEventListener('click',e=>{if(e.target.closest('.wkc button,.wwc button')){wkT=Date.now()+1500;setTimeout(()=>requestAnimationFrame(()=>document.querySelectorAll('.wkc,.wwc').forEach(x=>wkAlign(x,true))),0)}},true);
+/* a chip can turn on without a re-render (SRP graph swipe, async loads): follow it the same way */
+new MutationObserver(M=>{const S=new Set();M.forEach(m=>{const b=m.target;if(b.tagName==='BUTTON'&&b.classList.contains('on')&&b.parentElement&&b.parentElement.matches('.wkc,.wwc'))S.add(b.parentElement)});if(S.size)requestAnimationFrame(()=>S.forEach(x=>wkAlign(x,true)))}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* ---- swipe left or right to change week ---- */
 (()=>{let sx=0,sy=0,go=false,tg=null;const hs=(el,root)=>{for(let x=el;x&&x!==root&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowX;if((o==='auto'||o==='scroll')&&x.scrollWidth>x.clientWidth+4)return true}return false};
  document.addEventListener('touchstart',e=>{tg=e.target;const t=e.touches[0];sx=t.clientX;sy=t.clientY;go=e.touches.length===1&&!tg.closest('input,textarea,select,canvas,svg,.mvb,.wkc,.wwc,.dwk,.kmw,[data-noswipe],#s-srp .hx')},{passive:true});
