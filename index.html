@@ -1192,25 +1192,23 @@ html,body{background:var(--bg)}
 #dkpg .pgb i{display:block;height:100%;width:0;border-radius:99px;background:#18489c;transition:width .25s}
 #dkr{z-index:210!important}
 
-/* week chip status: green = all done, red = pending; selected week = blue ring */
-.wkc button[data-st=done],.wwc button[data-st=done]{background:color-mix(in srgb,#1a9a52 15%,var(--card,#fff))!important;color:#11733c!important}
-.wkc button[data-st=pend],.wwc button[data-st=pend]{background:color-mix(in srgb,#d23a46 13%,var(--card,#fff))!important;color:#b0212f!important}
-.dwk button[data-st=done]{background:rgba(26,154,82,.42)!important;color:#fff!important;border-color:rgba(26,154,82,.6)!important}
-.dwk button[data-st=pend]{background:rgba(210,58,70,.42)!important;color:#fff!important;border-color:rgba(210,58,70,.6)!important}
-.wkc button.on[data-st],.wwc button.on[data-st]{box-shadow:inset 0 0 0 2.5px #2f6fd0;font-weight:800}
-.dwk button.on[data-st]{box-shadow:inset 0 0 0 2.5px #fff;font-weight:800}
+/* week chip status: neutral chip, green text = week complete; selected week = blue outline */
+.wkc button[data-st],.wwc button[data-st]{background:var(--card)!important}
+.wkc button[data-st=done],.wwc button[data-st=done]{color:#11733c!important}
+.wkc button.on,.wwc button.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 2.5px #2f6fd0!important;font-weight:800}
+.wkc button.on[data-st=done],.wwc button.on[data-st=done]{color:#11733c!important}
+.wkc button.on small,.wwc button.on small{color:var(--mute)!important;opacity:1}
+.dwk button[data-st=done]:not(.on){color:#7fe0a6!important}
+.dwk button.on[data-st=done]{color:#11733c!important}
 .wkc button i{display:none}
-@media (prefers-color-scheme:dark){.wkc button[data-st=done],.wwc button[data-st=done]{color:#7fe0a6!important}.wkc button[data-st=pend],.wwc button[data-st=pend]{color:#ff9aa3!important}.wkc button.on[data-st],.wwc button.on[data-st]{box-shadow:inset 0 0 0 2.5px #6ea0ff}}
+@media (prefers-color-scheme:dark){.wkc button[data-st=done],.wwc button[data-st=done],.wkc button.on[data-st=done],.wwc button.on[data-st=done]{color:#7fe0a6!important}.wkc button.on,.wwc button.on{box-shadow:inset 0 0 0 2.5px #6ea0ff!important}}
 .slsv.dirty{background:var(--tint);color:#fff}
 .slsv:disabled{opacity:.5}
 .srvt td,.srvt th{text-align:center;padding:7px 6px;font-size:13px}
 .srvt td:first-child,.srvt th:first-child{text-align:left}
 
-/* rings: percent done on week chips and tab dots */
-.wwc button,.dwk button{position:relative}
-.wkc button[data-pc]::after,.wwc button[data-pc]::after,.dwk button[data-pc]::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:conic-gradient(currentColor calc(var(--pc,0)*1%),color-mix(in srgb,currentColor 25%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 2.4px,#000 3px);mask:radial-gradient(circle,transparent 2.4px,#000 3px);pointer-events:none}
-.tabs button[data-st]::after{width:11px!important;height:11px!important;box-shadow:none!important;-webkit-mask:radial-gradient(circle,transparent 2.6px,#000 3.2px);mask:radial-gradient(circle,transparent 2.6px,#000 3.2px)}
-.tabs button[data-st=none]::after{background:conic-gradient(#d23a46 calc(var(--pc,0)*1%),color-mix(in srgb,#d23a46 30%,transparent) 0)!important}
+/* tab status: plain dot, red = pending, green = done */
+.tabs button[data-st=none]::after,.tabs button[data-st=part]::after{background:#d23a46!important}
 .tabs button[data-st=done]::after{background:#1a9a52!important}
 /* sticky week strip */
 #s-sync .sywk,#s-srp .srwk,#s-acc>.wkc{position:sticky;top:0;z-index:6;background:var(--bg)}
@@ -1234,9 +1232,6 @@ html,body{background:var(--bg)}
 .mtgsec:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
 .dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}
 .dkp6{margin-top:8px}.dkp6 textarea{width:100%;box-sizing:border-box}
-.wkc button.on:not([data-st]),.wwc button.on:not([data-st]){background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 2.5px #2f6fd0!important;font-weight:800}
-.wkc button.on:not([data-st]) small,.wwc button.on:not([data-st]) small{color:var(--mute)!important}
-.tabs button[data-st=part]::after{background:conic-gradient(#d23a46 calc(var(--pc,0)*1%),color-mix(in srgb,#d23a46 30%,transparent) 0)!important}
 </style>
 </head>
 <body>
