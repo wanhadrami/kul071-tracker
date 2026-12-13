@@ -1224,6 +1224,7 @@ html,body{background:var(--bg)}
 #sheet .msr label{display:flex!important;flex-direction:column;gap:4px;min-width:0;margin:0!important;font-size:11px;font-weight:700;color:var(--mute);text-transform:none}
 #sheet .msr input{width:100%!important;min-width:0!important;box-sizing:border-box;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px var(--font),sans-serif}
 #sheet .msr input[type=date]{padding:0 10px;font-size:14px;-webkit-appearance:none;appearance:none}
+#sheet .msadd{display:block;width:100%;margin:12px 0 0}
 /* sticky week strip */
 #s-sync .sywk,#s-srp .srwk,#s-acc>.wkc{position:sticky;top:0;z-index:6;background:var(--bg)}
 #sheet>.wkc{position:sticky;top:-1px;z-index:6;background:inherit;margin-left:0;margin-right:0}
@@ -1821,9 +1822,9 @@ function openSh(h){$('#sheet').innerHTML=`<div class="grab"></div>${h}`;$('#shee
 function msRead(){return[...document.querySelectorAll('#sheet .msr')].map(r=>[r.querySelector('[name=n]').value.trim(),r.querySelector('[name=a]').value,r.querySelector('[name=b]').value])}
 function msSheet(l){l=l||(MSC||MS).map(x=>[x[0],x[1],x[2]||'']);openSh(`<h3>Milestones</h3><div class="sub">Romp 3 &amp; 4. Leave “To” empty for a single date. Fill “To” for a window.</div>
  <div class="msl">${l.map((m,i)=>`<div class="msr"><input name="n" placeholder="Milestone" value="${esc(m[0])}"><label>From<input name="a" type="date" value="${m[1]||''}"></label><label>To<input name="b" type="date" value="${m[2]||''}"></label><button class="msx" data-msdel="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <div class="adr"><button class="qb" data-msadd>+ Add milestone</button><button class="qb pri" data-mssave>Save</button></div><button class="adl" data-msreset>Back to default list</button>`)}
+ <button class="qb msadd" data-msadd>+ Add milestone</button><div class="adr"><button class="qb" data-mscancel>Cancel</button><button class="qb pri" data-mssave>Save</button></div><button class="adl" data-msreset>Back to default list</button>`)}
 async function msSave(reset){const l=reset?null:msRead().filter(m=>m[0]);if(l&&l.some(m=>!m[1]||(m[2]&&m[2]<m[1])))return toast('Each milestone needs a date. “To” must be after “From”.');
- try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);toast('Milestones saved')}catch(e){toast('Not saved – planner only')}}
+ const prev=MSC?MSC.map(x=>x.slice()):null;try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);undo=async()=>{try{if(prev)await db.doc('cfg/ms').set({list:prev,at:Date.now(),by:me||''});else await db.doc('cfg/ms').delete();MSC=prev;renderDash(1);toast('Milestones brought back')}catch(e){toast('Not brought back – try again')}};toast(reset?'Milestones reset':'Milestones saved',true)}catch(e){toast('Not saved – planner only')}}
 const API=(u,o)=>window.__api?window.__api(u,o):Promise.reject({message:'Only in the published app'});
 async function admSheet(k){if(k==='pins'){openSh('<h3>Team PINs</h3><div class="sub">Loading…</div>');try{admPinList(await (await API('/api/users')).json())}catch(e){openSh(`<h3>Team PINs</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
  if(k==='bk'){openSh('<h3>Backup</h3><div class="sub">Loading…</div>');try{const l=await (await API('/api/backup')).json();openSh(`<h3>Backup</h3><div class="sub">Auto backup every Sunday 23:00. The last 12 are kept. A backup of the current data is made before each restore.</div>
@@ -3038,7 +3039,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('drst' in d){dR='';dD='';hxK='';arSel=null;dnSel=null;flOpen.clear();renderDash(1);vib(6);return}
   if('dwk' in d){dWk=d.dwk||null;gSet(dWk?sWeek(dWk):null);renderDash(2);vib(5);return}
   if('msall' in d){msAll=!msAll;renderDash(1);return}
-  if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('msreset' in d){msSave(true);return}
+  if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('mscancel' in d){closeSheet();return}if('msreset' in d){msSave(true);return}
   if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#apin').value.replace(/\D/g,''),r:$('#apr').value});return}
   if('bknow' in d){admBk('now');return}if(d.bkdl){admBk('dl',d.bkdl);return}if(d.bkrs){admBk('rs',d.bkrs);return}if(d.bkrm){admBk('rm',d.bkrm);return}if('tgset' in d){admTg();return}if('shc' in d){closeSheet();return}
   if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(ED())$('#b1In').click();return}
