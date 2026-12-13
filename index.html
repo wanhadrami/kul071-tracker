@@ -1210,6 +1210,12 @@ html,body{background:var(--bg)}
 /* tab status: plain dot, red = pending, green = done */
 .tabs button[data-st=none]::after,.tabs button[data-st=part]::after{background:#d23a46!important}
 .tabs button[data-st=done]::after{background:#1a9a52!important}
+/* v71: one week chip standard on every tab and sheet: same size, type, colours, 4 in view, oldest left, newest right */
+#app .wkc>button,#app .wwc>button,#sheet .wkc>button,#sheet .wwc>button{flex:0 0 calc((100% - 18px)/4)!important;min-width:0;height:auto;padding:8px 2px!important;border-radius:12px!important;border:0!important;line-height:1.15;text-align:center;font-weight:700;font-size:13px;display:block}
+#app .wwc:has(.wwd)>button{flex-basis:calc((100% - 70px)/4)!important}
+#app .wkc>button b,#app .wwc>button b,#sheet .wkc>button b,#sheet .wwc>button b{display:block;font-size:13px;font-weight:inherit}
+#app .wkc>button small,#app .wwc>button small,#sheet .wkc>button small,#sheet .wwc>button small{display:block;font-size:10px!important;font-weight:600;white-space:nowrap}
+.wkc,.wwc{scroll-snap-type:none!important;scroll-padding:0 6px}
 /* sticky week strip */
 #s-sync .sywk,#s-srp .srwk,#s-acc>.wkc{position:sticky;top:0;z-index:6;background:var(--bg)}
 #sheet>.wkc{position:sticky;top:-1px;z-index:6;background:inherit;margin-left:0;margin-right:0}
@@ -2216,7 +2222,7 @@ function slAct(v){const T=SLZ.reduce((x,z)=>x+z[1],0);return Object.entries(SLWT
 const wkCut=w=>addD(cutMax(),-7*(sWeek(cutMax())-w));
 /* labels only: a week runs Wed 00:00 – Tue 23:59; show the Tuesday cut-off. Stored cut stays the Wednesday report day */
 const cutTue=s=>addD(s,-1),wkTue=w=>cutTue(wkCut(w)),cutLbl=c=>c&&new Date(c+'T00:00').getDay()===3?addD(c,-1):c;
-function wkChips(cur,attr,ok){const W0=sWeek(cutMax());return`<div class="wkc">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>W0-i).map(w=>`<button class="${w===cur?'on':''}" data-${attr}="${w}"${kvSt(ok?ok(w):null)}>W${w}<small>${dsh(wkTue(w))}</small></button>`).join('')}</div>`}
+function wkChips(cur,attr,ok){const W0=sWeek(cutMax());return`<div class="wkc">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>W0-i).map(w=>`<button class="${w===cur?'on':''}" data-${attr}="${w}"${kvSt(ok?ok(w):null)}><b>W${w}</b><small>${w===W0?'Now':dsh(wkTue(w))}</small></button>`).join('')}</div>`}
 let slWk=null;
 function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW['W'+w],c=slGet(w),from=sv?null:Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k<w).sort((a,b)=>b-a)[0];
  $('#sheet').innerHTML=`<div class="grab"></div><div class="slhd"><h3>Street lighting</h3><button class="slsv${sv?' ok':''}" id="svBtn" data-slsave="${w}" aria-label="Save W${w}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>${sv?'Saved':'Save'}</span></button></div>${wkChips(w,'slw',x=>x<75?null:!!SLW['W'+x])}
