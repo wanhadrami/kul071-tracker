@@ -1771,19 +1771,26 @@ async function accSave(){const e=accE;if(!e||!canWrite)return;const a=accAll().f
 async function accImport(f){if(typeof XLSX==='undefined')return toast('Excel library did not load');try{toast('Reading tracker…');
  const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true}),ws=wb.Sheets['Schedule'];if(!ws)return toast('Sheet "Schedule" not found');
  const g=(c,r)=>{const v=ws[c+r];return v?v.v:null},dt=v=>v instanceof Date?ymd(new Date(v.getTime()+12*36e5)):null,sec=[];let fl=null;
- const R=XLSX.utils.decode_range(ws['!ref']).e.r+1;for(let r=9;r<=R;r++){const T=g('T',r);
-  if(T==null&&g('A',r)&&!g('B',r)){fl=String(g('A',r)).trim();continue}
-  if(T==='S'){sec.push({n:String(g('A',r)),s:String(g('B',r)||'').trim(),fl,a:[]});continue}
-  if(T==='A'&&sec.length)sec[sec.length-1].a.push({i:String(g('A',r)),n:String(g('B',r)||'').trim(),d:g('C',r)||'',p:g('D',r)||'',bs:dt(g('E',r)),bf:dt(g('F',r)),s:dt(g('H',r)),f:dt(g('I',r)),l:+g('L',r)||0,mp:g('Q',r),ma:g('R',r),rm:g('S',r)||'',row:r})}
- if(!sec.length)return toast('No sections found (column T = S / A)');
+ const RG=XLSX.utils.decode_range(ws['!ref']),R=RG.e.r+1;
+ /* columns by header names (row with "Item" in A), so inserted columns (e.g. Actual start/finish) do not shift the data; old fixed letters as fallback */
+ const K={i:'A',n:'B',d:'C',p:'D',bs:'E',bf:'F',s:'H',f:'I',l:'L',mp:'Q',ma:'R',rm:'S',t:'T'};let hr=8;for(let r=1;r<=15;r++)if(String(g('A',r)||'').trim().toLowerCase()==='item'){hr=r;break}
+ if(String(g('A',hr)||'').trim().toLowerCase()==='item'){let G='';for(let c=0;c<=RG.e.c;c++){const L=XLSX.utils.encode_col(c),h=String(g(L,hr)||'').trim().toLowerCase(),gv=g(L,hr-1);if(gv!=null&&String(gv).trim())G=String(gv).trim().toLowerCase();if(!h)continue;
+  if(h==='activity')K.n=L;else if(h==='discipline'||h==='trade')K.d=L;else if(h==='action party')K.p=L;else if(h==='type')K.t=L;else if(h.startsWith('remark'))K.rm=L;
+  else if(h==='actual %')K.l=L;else if(G.startsWith('baseline')){if(h==='start')K.bs=L;if(h==='finish')K.bf=L}else if(G.startsWith('r1')){if(h==='start')K.s=L;if(h==='finish')K.f=L}else if(G.startsWith('manpower')){if(h==='plan')K.mp=L;if(h==='actual')K.ma=L}}}
+ for(let r=hr+1;r<=R;r++){const T=g(K.t,r);
+  if(T==null&&g('A',r)&&!g(K.n,r)){fl=String(g('A',r)).trim();continue}
+  if(T==='S'){sec.push({n:String(g('A',r)),s:String(g(K.n,r)||'').trim(),fl,a:[]});continue}
+  if(T==='A'&&sec.length)sec[sec.length-1].a.push({i:String(g('A',r)),n:String(g(K.n,r)||'').trim(),d:g(K.d,r)||'',p:g(K.p,r)||'',bs:dt(g(K.bs,r)),bf:dt(g(K.bf,r)),s:dt(g(K.s,r)),f:dt(g(K.f,r)),l:+g(K.l,r)||0,mp:g(K.mp,r),ma:g(K.ma,r),rm:g(K.rm,r)||'',row:r})}
+ if(!sec.length)return toast(`No sections found (column ${K.t} = S / A)`);
  const ss=wb.Sheets['Section Summary'],ms=[];if(ss)for(let r=21;r<30;r++){const n=ss['A'+r]?.v;if(n&&ss['B'+r]?.v instanceof Date)ms.push({n:String(n),p:dt(ss['B'+r].v),b:dt(ss['C'+r]?.v)})}
  /* cut-off date: A5 (a date, or text such as "Cut-off Date: 10/12/2026"); else the cell beside a "Cut-off" label in rows 1–8 */
  const cdt=v=>{if(v instanceof Date)return dt(v);if(typeof v==='number'&&v>40000)return dt(new Date(Date.UTC(1899,11,30)+v*864e5));const m=String(v||'').match(/(\d{1,2})[\/\-. ](\d{1,2}|[A-Za-z]{3,})[\/\-. ](\d{2,4})/);if(!m)return null;const mo=/\d/.test(m[2])?+m[2]:'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].slice(0,3).toLowerCase())/3+1,y=+m[3]<100?2000+ +m[3]:+m[3];return mo>0?`${y}-${String(mo).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`:null};
  let cut=cdt(g('A',5));for(let r=1;r<=8&&!cut;r++)for(const c of'ABCDEFGH'){const v=g(c,r);if(/cut.?off/i.test(String(v||''))){cut=cdt(v)||cdt(g(String.fromCharCode(c.charCodeAt(0)+1),r))||cdt(g(c,r+1));if(cut)break}}
  const src=String(g('A',2)||''),rev=(f.name.match(/Rev[ _]?\d+/i)||[''])[0].replace('_',' ');
- let xid=null;if(assets){const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));xid=r.id}
+ /* the export fills the stored file, so keep a file as the template only when it is the full tracker (has its Dashboard sheet) */
+ let xid=null;const full=!!wb.Sheets['Dashboard'];if(full&&assets){const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));xid=r.id}
  const O={};accAll().forEach(a=>O[accK(a)]=a.l);sec.forEach(s=>s.a.forEach(a=>{const v=O[accK(a)];if(v!=null)a.l0=v}));
- const P={rev:rev||'Rev',src,cut,r1:sec.flatMap(s=>s.a).reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),sec,ms:ms.length?ms:accPlan().ms,xid,name:f.name,at:Date.now(),by:me||''};
+ const P={col:{l:K.l,ma:K.ma,rm:K.rm},rev:rev||'Rev',src,cut,r1:sec.flatMap(s=>s.a).reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),sec,ms:ms.length?ms:accPlan().ms,xid,name:f.name,at:Date.now(),by:me||''};
  await db.doc('accp/plan').set(P);ACCP=P;renderAcc();toast(`Tracker loaded · ${sec.reduce((n,s)=>n+s.a.length,0)} activities${cut?` · W${sWeek(accTue(cut))} (taken ${dsh(cut)})`:' · no cut-off date in A5'}`)}catch(e){console.error(e);toast('Not loaded – '+(e.message||'check the file'))}}
 /* Excel export: the tracker file itself with actual %, manpower actual and remarks filled in; cut-off = today. Without a stored file: a plain table */
 async function accExport(t0){const P=accPlan(),t=t0||today(),cur=t===today(),AC=a=>accAc(a,cur?null:t),L=accAll(),fn=`ROMP_3-4_Acceleration_Tracker_${t.slice(8)}${t.slice(5,7)}${t.slice(2,4)}.xlsx`;
@@ -1791,7 +1798,7 @@ async function accExport(t0){const P=accPlan(),t=t0||today(),cur=t===today(),AC=
  try{const buf=P.xid?await getBlob(P.xid):null;
  if(buf&&typeof JSZip!=='undefined'){const z=await JSZip.loadAsync(buf),wb=await z.file('xl/workbook.xml').async('string'),rels=await z.file('xl/_rels/workbook.xml.rels').async('string'),path=sPathFn(wb,rels)('Schedule');if(!path)throw Error('Schedule sheet missing');
   let x=await z.file(path).async('string');[x]=sPut(x,'A5',sNum(sSer(t)));
-  L.forEach(a=>{if(!a.row)return;const u=ACCU[accK(a)];[x]=sPut(x,'L'+a.row,sNum(AC(a)/100));if(u?.ma!=null)[x]=sPut(x,'R'+a.row,sNum(u.ma));if(u?.rm)[x]=sPut(x,'S'+a.row,sStr(u.rm))});
+  const C=P.col||{l:'L',ma:'R',rm:'S'};L.forEach(a=>{if(!a.row)return;const u=ACCU[accK(a)];[x]=sPut(x,C.l+a.row,sNum(AC(a)/100));if(u?.ma!=null)[x]=sPut(x,C.ma+a.row,sNum(u.ma));if(u?.rm)[x]=sPut(x,C.rm+a.row,sStr(u.rm))});
   z.file(path,x);z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
   return save(await z.generateAsync({type:'uint8array',compression:'DEFLATE'}))}
  if(typeof XLSX==='undefined')return toast('Excel library did not load');
