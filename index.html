@@ -3565,7 +3565,7 @@ async function boot(){
   db.collection('iss').onSnapshot(q=>{ISS={};q.docs.forEach(d=>ISS[d.id]=d.data())},()=>{});
   db.collection('mpw').onSnapshot(q=>{MPW={};q.docs.forEach(d=>MPW[d.id]=d.data())},()=>{});db.doc('mpm/master').onSnapshot(d=>{MPM=d.exists?d.data():{}},()=>{});
   db.collection('dkd').onSnapshot(q=>{DKF={};q.docs.forEach(d=>DKF[d.id]=d.data())},()=>{});
-  db.collection('slw').onSnapshot(q=>{SLW={};q.docs.forEach(d=>SLW[d.id]=d.data())},()=>{});
+  db.collection('slw').onSnapshot(q=>{const o=JSON.stringify(SLW);SLW={};q.docs.forEach(d=>SLW[d.id]=d.data());/* street lighting card on Dashboard: redraw when data arrives */if(JSON.stringify(SLW)!==o&&tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});
   db.collection('p6h').onSnapshot(q=>{const o=JSON.stringify(PH);PH={};q.docs.forEach(d=>PH[d.id]=d.data());/* week chips depend on this list: redraw when it changes */if(JSON.stringify(PH)!==o&&tab==='dash'&&!$('#sheet').classList.contains('on'))dashRefresh()},()=>{});db.collection('xlog').onSnapshot(q=>{XL=q.docs.map(d=>d.data()).sort((a,b)=>b.t-a.t)},()=>{});
   db.collection('srpo').onSnapshot(q=>{SO={};q.docs.forEach(d=>SO[d.id]=d.data());if(tab==='srp'&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.collection('srpw').onSnapshot(q=>{SE={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SE[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
