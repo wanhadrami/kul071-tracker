@@ -3712,6 +3712,17 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dksec]');if(!b)return;e.stopPropagation();const k=b.dataset.dksec,c=b.closest('.mtgsec');dkO[k]=!dkO[k];c.classList.toggle('op',dkO[k]);vib(4)},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-dkck]');if(!b||!db)return;e.stopPropagation();const id=b.dataset.dkck,w=dkW(),p='dkck/W'+w,old=DKCK['W'+w]?{...DKCK['W'+w]}:null,nw={...(old||{}),[id]:{at:+b.dataset.at,t:Date.now(),by:me||''}};b.disabled=true;
  try{await db.doc(p).set(nw);DKCK['W'+w]=nw;vib(8);dkSheet(w);undo=()=>kvUndo(p,old,o=>{if(o)DKCK['W'+w]=o;else delete DKCK['W'+w];dkSheet(w)},'Check mark');toast('Marked checked',1)}catch(x){b.disabled=false;toast('Not saved – check signal')}},true);
+
+/* TEMP audit (preview only, removed before push): Construction % by weighting and scope */
+function p6Aud(){if(location.hash!=='#audit'||!B.acts?.length)return;const pd=B.dd,C=B.acts.filter(a=>a.ph!=='CX'),
+ sets=[['PMX R3/R4 in B1 (app)',C.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4')&&(!B1||B1.acts[a.id]))],['PMX R3/R4 all',C.filter(a=>a.scope==='PMX'&&(a.romp==='R3'||a.romp==='R4'))],['PMX all romps',C.filter(a=>a.scope==='PMX')],['All construction',C]],
+ W=(l,f,w)=>{const t=l.reduce((x,a)=>x+(w(a)||0),0);return t?l.reduce((x,a)=>x+(w(a)||0)*(f(a)||0),0)/t:NaN},g=a=>B1?.acts[a.id],
+ F=v=>isNaN(v)?'–':v.toFixed(2);
+ const rows=sets.map(([n,l])=>{const c=a=>p6p(a,{st:a.st,pct:a.pct,src:'p6'}),k=a=>p6p(a,eff(a)),bp=a=>b1Plan(a.id,pd),fin=l.filter(a=>a.st!=='C').reduce((m,a)=>a.ef>m?a.ef:m,''),bf=l.reduce((m,a)=>(g(a)?.[1]||'')>m?g(a)[1]:m,'');
+  return`<tr><td>${n}<br><small>${l.length} acts · cost ${l.reduce((x,a)=>x+a.w,0).toFixed(0)} · BLfin ${bf} · fin ${fin}</small></td><td>${F(W(l,bp,a=>g(a)?.[2]))}</td><td>${F(W(l,bp,a=>a.w))}</td><td>${F(W(l,c,a=>a.od))}</td><td>${F(W(l,c,a=>a.w))}</td><td>${F(W(l,k,a=>a.od))}</td><td>${F(W(l,k,a=>a.w))}</td></tr>`}).join('');
+ let o=document.getElementById('p6aud');if(!o){o=document.createElement('div');o.id='p6aud';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#000;overflow:auto;padding:12px;font:12px/1.4 monospace';document.body.appendChild(o)}
+ o.innerHTML=`<b>P6 audit · data date ${pd} · ${esc(B.proj||'')} · B1 ${esc(B1?.name||'none')}</b><table border=1 cellpadding=4 style="border-collapse:collapse;margin-top:8px"><tr><th>Set</th><th>Plan BLw</th><th>Plan cost</th><th>P6 dur</th><th>P6 cost</th><th>App dur</th><th>App cost</th></tr>${rows}</table>`}
+setInterval(p6Aud,3000);addEventListener('hashchange',p6Aud);
 /* ---- undo pop-up after a save ---- */
 async function kvUndo(path,old,put,name){try{if(old)await db.doc(path).set(old);else await db.doc(path).delete();put(old);if($('#sheet').classList.contains('on')){if(path.startsWith('slw/')&&$('#svBtn[data-slsave]'))slSheet(+path.slice(5));if(path.startsWith('mpw/')&&$('[data-mpsave]')){mpT=null;mpSheet(+path.slice(5))}}if(tab==='sync')renderSync();toast(`${name} put back as before`)}catch(e){toast('Not undone – try again')}}
 /* ---- saved tick: short check-mark when Save worked ---- */
