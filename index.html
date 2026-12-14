@@ -1255,7 +1255,7 @@ html,body{background:var(--bg)}
 .dkin i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;color:transparent}
 .dkin i svg{width:14px;height:14px}.dkin input:checked+i{background:var(--tint);box-shadow:none;color:#fff}.dkin input:disabled+i{opacity:.4}
 .mtgsec:not(.op)>.dksb{display:none}.dksb{border-top:1px solid var(--line);padding:10px 14px 12px}
-.dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}
+.dkbt{display:flex;gap:8px;flex-wrap:wrap}.dkbt .dkgo{margin:0}.dkbt .dkok{display:inline-flex;align-items:center;gap:5px;background:#1f8a4c}.dkbt .dkok svg{width:13px;height:13px}
 .dkp6{margin-top:8px}.dkp6 textarea{width:100%;box-sizing:border-box}
 
 /* v78: one type scale, Sync is the reference */
@@ -1720,7 +1720,7 @@ function renderAcc(){const W0=sWeek(cutMax()),aw=accW&&accW<W0?accW:null,P=accPl
   return`<div class="acs${op?' op':''}${l.length&&g.n.c===l.length?' done':''}" data-step="${esc(s.n)}" style="--sc:${accFl(s)==='FF'?SWC.R3:SWC.R4}"><button class="ach" data-accsec="${esc(s.n)}">${secHead({n:esc(s.n),t:esc(s.s),sub:`${accFl(s)==='FF'?'First floor':'Ground floor'} · ${g.n.c}/${l.length} done · <span class="nw">finish ${dsh(g.f)}</span>`,ac:g.ac,pl:g.pl,tn:t<P.r1?'':tn,v:g.ac.toFixed(1)+'%',vs:t<P.r1?'actual':'plan '+g.pl.toFixed(1)+'%'})}</button>${op?`<div class="acrs">${f.map(row).join('')}</div>`:''}</div>`}).join('');
  const pre=t<P.r1,dR1=accN(t,P.r1);
  const lab=`<div class="hst">${pre?`<div><small>R1 starts</small><b>${dsh(P.r1)} · ${dR1} d</b></div>`:`<div><small>${aw?'Plan W'+aw:'Plan today'}</small><b>${O.pl.toFixed(1)}%</b></div><div><small>${v>=0?'Ahead':'Behind'}</small><b class="${v>=0?'up':'dn'}">${accPts(v)} pts</b></div>`}<div><small>Work done</small><b>${Math.round(O.ea)} / ${O.w} d</b></div><div><small>Started</small><b>${O.n.c+O.n.p}/${L.length} · ${O.n.c} done</b></div></div>`;
- $('#s-acc').innerHTML=heroX({eye:`ROMP 3 & 4 · ${esc(P.rev||'')}${P.cut?` · W${sWeek(accTue(P.cut))} · taken ${dsh(P.cut)}`:''}`,title:'Acceleration',btn:'<button class="hbtn hbp" data-accx aria-label="Export Excel">XLS</button>',st:{cls:'idle',txt:aw?`W${aw} · as of Tue ${dsh(t)}`:pre?`R1 starts ${dsh(P.r1)}`:(lastU?`Updated ${new Date(lastU).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'Tap an activity to update')},val:O.ac,label:lab,mark:pre?null:O.pl,box:(()=>{const m=accMs().find(m=>m.p>=t);return m?`<button class="hxc hxms" data-accms="${esc(m.n)}"><small>${esc(m.n)} in</small><b>${accN(t,m.p)} days</b><span>${dmy(m.p)}</span></button>`:''})()})+`
+ $('#s-acc').innerHTML=heroX({eye:`ROMP 3 & 4${/\d/.test(P.rev||'')?' · '+esc(P.rev):''}${P.cut?` · W${sWeek(accTue(P.cut))} · taken ${dsh(P.cut)}`:''}`,title:'Acceleration',btn:'<button class="hbtn hbp" data-accx aria-label="Export Excel">XLS</button>',st:{cls:'idle',txt:aw?`W${aw} · as of Tue ${dsh(t)}`:pre?`R1 starts ${dsh(P.r1)}`:(lastU?`Updated ${new Date(lastU).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'Tap an activity to update')},val:O.ac,label:lab,mark:pre?null:O.pl,box:(()=>{const m=accMs().find(m=>m.p>=t);return m?`<button class="hxc hxms" data-accms="${esc(m.n)}"><small>${esc(m.n)} in</small><b>${accN(t,m.p)} days</b><span>${dmy(m.p)}</span></button>`:''})()})+`
   ${wkChips(aw??W0,'accw',x=>{const P=accPlan(),[a,b]=wkWin(wkTue(x));if(P.cut&&wkTue(x)===accTue(P.cut))return true;return P.r1&&b<=P.r1?null:accWeek(x)==='done'})}
   <div class="sec"><h2>Key milestones</h2></div><div class="kmw">${kmTiles()}</div>
   <div class="sec"><h2>Plan vs actual</h2></div><div class="acc1">${accCurve(t)}</div>
@@ -1790,7 +1790,7 @@ async function accImport(f){if(typeof XLSX==='undefined')return toast('Excel lib
  /* the export fills the stored file, so keep a file as the template only when it is the full tracker (has its Dashboard sheet) */
  let xid=null;const full=!!wb.Sheets['Dashboard'];if(full&&assets){const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));xid=r.id}
  const O={};accAll().forEach(a=>O[accK(a)]=a.l);sec.forEach(s=>s.a.forEach(a=>{const v=O[accK(a)];if(v!=null)a.l0=v}));
- const P={col:{l:K.l,ma:K.ma,rm:K.rm},rev:rev||'Rev',src,cut,r1:sec.flatMap(s=>s.a).reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),sec,ms:ms.length?ms:accPlan().ms,xid,name:f.name,at:Date.now(),by:me||''};
+ const P={col:{l:K.l,ma:K.ma,rm:K.rm},rev:rev||(/\d/.test(accPlan().rev||'')?accPlan().rev:''),src,cut,r1:sec.flatMap(s=>s.a).reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),sec,ms:ms.length?ms:accPlan().ms,xid,name:f.name,at:Date.now(),by:me||''};
  await db.doc('accp/plan').set(P);ACCP=P;renderAcc();toast(`Tracker loaded · ${sec.reduce((n,s)=>n+s.a.length,0)} activities${cut?` · W${sWeek(accTue(cut))} (taken ${dsh(cut)})`:' · no cut-off date in A5'}`)}catch(e){console.error(e);toast('Not loaded – '+(e.message||'check the file'))}}
 /* Excel export: the tracker file itself with actual %, manpower actual and remarks filled in; cut-off = today. Without a stored file: a plain table */
 async function accExport(t0){const P=accPlan(),t=t0||today(),cur=t===today(),AC=a=>accAc(a,cur?null:t),L=accAll(),fn=`ROMP_3-4_Acceleration_Tracker_${t.slice(8)}${t.slice(5,7)}${t.slice(2,4)}.xlsx`;
@@ -2333,7 +2333,9 @@ async function slSave(wb){const w=wb||slWk||sWeek(cutMax()),v=slRead();if(v.bad)
  if($('#sheet').classList.contains('on')&&$('#svBtn[data-slsave]'))slSheet(w);if(tab==='sync')renderSync()}
 /* Weekly slides: checklist -> PPTX built in the phone from the planner's slide template (KUL071 KM-PMX weekly meeting).
    Slides are found by their text, so the template can change slide order. Uses globals from index.html. */
-let DK={},P6V={},DKF={},MPW={},MPM={};
+let DK={},P6V={},DKF={},MPW={},MPM={},DKCK={};
+/* 'Mark checked': planner confirms a save made after the meeting. Keyed to that save's time, so a new save asks again. */
+const dkCk=(id,w,at)=>!!at&&DKCK['W'+w]?.[id]?.at===at;
 // P6 layout rows pasted as-is (WBS  %Plan  %Complete  %Variance) -> {proj,con,gf,ff,rf:{p,c,v}}
 function dkP6Parse(txt){const o={};for(const line of String(txt||'').split(/\n/)){const u=line.toUpperCase(),n=[...line.matchAll(/-?\d+(?:\.\d+)?(?=\s*%)/g)].map(m=>parseFloat(m[0]));
  const id=u.includes('CONSTRUCTION')?'con':u.includes('GROUND')?'gf':u.includes('FIRST')?'ff':u.includes('ROOF')?'rf':(u.includes('KUL071')||u.includes('BASELINE'))?'proj':null;if(id&&n.length>=3){const t=n.slice(-3);o[id]={p:t[0],c:t[1],v:t[2]}}}return o}
@@ -2359,7 +2361,8 @@ function srpPK(k,w){const H=(SRPK['W'+(w-1)]||SRPK0['W'+(w-1)])?.[k];if(H)return
 function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(I.tue)}`:'';
  if(id==='sl'){const v=SLW['W'+w];if(!v){let k=w-1;while(k>w-60&&!SLW['W'+k])k--;return{s:'none',t:`Not saved for W${w}`+(SLW['W'+k]?` · last saved W${k}`:'')}}const T=x=>['f','p','c'].reduce((a,q)=>a+(x[q]||[]).reduce((b,c)=>b+(+c||0),0),0),n=SLW['W'+(w+1)];let k=w-1;while(k>w-60&&!SLW['W'+k])k--;const pv=SLW['W'+k],late=!!v.at&&ymd(new Date(v.at))>I.cut;
   if(n&&T(v)>T(n))return{s:'warn',t:`Higher than W${w+1} · check which week it belongs to`};if(pv&&T(v)<T(pv))return{s:'warn',t:`Lower than W${k} · check the figures`};
-  return{s:late?'warn':I.open?'part':'ok',t:`Saved ${dkDm(v.at||Date.now())}`+(late?` · after the W${w} meeting, check it`:op)}}
+  const ck=late&&dkCk('sl',w,v.at);if(ck)return{s:I.open?'part':'ok',t:`Saved ${dkDm(v.at)} · checked ${dkDm(DKCK['W'+w].sl.t)}`};
+  return{s:late?'warn':I.open?'part':'ok',t:`Saved ${dkDm(v.at||Date.now())}`+(late?` · after the W${w} meeting, check it`:op),ck:late?v.at:0}}
  if(id==='p6'){if(P6V['W'+w]?.txt)return{s:'ok',t:'P6 figures pasted below'};if(!B.dd||!B1)return{s:'none',t:'Import the P6 XER and baseline first'};
   if(B.dd>I.cut){const h=p6Hist(w);return h?{s:'ok',t:`From P6 data date ${dkD2(h.dd)}`}:{s:'none',t:`No P6 figures kept for W${w} · paste them below`}}
   return{s:I.open?'part':'ok',t:(B.dd>I.lo?`P6 data date ${dkD2(B.dd)}`:`P6 ${dkD2(B.dd)} + approved site walk`)+op}}
@@ -2368,7 +2371,8 @@ function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(
  if(!g||!g.v)return I.open&&S.rows.some(([r])=>soG(id+r,w))?{s:'part',t:'Being updated in SRP'+op}:{s:'none',t:I.open?'Not exported yet'+op:`SRP W${w} not saved`};
  const late=!!g.at&&ymd(new Date(g.at))>I.cut,n=SWK[w+1],same=late&&!!n?.v&&S.rows.every(([r])=>JSON.stringify(g.v[id+r])===JSON.stringify(n.v[id+r]));
  if(same)return{s:'warn',t:`Same as W${w+1}, saved after the W${w} meeting · re-save W${w}`};
- return{s:late?'warn':I.open?'part':'ok',t:(g.at?`Saved ${dkDm(g.at)}`:'From the original file')+(late?` · after the W${w} meeting, check it`:op)}}
+ if(late&&dkCk(id,w,g.at))return{s:I.open?'part':'ok',t:`Saved ${dkDm(g.at)} · checked ${dkDm(DKCK['W'+w][id].t)}`};
+ return{s:late?'warn':I.open?'part':'ok',t:(g.at?`Saved ${dkDm(g.at)}`:'From the original file')+(late?` · after the W${w} meeting, check it`:op),ck:late?g.at:0}}
 function dkReady(id,w=dkW()){return dkSt(id,w).s!=='none'}
 function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
  const I=dkWkI(w),row=([id,l])=>{const st=dkSt(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${st.s!=='none'?'checked':''}><span class="dkt"><b>${l}</b><small>${esc(st.t)}</small></span>${st.s==='ok'?'<em class="ok">Ready</em>':st.s==='part'?'<em class="pt">In progress</em>':go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':'Update'}</button>`:st.s==='warn'?'<em class="wn">Check</em>':'<em>–</em>'}</label>`};
@@ -3575,6 +3579,7 @@ async function boot(){
   db.doc('accp/plan').onSnapshot(d=>{ACCP=d.exists?d.data():null;if(tab==='acc'&&!$('#sheet').classList.contains('on'))renderAcc()},()=>{});
   db.collection('srpk').onSnapshot(q=>{SRPK={};q.docs.forEach(d=>SRPK[d.id]=d.data())},()=>{});
   db.collection('p6v').onSnapshot(q=>{P6V={};q.docs.forEach(d=>P6V[d.id]=d.data())},()=>{});
+  db.collection('dkck').onSnapshot(q=>{DKCK={};q.docs.forEach(d=>DKCK[d.id]=d.data())},()=>{});
   db.doc('srpm/deck').onSnapshot(d=>{DK=d.exists?d.data():{}},()=>{});
   db.doc('slm/master').onSnapshot(d=>{SLM=d.exists?d.data():{}},()=>{});db.doc('slm/map').onSnapshot(d=>{SLMAP=d.exists?d.data():{}},()=>{});
   db.collection('iss').onSnapshot(q=>{ISS={};q.docs.forEach(d=>ISS[d.id]=d.data())},()=>{});
@@ -3648,7 +3653,7 @@ function kmTiles(){const t=today(),KO=['H2C','PFHO','PCO'],ko=m=>{const i=KO.ind
 function accMsSheet(n){const m=accMs().find(x=>x.n===n);if(!m)return;const t=today(),L=accAll(),g=accN(t,m.p),bf=m.b?accN(m.p,m.b):null,
  by=L.filter(a=>a.f&&a.f<=m.p),dn=by.filter(a=>accAc(a)>=100).length,bh=by.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length,
  nx=L.filter(a=>a.f&&a.f>=t&&a.f<=addD(t,14)),nxb=nx.filter(a=>accAc(a)<100&&accAc(a)-accPl(a,t)<-.5).length;
- $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(m.n)}</h3><div class="sub">Key milestone · ${esc(accPlan().rev||'')}</div>
+ $('#sheet').innerHTML=`<div class="grab"></div><h3>${esc(m.n)}</h3><div class="sub">Key milestone${/\d/.test(accPlan().rev||'')?' · '+esc(accPlan().rev):''}</div>
  <div class="msg"><div><small>Forecast</small><b>${dmy(m.p)}</b></div><div><small>Baseline</small><b>${m.b?dmy(m.b):'–'}</b></div><div><small>Variance</small><b class="${bf!=null&&bf<0?'dn':'up'}">${bf==null?'–':bf===0?'On baseline':Math.abs(bf)+' d '+(bf>0?'early':'late')}</b></div><div><small>${g>=0?'To go':'Passed'}</small><b>${Math.abs(g)} d</b></div></div>
  <div class="lb">Leading indicator</div><div class="msl"><div><b>${dn} of ${by.length}</b><span>activities planned before ${esc(m.n)} are done</span></div><div><b class="${bh?'dn':'up'}">${bh}</b><span>of them behind plan today</span></div><div><b>${nx.length}</b><span>due in the next 14 days${nxb?`, ${nxb} behind`:''}</span></div></div>
  `;$('#sheet').classList.add('on');$('#dim').classList.add('on');vib(4)}
@@ -3695,7 +3700,7 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
  const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs mtgsec${stp.includes('.')?' dksub':''}${dkO[key]?' op':''}${ok?' done':''}" data-step="${stp||n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
  const inc=(id,on,dis,l)=>`<label class="dkin" aria-label="Put ${esc(l)} in the slides"><input type="checkbox" data-dk="${id}" ${on?'checked':''} ${dis?'disabled':''}><i>${ck}</i></label>`;
  const pmx=DKS.map(([id],k)=>{stp='1.'+(k+1);const st=dkSt(id,w),ok=st.s==='ok'||st.s==='part',go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'',l=lab[id]||id;
-  const body=(go?`<div class="dkbt"><button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button></div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
+  const body=(go||st.ck?`<div class="dkbt">${go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button>`:''}${st.ck?`<button class="dkgo dkok" data-dkck="${id}" data-at="${st.ck}">${ck}Mark checked</button>`:''}</div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
  <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(P6V['W'+w]?.txt||'')}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div>`:'');
   return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',false,l),body)}).join('');
  const dep=DKD.map((l,i)=>{stp=String(i+2);const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`Received · ${f.ph.length} page${f.ph.length>1?'s':''}${f.by?' · '+esc(f.by):''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
@@ -3705,6 +3710,8 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
  const nOk=DKS.filter(([id])=>{const x=dkSt(id,w).s;return x==='ok'||x==='part'}).length,gh=`<div class="acs dkgh${nOk===DKS.length?' done':''}" data-step="1"><div class="ach"><span class="acst"><b>Planning &amp; scheduling</b><small>${nOk} of ${DKS.length} ready</small></span></div></div>`;
  return`<div class="acl2 stepl dkst">${gh}${pmx}${dep}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dksec]');if(!b)return;e.stopPropagation();const k=b.dataset.dksec,c=b.closest('.mtgsec');dkO[k]=!dkO[k];c.classList.toggle('op',dkO[k]);vib(4)},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dkck]');if(!b||!db)return;e.stopPropagation();const id=b.dataset.dkck,w=dkW(),p='dkck/W'+w,old=DKCK['W'+w]?{...DKCK['W'+w]}:null,nw={...(old||{}),[id]:{at:+b.dataset.at,t:Date.now(),by:me||''}};b.disabled=true;
+ try{await db.doc(p).set(nw);DKCK['W'+w]=nw;vib(8);dkSheet(w);undo=()=>kvUndo(p,old,o=>{if(o)DKCK['W'+w]=o;else delete DKCK['W'+w];dkSheet(w)},'Check mark');toast('Marked checked',1)}catch(x){b.disabled=false;toast('Not saved – check signal')}},true);
 /* ---- undo pop-up after a save ---- */
 async function kvUndo(path,old,put,name){try{if(old)await db.doc(path).set(old);else await db.doc(path).delete();put(old);if($('#sheet').classList.contains('on')){if(path.startsWith('slw/')&&$('#svBtn[data-slsave]'))slSheet(+path.slice(5));if(path.startsWith('mpw/')&&$('[data-mpsave]')){mpT=null;mpSheet(+path.slice(5))}}if(tab==='sync')renderSync();toast(`${name} put back as before`)}catch(e){toast('Not undone – try again')}}
 /* ---- saved tick: short check-mark when Save worked ---- */
