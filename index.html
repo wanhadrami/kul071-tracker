@@ -1776,7 +1776,7 @@ async function accImport(f){if(typeof XLSX==='undefined')return toast('Excel lib
  const K={i:'A',n:'B',d:'C',p:'D',bs:'E',bf:'F',s:'H',f:'I',l:'L',mp:'Q',ma:'R',rm:'S',t:'T'};let hr=8;for(let r=1;r<=15;r++)if(String(g('A',r)||'').trim().toLowerCase()==='item'){hr=r;break}
  if(String(g('A',hr)||'').trim().toLowerCase()==='item'){let G='';for(let c=0;c<=RG.e.c;c++){const L=XLSX.utils.encode_col(c),h=String(g(L,hr)||'').trim().toLowerCase(),gv=g(L,hr-1);if(gv!=null&&String(gv).trim())G=String(gv).trim().toLowerCase();if(!h)continue;
   if(h==='activity')K.n=L;else if(h==='discipline'||h==='trade')K.d=L;else if(h==='action party')K.p=L;else if(h==='type')K.t=L;else if(h.startsWith('remark'))K.rm=L;
-  else if(h==='actual %')K.l=L;else if(G.startsWith('baseline')){if(h==='start')K.bs=L;if(h==='finish')K.bf=L}else if(G.startsWith('r1')){if(h==='start')K.s=L;if(h==='finish')K.f=L}else if(G.startsWith('manpower')){if(h==='plan')K.mp=L;if(h==='actual')K.ma=L}}}
+  else if(h==='actual %')K.l=L;else if(G.startsWith('baseline')){if(h==='start')K.bs=L;if(h==='finish')K.bf=L}else if(G.startsWith('r1')||G.startsWith('pmx planned')){if(h==='start')K.s=L;if(h==='finish')K.f=L}else if(G.startsWith('manpower')){if(h==='plan')K.mp=L;if(h==='actual')K.ma=L}}}
  for(let r=hr+1;r<=R;r++){const T=g(K.t,r);
   if(T==null&&g('A',r)&&!g(K.n,r)){fl=String(g('A',r)).trim();continue}
   if(T==='S'){sec.push({n:String(g('A',r)),s:String(g(K.n,r)||'').trim(),fl,a:[]});continue}
@@ -1786,9 +1786,10 @@ async function accImport(f){if(typeof XLSX==='undefined')return toast('Excel lib
  /* cut-off date: A5 (a date, or text such as "Cut-off Date: 10/12/2026"); else the cell beside a "Cut-off" label in rows 1–8 */
  const cdt=v=>{if(v instanceof Date)return dt(v);if(typeof v==='number'&&v>40000)return dt(new Date(Date.UTC(1899,11,30)+v*864e5));const m=String(v||'').match(/(\d{1,2})[\/\-. ](\d{1,2}|[A-Za-z]{3,})[\/\-. ](\d{2,4})/);if(!m)return null;const mo=/\d/.test(m[2])?+m[2]:'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].slice(0,3).toLowerCase())/3+1,y=+m[3]<100?2000+ +m[3]:+m[3];return mo>0?`${y}-${String(mo).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`:null};
  let cut=cdt(g('A',5));for(let r=1;r<=8&&!cut;r++)for(const c of'ABCDEFGH'){const v=g(c,r);if(/cut.?off/i.test(String(v||''))){cut=cdt(v)||cdt(g(String.fromCharCode(c.charCodeAt(0)+1),r))||cdt(g(c,r+1));if(cut)break}}
+ if(cut){const fw=sWeek(accTue(cut)),ow=sWeek(dCurCut());if(fw<ow&&!confirm(`This file's cut-off (A5) is ${dsh(cut)}, so it loads as W${fw}, not W${ow}. To load it as W${ow}, set A5 to the new cut-off date first. Load as W${fw}?`))return toast('Not loaded')}
  const src=String(g('A',2)||''),rev=(f.name.match(/Rev[ _]?\d+/i)||[''])[0].replace('_',' ');
  /* the export fills the stored file, so keep a file as the template only when it is the full tracker (has its Dashboard sheet) */
- let xid=null;const full=!!wb.Sheets['Dashboard'];if(full&&assets){const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));xid=r.id}
+ let xid=null;const full=!!(wb.Sheets['Dashboard']||wb.Sheets['Acceleration']);if(full&&assets){const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));xid=r.id}
  const O={};accAll().forEach(a=>O[accK(a)]=a.l);sec.forEach(s=>s.a.forEach(a=>{const v=O[accK(a)];if(v!=null)a.l0=v}));
  const P={col:{l:K.l,ma:K.ma,rm:K.rm},rev:rev||(/\d/.test(accPlan().rev||'')?accPlan().rev:''),src,cut,r1:sec.flatMap(s=>s.a).reduce((m,a)=>a.s&&a.s<m?a.s:m,'9'),sec,ms:ms.length?ms:accPlan().ms,xid,name:f.name,at:Date.now(),by:me||''};
  await db.doc('accp/plan').set(P);ACCP=P;renderAcc();toast(`Tracker loaded · ${sec.reduce((n,s)=>n+s.a.length,0)} activities${cut?` · W${sWeek(accTue(cut))} (taken ${dsh(cut)})`:' · no cut-off date in A5'}`)}catch(e){console.error(e);toast('Not loaded – '+(e.message||'check the file'))}}
@@ -1810,7 +1811,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('#s-acc button,
   if(d.accsec!=null){accO[d.accsec]=!accO[d.accsec];renderAcc();vib(4);return}
  if(d.accid){accE=null;accSheet(d.accid);return}
  if(d.accfl!=null){accF.fl=d.accfl;renderAcc();return}if(d.accd!=null){accF.d=d.accd;renderAcc();return}if('accbh' in d){accF.bh=!accF.bh;renderAcc();return}
- if('accx' in d){const lt=addD(cutMax(),cutMax()===today()?-1:-8);$('#sheet').innerHTML=`<div class="grab"></div><h3>Export acceleration tracker</h3><div class="sub">Your original tracker file, with actual %, manpower and remarks as at the cut-off date.</div><label class="ql">Cut-off date</label><input class="in" id="accCut" type="date" value="${lt}" max="${today()}"><div class="chips2" style="margin-top:8px"><button data-acccut="${lt}">Last cut-off · Tue ${dsh(lt)}</button><button data-acccut="${today()}">Today · ${dsh(today())}</button></div><button class="save" data-accxgo style="margin-top:14px">Export .xlsx</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
+ if('accx' in d){const lt=accTue(today());$('#sheet').innerHTML=`<div class="grab"></div><h3>Export acceleration tracker</h3><div class="sub">Your original tracker file, with actual %, manpower and remarks as at the cut-off date.</div><label class="ql">Cut-off date</label><input class="in" id="accCut" type="date" value="${lt}" max="${today()}"><div class="chips2" style="margin-top:8px"><button data-acccut="${lt}">${lt===today()?'Cut-off today':'Last cut-off'} · Tue ${dsh(lt)} · W${sWeek(addD(lt,1))}</button>${lt===today()?'':`<button data-acccut="${today()}">Today · ${dsh(today())}</button>`}</div><button class="save" data-accxgo style="margin-top:14px">Export .xlsx</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
  if(d.acccut){$('#accCut').value=d.acccut;return}
  if('accxgo' in d){const v=$('#accCut').value||today();closeSheet();accExport(v>today()?today():v);return}
  if(d.accs&&accE){accE.pct=Math.max(0,Math.min(100,accE.pct+(+d.accs)));accSheet(accE.k);vib(4);return}
@@ -2292,7 +2293,7 @@ function slTrend(w){const ks=Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k>=7
  at=ks.indexOf(+w)>=0?ks.indexOf(+w):ks.length-1,ns='vector-effect="non-scaling-stroke"';
  const ln=C.map((c,j)=>`<polyline points="${D.map((d,i)=>X(i).toFixed(2)+','+Y(d[j]).toFixed(2)).join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" ${ns}/><path d="M${X(at).toFixed(2)} ${Y(D[at][j]).toFixed(2)}h.01" stroke="${c}" stroke-width="6" stroke-linecap="round" ${ns}/>`).join('');
  return`<section class="blk sltr"><button data-slopen="${ks[at]}" aria-label="Remaining external work: street lighting by week"><div class="bh"><h2>Remaining external work</h2><span>Street lighting · ${T0} each ›</span></div><div class="sltrl">${N.map((n,j)=>{const v=D[at][j],d=at?v-D[at-1][j]:0;return`<span><i style="background:${C[j]}"></i>${n} <b>${v}</b><small>${T0-v} left</small>${d?`<em class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}</span>`}).join('')}</div><div class="sltc"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="2" x2="92" y1="${Y(T0)}" y2="${Y(T0)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3" ${ns}/><line x1="${X(at)}" x2="${X(at)}" y1="4" y2="56" stroke="var(--line)" stroke-width="1" ${ns}/>${ln}</svg><b class="sltt" style="top:${(Y(T0)/60*100).toFixed(1)}%">${T0}</b></div><div class="sltx">${ks.map((k,i)=>`<span style="left:${X(i)}%"${i===at?' class="on"':''}>W${k}</span>`).join('')}</div></button></section>`}
-function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW['W'+w],c=slGet(w),from=sv?null:Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k<w).sort((a,b)=>b-a)[0];
+function slSheet(w){const W0=sWeek(cutMax());w=+w||W0;slWk=w;const sv=SLW['W'+w],c=slGet(w),from=sv?null:Object.keys(SLW).map(k=>+k.slice(1)).filter(k=>k<w).sort((a,b)=>b-a)[0];
  $('#sheet').innerHTML=`<div class="grab"></div><div class="slhd"><h3>Street lighting</h3><button class="slsv${sv?' ok':''}" id="svBtn" data-slsave="${w}" data-at="${sv?sv.at:''}" aria-label="Save W${w}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>${sv?'Saved':'Save'}</span>${sv?svStamp(sv.at):''}</button></div>${wkChips(w,'slw',x=>x<75?null:!!SLW['W'+x])}
  <div class="slhint">Update the counts, then tap Save. That is W${w} done.</div>
  <div class="slsum" id="slSum"></div>
@@ -2300,7 +2301,7 @@ function slSheet(w){const W0=sWeek(cutMax());w=+w||slWk||W0;slWk=w;const sv=SLW[
  <div class="slf">${SLZ.map((z,i)=>z[1]?`<div class="slz"><b>${esc(z[0])}</b><small>${z[1]} pole${z[1]>1?'s':''}</small></div>${[['f','Footing'],['p','Pole'],['c','Cable']].map(([k,l])=>`<div class="sst"><span>${l}${c.mx?.[k]?.[i]?` <em style="font-style:normal;font-size:11px;color:#b26a00">higher in W${c.mx[k][i]}</em>`:''}</span><div><button data-sls="sl_${k}${i}" data-d="-1" aria-label="${l} minus">−</button><input class="in" inputmode="numeric" data-slq id="sl_${k}${i}" max="${z[1]}" value="${c[k][i]}"><button data-sls="sl_${k}${i}" data-d="1" aria-label="${l} plus">+</button></div></div>`).join('')}<input class="in slr" id="sl_r${i}" placeholder="Remark" value="${esc(c.r[i]||'')}">`:'').join('')}</div>
  <div class="lb">Forecast completion</div><input class="in" id="sl_fc" value="${esc(c.fc||'')}">
  <div class="slt" id="slTot"></div><div class="err" id="slErr"></div>${slLocked(w)&&canAdmin?`<button class="ghost" data-slunl="${w}">Unlock W${w} to correct</button>`:''}
- ${SLM.id?`<button class="ghost" data-slxl>Download Excel · W${w}</button>`:''}
+ ${SLM.id?`<button class="ghost" data-slxl="${w}">Download Excel · W${w}</button>`:''}
 
  `;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
@@ -2374,7 +2375,7 @@ function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(
  if(late&&dkCk(id,w,g.at))return{s:I.open?'part':'ok',t:`Saved ${dkDm(g.at)} · checked ${dkDm(DKCK['W'+w][id].t)}`};
  return{s:late?'warn':I.open?'part':'ok',t:(g.at?`Saved ${dkDm(g.at)}`:'From the original file')+(late?` · after the W${w} meeting, check it`:op),ck:late?g.at:0}}
 function dkReady(id,w=dkW()){return dkSt(id,w).s!=='none'}
-function dkSheet(w){if(w)dkWk=+w;w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
+function dkSheet(w){dkWk=+w||sWeek(cutMax());w=dkW();const W0=sWeek(cutMax()),G=[['sl','Street lighting',DKS[0]],['srp','Installation progress (SRP)',null],['p6','Progress summary vs plan',null],['mp','Manpower',null]];
  const I=dkWkI(w),row=([id,l])=>{const st=dkSt(id,w),go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'';return`<label class="dki"><input type="checkbox" data-dk="${id}" ${st.s!=='none'?'checked':''}><span class="dkt"><b>${l}</b><small>${esc(st.t)}</small></span>${st.s==='ok'?'<em class="ok">Ready</em>':st.s==='part'?'<em class="pt">In progress</em>':go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':'Update'}</button>`:st.s==='warn'?'<em class="wn">Check</em>':'<em>–</em>'}</label>`};
  const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};
  $('#sheet').innerHTML=`<div class="grab"></div><h3>Meeting slides · W${w}</h3>${wkChips(w,'dkw',stDk)}<div class="dkop${I.open?' on':''}">${I.open?`W${w} is still open until Tue ${dkDm(I.tue)}, 23:59. Slides show progress so far.`:`W${w} closed Tue ${dkDm(I.tue)}, 23:59. Slides use W${w} figures only.`}</div>
@@ -2701,7 +2702,7 @@ function dkRoll(doc,cut,w){const mp=new Date(addD(cut,-7)+'T00:00'),sl=slAsOf(w)
 
 /* ---- fillers ---- */
 const SLH0={W74:{p:1,a:.62,d:'2026-11-18'}};/* W74 as issued in the W75 deck */
-function slAsOf(w){const v=SLW['W'+w],cut=wkCut(w);if(!v)return cut;const d=v.asof||ymd(new Date(v.at||Date.now()));return d<cut?d:cut}
+function slAsOf(w){const v=SLW['W'+w],tue=wkTue(w),t=today(),cut=t<tue?t:tue;if(v&&v.asof&&v.asof>addD(tue,-7)&&v.asof<cut)return v.asof;return cut} /* street lighting cut-off = Tue of that week (today while the week is still open) */
 function dkSL(doc,w,cut){const now=slGet(w),pv=SLW['W'+(w-1)],T=SLZ.reduce((x,z)=>x+z[1],0),pc=x=>Math.round(x*100)+'%',p2=x=>(Math.round(x*10000)/100).toFixed(2).replace(/\.00$/,'')+'%';
  const plan=d=>{const f=(a,b)=>d>=b?1:d<a?0:(dkDays(a,d)+1)/(dkDays(a,b)+1);return SLZ.reduce((x,z)=>x+(z[1]?z[1]*(.6*f(z[3],z[4])+.2*f(z[5],z[6])+.2*f(z[7],z[8])):0),0)/T};
  for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
@@ -2847,6 +2848,12 @@ function slCalc1(x){const V={},rx=/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?
   if(!isFinite(v))return all;V[c+r]=v;const nv=`<v>${+v.toFixed(12)}</v>`,ni=/<v>[^<]*<\/v>/.test(inner)?inner.replace(/<v>[^<]*<\/v>/,nv):inner.replace(fm[0],fm[0]+nv);
   return`<c r="${c}${r}"${at.replace(/\s+t="[^"]*"/,'')}>${ni}</c>`})}
 // native Site_Lighting_Summary.xlsx: write this week's quantities into the planner's own file (newest sheet, not "template"); formulas recalc on open
+function slRoll(t,w,dd){const p2=n=>String(n).padStart(2,'0'),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],D=dd.getDate(),Mo=dd.getMonth(),Y=dd.getFullYear();
+ return String(t)
+  .replace(/\b(W|WK|Wk|Week|WEEK|week)(\s?)(\d{2,3})\b/g,(a,k,sp,n)=>+n>=40&&+n<=200?k+sp+w:a)
+  .replace(/\b(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4}|\d{2})\b/g,(a,d,s,m,y)=>p2(D)+s+p2(Mo+1)+s+(y.length===4?Y:p2(Y%100)))
+  .replace(/\b(\d{1,2})(\s|-)(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*(\s|-)(\d{4}|\d{2})\b/gi,(a,d,s1,m,s2,y)=>p2(D)+s1+(m===m.toUpperCase()?M[Mo].toUpperCase():M[Mo])+s2+(y.length===4?Y:p2(Y%100)))
+  .replace(/(^|[^\d])(\d{2})(\d{2})(\d{2})(?!\d)/g,(a,b,x,m,y)=>{const ok=(d,mm,yy)=>+mm>=1&&+mm<=12&&+d>=1&&+d<=31&&+yy>=24&&+yy<=30;return ok(y,m,x)?b+p2(Y%100)+p2(Mo+1)+p2(D):ok(x,m,y)?b+p2(D)+p2(Mo+1)+p2(Y%100):a})}
 async function slExcel(w){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!SLM.id)return toast('Upload your Excel format file first (Street lighting → Excel format)');
  const v=slGet(w),buf=await getBlob(SLM.id);if(!buf)return toast('Excel format file missing – upload it again');const z=await JSZip.loadAsync(buf);
  const wb=await z.file('xl/workbook.xml').async('string'),rels=await z.file('xl/_rels/workbook.xml.rels').async('string');
@@ -2859,7 +2866,16 @@ async function slExcel(w){if(typeof JSZip==='undefined')return toast('Zip tool d
   [['f',3],['p',7],['c',11]].forEach(([k,o])=>{[x]=sPut(x,col(a.c,o)+a.r,sNum(v[k][i]))});if(v.r[i])[x]=sPut(x,col(a.c,15)+a.r,sStr(v.r[i]))});
  const u=cells.find(c=>/update as of/i.test(c.v||'')),dd=new Date(slAsOf(w)+'T00:00'),ds=`${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')}/${dd.getFullYear()}`;
  if(u)[x]=sPut(x,u.c+u.r,sStr('Update as of: '+ds));if(!n)return toast('Zone names not found in the file');
- z.file(path,slCalc(x));z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
+ /* title rows (above the first zone) and the sheet name still carry the week the format file was made for: roll them to W${w} */
+ const r0=Math.min(...cells.filter(c=>SLZ.some(zz=>zz[1]&&c.v!=null&&key(c.v)===key(zz[0]))).map(c=>+c.r));
+ let wb2=wb;const rl=t=>slRoll(t,w,dd);
+ cells.filter(c=>+c.r<r0&&c!==u&&typeof c.v==='string').forEach(c=>{const t=rl(c.v);if(t!==c.v)[x]=sPut(x,c.c+c.r,sStr(t))});
+ cells.filter(c=>+c.r<r0&&c!==u&&/^\d{5}(\.\d+)?$/.test(String(c.v||''))&&+c.v>45000&&+c.v<48000).forEach(c=>{[x]=sPut(x,c.c+c.r,sNum(sSer(ymd(dd))))});
+ const nm=sh[1].replace(/&amp;/g,'&'),nn=rl(nm);
+ if(nn!==nm&&!/[\\\/?*\[\]:]/.test(nn)&&nn.length<=31){const e=v=>sXe(v).replace(/"/g,'&quot;');wb2=wb2.replace('name="'+sh[1]+'"','name="'+e(nn)+'"');
+  const q=v=>/^[A-Za-z_][A-Za-z0-9_.]*$/.test(v)?v:"'"+v.replace(/'/g,"''")+"'",ref=t=>t.split(q(nm)+'!').join(q(nn)+'!').split("'"+nm.replace(/'/g,"''")+"'!").join(q(nn)+'!');
+  wb2=ref(wb2);for(const f of Object.keys(z.files).filter(f=>/^xl\/(worksheets|charts)\/[^/]+\.xml$/.test(f)&&f!==path))z.file(f,ref(await z.file(f).async('string')));x=ref(x)}
+ z.file(path,slCalc(x));z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb2)?wb2:wb2.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
  const data=await z.generateAsync({type:'uint8array',compression:'DEFLATE'}),fn=`Site_Lighting_Summary_${ds.slice(0,2)}${ds.slice(3,5)}${ds.slice(8)}.xlsx`;
  await dl.save({filename:fn,data});toast(`${fn} ready`)}
 /* ---------- sync ---------- */
@@ -2922,6 +2938,12 @@ function goTab(t){$('#tipb')?.remove();if(t!==tab){document.querySelectorAll('#s
   if(t!=='home'){document.body.classList.remove('walking');wRoom=null;$('#s-room').classList.add('off-r');$('#s-home').classList.remove('off-l')}
   if(t==='home'){renderHome(true);lotJS().catch(()=>{});}if(t==='dash'){const c=dCurCut();dWk=gWk==null?null:[1,2,3,4,5,6,7,8,9,10,11].map(k=>addD(c,-7*k)).find(x=>sWeek(x)===gWk)||null;renderDash()}if(t==='sync'){const w=gWk??sWeek(cutMax());sCut=wkCut(w);dkWk=w;slWk=w;renderSync()}if(t==='srp'){hSlide=gWk;renderSrp()}if(t==='acc')renderAcc();vib(6);moveTind();
   if(dir&&goTab.n++&&!RM.matches)$('#s-'+t).animate([{opacity:0,transform:`translateX(${dir*16}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})}goTab.n=0;
+let wkAnchor=null,dayAnchor=null;
+function wkRoll(){const w=sWeek(cutMax()),t=today();if(wkAnchor==null){wkAnchor=w;dayAnchor=t;return false}let ch=false;
+ if(t!==dayAnchor){if(wDate===dayAnchor){wDate=t;flDone=null}dayAnchor=t;ch=true}
+ if(w!==wkAnchor){wkAnchor=w;gWk=null;dWk=null;sCut=cutMax();slWk=null;dkWk=null;accW=null;hSlide=null;ch=true;try{if($('#sheet').classList.contains('on')&&!$('#sheet input:focus,#sheet textarea:focus'))closeSheet()}catch(e){}}
+ if(ch&&!document.querySelector('input:focus,textarea:focus'))try{goTab(tab)}catch(e){}return ch}
+['visibilitychange','focus','pageshow'].forEach(k=>(k==='visibilitychange'?document:window).addEventListener(k,()=>{if(document.visibilityState!=='hidden')wkRoll()}));setInterval(wkRoll,60000);setTimeout(wkRoll,0);
 function moveTind(){tabDots();try{dRstShow()}catch(e){}const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('.tind');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener('resize',moveTind);
 function goRoom(r){startRoom(r)}
@@ -3057,7 +3079,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('srpv' in d){srpSheet();return}if('srpgo' in d){closeSheet();goTab('srp');return}if('srpsave' in d){if($('#svBtn')?.classList.contains('ok')){toast('Already saved');return}if(sPendAll().length){toast('Review the SRP items first');return}sGenerate().then(()=>{if(sDiff){closeSheet();goTab('srp');return}if($('#sheet').classList.contains('on')&&$('#sheet [data-srpsave]'))srpSheet();if(tab==='sync')renderSync()});return}if('slsave' in d){slSave(+d.slsave||null);return}if('slunl' in d){slUnl.add(+d.slunl);slSheet(+d.slunl);toast(`W${d.slunl} unlocked. Save to correct it`);return}
   if('dkopen' in d){dkSheet(tab==='sync'?sWeek(sCut):null);return}if('sypg' in d){const o=syPg;syPg=d.sypg||null;renderSync();scrollTo(0,0);$('#s-sync').scrollTop=0;if(!RM.matches)$('#s-sync').animate([{opacity:0,transform:`translateX(${syPg?24:-24}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});vib(4);return}if(d.syw){const w=+d.syw;gSet(w);syPg=null;sCut=wkCut(w);dkWk=w;slWk=w;renderSync();vib(4);return}if(d.mpopen){mpSheet(+d.mpopen);return}if('mphx' in d){const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>mpMaster(f.files[0]);f.click();return}
   if('dkgo' in d){if(dkDes==='v4')v4Go();else dkGo();return}
-  if('slxl' in d){slExcel(slWk||sWeek(cutMax()));return}
+  if('slxl' in d){slExcel(+d.slxl||sWeek(cutMax()));return}
   if(d.sls){const i=$('#'+d.sls),v=Math.max(0,Math.min(+i.max,(+i.value||0)+(+d.d)));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));vib(4);return}
   if('pssave' in d){psSave();return}
   if('dd' in d){const o=chipIx('dd');dD=d.dd;renderDash(1);flowBelow(Math.sign(chipIx('dd')-o));return}
@@ -3389,11 +3411,11 @@ const sPendAll=()=>SIDS.flatMap(id=>{const st=sSite(id);return[0,1,2].filter(k=>
 function sLast(id){const ws=Object.values(SWK).filter(x=>x.w<sWeek(sCut)).sort((a,b)=>a.w-b.w),x=ws[ws.length-1];return x?.v?.[id]||SITEM[id].base}
 const soK=(id,w=sWeek(sCut))=>sWid(w)+'_'+id;
 function sArea(id){for(const[k,v] of Object.entries(SMAP))if(Object.values(v).includes(id))return ROOMS[k]?.[1]||SITEM[id].area;return SITEM[id].area}
-function soG(id,w=sWeek(sCut)){const o=SO[soK(id,w)];if(o)return o;const l=SO[id];return l&&Array.isArray(l.v)&&(l.w===w||(!l.w&&w===sWeek(nextWed2())))?l:null}
+function soG(id,w=sWeek(sCut)){const o=SO[soK(id,w)];if(o)return o;const l=SO[id];return l&&Array.isArray(l.v)&&(l.w===w||(!l.w&&w===sWeek(cutMax())))?l:null}
 async function soW(id,doc,w=sWeek(sCut)){const k=soK(id,w),old=SO[k];if(doc)SO[k]=doc;else delete SO[k];
   try{if(db){if(doc)await db.doc('srpo/'+k).set(doc);else await db.doc('srpo/'+k).delete()}return true}catch(e){if(old)SO[k]=old;else delete SO[k];return false}}
 // when a site update is cancelled/reset, SRP cells that came from accepting its suggestion go back to the original value
-async function srpRevertOrphans(){if(!sCut)sCut=nextWed2();const W0=sWeek(sCut);let n=0;
+async function srpRevertOrphans(){if(!sCut)sCut=cutMax();const W0=sWeek(sCut);let n=0;
   for(const id of SIDS){const o=soG(id);if(!o||!o.sg)continue;const st=sSite(id),base=(SWK[W0]?.v?.[id])||sLast(id),v=o.v.slice(),sg=o.sg.slice();let ch=false;
    for(let k=0;k<3;k++)if(sg[k]!=null&&Math.abs(v[k]-sg[k])<.005&&(!st[k]||st[k].v<v[k]-.004)){v[k]=base[k];sg[k]=null;ch=true;n++}
    if(ch){const same=v.every((x,k)=>Math.abs(x-base[k])<.0005)&&sg.every(x=>x==null)&&!o.src;await soW(id,same?null:{...o,v,sg,at:Date.now(),by:me||''})}}
@@ -3592,7 +3614,7 @@ async function boot(){
   db.collection('srpg').onSnapshot(q=>{SG={};q.docs.forEach(d=>{const x=d.data();if(Number.isInteger(x.w))SG[x.w]=x});sMerge();if(tab==='srp'&&hOpen==null&&!$('#sheet').classList.contains('on'))renderSrp()},()=>{});
   db.doc('srpm/b1').onSnapshot(d=>{if(d.exists&&d.data()?.acts){B1=d.data();for(const k in b1Cache)delete b1Cache[k];rerender()}},()=>{});
   db.doc('srpm/master').onSnapshot(d=>{SM=d.exists?d.data():{};if(tab==='srp')renderSrp()},()=>{});
-  db.doc('srpm/cut').onSnapshot(d=>{if(d.exists&&/^\d{4}-\d\d-\d\d$/.test(d.data().date)){const x=d.data(),cm=cutMax(),fresh=(x.at||0)>cutMs(cm)-6048e5;sCut=x.date>cm||!fresh?cm:x.date}},()=>{}); /* a week picked in an earlier week does not stick: after each cut-off SRP opens on the current week */
+  db.doc('srpm/cut').onSnapshot(d=>{if(d.exists&&/^\d{4}-\d\d-\d\d$/.test(d.data().date)){if(!sCut)sCut=cutMax()}},()=>{}); /* a week picked in an earlier week does not stick: after each cut-off SRP opens on the current week */
   db.doc('base/current').onSnapshot(s=>{if(s.exists){const d=s.data();prevBase=d.prev||null;setBase({...d});live()}},()=>{});
   db.collection('upd').onSnapshot(async s=>{got=true;clearTimeout(timer);if(!s.metadata.fromCache&&canWrite&&noteMsg.startsWith('No signal'))noteMsg='';
     U={};s.docs.forEach(d=>U[d.id]=d.data());await resolveNames();live()},()=>{clearTimeout(timer);noteMsg='Live sync stopped – reload to reconnect.';rerender()});
