@@ -2447,7 +2447,7 @@ async function mpExcel(w){const sv=MPW['W'+w];if(!sv)return toast('Save the week
  MPC.forEach(([k,,r])=>{[x]=sPut(x,col+r,sNum(+best.v[k]||0),{formula:true})});
  x=x.replace(/(<c r="([A-Z]+)42"[^>]*><f t="shared" ref="[^"]+" si="\d+">)([^<]*)(<\/f>)/g,(a,b,c,f,e)=>f.includes(c+'36')?a:b+f+'+'+c+'36'+e);/* TOTAL counts DWISOLAR */
  x=slCalc(x);z.file(path,x);await xlCharts(z,sh[1],x);z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
- const dd=new Date(sv.at),ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getFullYear()).slice(2)}`,fn=(MPM.name||'Resource_Histogramme.xlsx').replace(/_(Actual|Plan)_[\d.]+\.xlsx$|\.xlsx$/i,'')+`_Actual_${ds}.xlsx`;
+ const ad=(t=>t<wkTue(w)?t:wkTue(w))(today()),dd=new Date(ad+'T00:00'),ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getFullYear()).slice(2)}`,fn=(MPM.name||'Resource_Histogramme.xlsx').replace(/_(Actual|Plan)_[\d.]+\.xlsx$|\.xlsx$/i,'')+`_Actual_${ds}.xlsx`;
  await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(best===sv?`${fn} ready`:`${fn} ready · ${mon} uses W${best.w} (highest peak this month)`)}
 /* ---- v4 design: HTML slides (preview) -> pictures -> PDF + PPTX (ZIP) ---- */
 let dkDes='v3',ISS={},dkFmt=(()=>{try{return localStorage.getItem('dkFmt')||'pptx'}catch(e){return'pptx'}})(),dkOut=null;
@@ -2702,7 +2702,7 @@ function dkRoll(doc,cut,w){const mp=new Date(addD(cut,-7)+'T00:00'),sl=slAsOf(w)
 
 /* ---- fillers ---- */
 const SLH0={W74:{p:1,a:.62,d:'2026-11-18'}};/* W74 as issued in the W75 deck */
-function slAsOf(w){const v=SLW['W'+w],tue=wkTue(w),t=today(),cut=t<tue?t:tue;if(v&&v.asof&&v.asof>addD(tue,-7)&&v.asof<cut)return v.asof;return cut} /* street lighting cut-off = Tue of that week (today while the week is still open) */
+function slAsOf(w){const tue=wkTue(w),t=today();return t<tue?t:tue} /* street lighting cut-off = Tue of that week (today while the week is still open) */
 function dkSL(doc,w,cut){const now=slGet(w),pv=SLW['W'+(w-1)],T=SLZ.reduce((x,z)=>x+z[1],0),pc=x=>Math.round(x*100)+'%',p2=x=>(Math.round(x*10000)/100).toFixed(2).replace(/\.00$/,'')+'%';
  const plan=d=>{const f=(a,b)=>d>=b?1:d<a?0:(dkDays(a,d)+1)/(dkDays(a,b)+1);return SLZ.reduce((x,z)=>x+(z[1]?z[1]*(.6*f(z[3],z[4])+.2*f(z[5],z[6])+.2*f(z[7],z[8])):0),0)/T};
  for(const tb of doc.getElementsByTagName('a:tbl')){const R=dkRows(tb),txt=dkT(tb);
