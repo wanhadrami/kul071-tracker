@@ -1301,6 +1301,7 @@ html,body{background:var(--bg)}
 textarea.slr{display:block;width:100%;min-height:48px;height:48px;padding-top:13px;padding-bottom:13px;line-height:20px;resize:none;overflow:hidden}
 #slTot .mkp{margin-top:12px}#slTot+.err:empty{display:none}
 #app>.totop{position:absolute;left:auto;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;font-size:19px;line-height:1;transform:translateY(16px)}#app>.totop.on{transform:none}#app:has(#aiBtn:not([hidden]))>.totop{right:88px}
+#sheet .rsl{margin:0;border-radius:14px;box-shadow:none;background:color-mix(in srgb,var(--tint) 7%,transparent)}#sheet .rsl button{min-height:56px;padding:9px 14px}#sheet .rsl .rd b{color:var(--rdt)}#sheet .sverr:empty{display:none}
 /* v106 text: readable colours in light and dark, no oversized type */
 :root{--okt:light-dark(#0f7d4b,#3fd394);--ltt:light-dark(#a85c00,#ffb95a);--rdt:light-dark(#b8232f,#ff8087)}
 #app .proj{font-size:24px;letter-spacing:-.4px}#app .hxv b,#s-dash .hxv b{font-size:44px;letter-spacing:-1.4px}#app .hxv em{font-size:18px}#app .sypt{font-size:24px}#app .sec h2,#app .bh h2,#app .ddt>b{font-size:16px}#sheet h3{font-size:18px}
@@ -2958,7 +2959,7 @@ let syPg=null;
 function syPage(W0,R){const T={dl:'Other downloads',setup:'Setup files',adm:'Admin'}[syPg];
  const body=syPg==='dl'?`<div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div>`
   :syPg==='setup'?`<div class="exh">Only when they change</div><div class="exl syl">${R('data-blopen',IX.lock,'P6 baseline','Upload after a rebaseline · .xer')}${R('data-smaster',IX.up,'SRP template','Upload when the layout changes · .xlsx')}${R('data-xw',IX.list,'Past P6 updates','Weekly .xer already uploaded')}${canAdmin?R('data-dktpl',IX.up,'Meeting slide template',DK.id?'Last week\'s deck · .pptx':'Not added yet · .pptx'):''}${canAdmin?R('data-slfmt',IX.up,'Street lighting Excel format',SLM.id?'Upload when the layout changes · .xlsx':'Needed for Download Excel · .xlsx')+R('data-slmapup',IX.up,'Street lighting site map',SLMAP.id?'Upload a newer map · image or PDF':'Not added yet · image or PDF'):''}${canAdmin?R('data-mphx',IX.up,'Manpower histogram template',MPM.id?'Upload when the layout changes · .xlsx':'Needed for the manpower slide · .xlsx'):''}</div>`
-  :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${MPM.id?R(`data-mpxl="${W0}"`,IX.list,'Manpower histogram','Excel with the W'+W0+' peak'):''}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}</div><button class="rstb" data-rst>${IX.reset}Reset site walk or SRP</button>`;
+  :`<div class="exh">Downloads</div><div class="exl syl">${R('data-x="out"',IX.list,'Outstanding list','Open activities')}${R('data-dpdf',IX.pdf,'Dashboard PDF','Progress summary to share')}${MPM.id?R(`data-mpxl="${W0}"`,IX.list,'Manpower histogram','Excel with the W'+W0+' peak'):''}${srpOut?R('data-shopen',IX.share,'Share last SRP report','Send the last file again'):''}</div><div class="exh">Data</div><div class="exl syl">${R('data-adm="bk"',IX.box,'Backup','Back up, restore, delete')}${R('data-rst',IX.reset,'Reset','Clear site walk or SRP entries')}</div>`;
  return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
   if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut),cur=W0===sWeek(cutMax()),rep=wkCut(W0),isRep=today()>=rep,nS=sPendAll().length,M=xMissing(),gen=SG[W0];
@@ -2988,13 +2989,12 @@ function renderSync(){
   <div class="exl syl symenu">${R('data-sypg="setup"',IX.lock,'Setup files','Change the baseline or templates')}${R('data-sypg="adm"',IX.box,'Admin','Download, back up or reset')}</div>
   ${noteMsg?`<div class="note">${esc(noteMsg)}</div>`:''}`;
 }
-function rstSheet(){$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
-  <button class="save" data-rsd="day" style="margin-top:14px">Site walk · ${dmy(wDate)} only</button>
-  <button class="ghost" data-rsd="week" style="margin-top:8px">Site walk · this week (W${sWeek(cutMax())})</button>
-  ${ED()?`<button class="ghost" data-shift style="margin-top:8px">Site walk · move Wed ${dsh(wkWin(today())[0])} updates to last week</button>`:''}
-  <button class="ghost" data-rstsrp style="margin-top:8px">SRP · clear W${sWeek(sCut)} edits ›</button>
-  <div class="lb" style="margin-top:16px">Everything, all weeks${ED()?'':' · Planner PIN required'}</div>${ED()?'':'<label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label>'}<div class="sverr" id="rstErr"></div>
-  <button class="ghost dng" data-rstall>Reset everything</button><button class="ghost" data-cancelsheet>Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
+/* v108: reset choices are plain rows, nothing destructive looks like the main button */
+function rstSheet(){const Q=(a,t,s,c='')=>`<button ${a} class="${c}"><span class="ext"><b>${t}</b><small>${s}</small></span><em>›</em></button>`;$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
+  <div class="lb">Site walk</div><div class="exl rsl">${Q('data-rsd="day"','Clear one day',dmy(wDate)+' only')}${Q('data-rsd="week"','Clear this week',`All of W${sWeek(cutMax())}`)}${ED()?Q('data-shift','Move to last week',`Updates made Wed ${dsh(wkWin(today())[0])}`):''}</div>
+  <div class="lb">SRP</div><div class="exl rsl">${Q('data-rstsrp',`Clear W${sWeek(sCut)} edits`,'Asks again before clearing')}</div>
+  <div class="lb">Everything, all weeks${ED()?'':' · Planner PIN required'}</div>${ED()?'':'<label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label>'}<div class="sverr" id="rstErr"></div>
+  <div class="exl rsl">${Q('data-rstall','Reset everything','Clears every site walk update, back to P6','rd')}</div><button class="ghost" data-cancelsheet style="margin-top:18px">Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 async function rstAll(){if(ED())return resetAsk('all');const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the planner PIN';return}
   try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong PIN';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
   resetAsk('all')}
