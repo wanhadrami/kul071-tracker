@@ -1204,6 +1204,7 @@ html,body{background:var(--bg)}
 @media (prefers-color-scheme:dark){.wkc button[data-st=done],.wwc button[data-st=done],.wkc button.on[data-st=done],.wwc button.on[data-st=done]{color:#7fe0a6!important}.wkc button.on,.wwc button.on{box-shadow:inset 0 0 0 2.5px #6ea0ff!important}}
 .slsv.dirty{background:var(--tint);color:#fff}
 .slsv:disabled{opacity:.5}
+.mpact{margin-top:14px}.mpact.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sheet .mpact.two>*{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;height:48px;min-height:0;margin:0!important;padding:0 10px!important;border-radius:14px!important;border:0!important;background:color-mix(in srgb,var(--tint) 10%,transparent)!important;color:var(--tint)!important;font:600 14px var(--font)}#sheet .mpact.two svg{width:20px;height:20px;flex:none;margin:0}#sheet .mpact.two b{font:inherit;color:inherit;margin:0}#sheet .mpact.two small{display:none}#sheet .mpact.two>.mpvg{background:var(--tint)!important;color:#fff!important}
 #svBot{position:sticky;bottom:0;z-index:5;margin-top:16px;padding:8px 0;pointer-events:none}#svBot .save{margin:0;pointer-events:auto}#svBot::after{content:"";position:absolute;inset:50% -20px calc(-24px - env(safe-area-inset-bottom));background:var(--card);z-index:-1}#svBot .save.ok{background:var(--ok);box-shadow:none}
 .srvt td,.srvt th{text-align:center;padding:7px 6px;font-size:13px}
 .srvt td:first-child,.srvt th:first-child{text-align:left}
@@ -2409,11 +2410,11 @@ async function dkTplSave(f){if(!f||!assets)return;toast('Uploading template…')
   try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));DK={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('srpm/deck').set(DK);toast('Template saved');if(tab==='sync')renderSync()}catch(e){toast('Upload failed – planner PIN needed')}}
 
 /* ---- manpower: EHS WhatsApp chat -> daily headcount -> peak day of the week (tie: first day) -> histogram Excel ---- */
-const MPC=[['SJEE','SJEE',35],['SIGTON','SIGTON',18],['DWISOLAR','DWISOLAR',36],['YEO PLUMBER','YP Plumber',26],['MQ','MQ',40],['EI POWER','EIPT',39]],mpTot=v=>MPC.reduce((s,[k])=>s+(+v[k]||0),0);
+const MPC=[['SJEE','SJEE',35],['SIGTON','SIGTON',18],['DWISOLAR','DWISOLAR',36],['YEO PLUMBER','YP Plumber',26],['MQ','MQ',40],['EI POWER','EIPT',39],['TE ASSOC','TE',37]],mpTot=v=>MPC.reduce((s,[k])=>s+(+v[k]||0),0);
 function mpParse(txt){const D={},W={};for(const m of ('\n'+txt.replace(/[‎ ]/g,' ')).split(/\n(?=\[?\d{1,2}\/\d{1,2}\/\d{2,4}, )/)){
  const h=m.trim().match(/^\[(\d{1,2})\/(\d{1,2})\/(\d{2,4}), [^\]]+\] ([^:]+): ([\s\S]*)/)||m.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}), [^-]+ - ([^:]+): ([\s\S]*)/);if(!h)continue;
  const t=h[5].match(/total\s*manpower\s*:?\s*\*?\s*(\d+)/i);if(!t)continue;const head=h[5].trim().split('\n')[0].replace(/[*_~]/g,'').toUpperCase(),c=MPC.find(([k])=>head.includes(k));if(!c)continue;
- const y=h[3].length===2?'20'+h[3]:h[3],d=`${y}-${h[2].padStart(2,'0')}-${h[1].padStart(2,'0')}`,n=x=>{const r=[...h[5].matchAll(x)].pop();return r?+r[1]:null},mg=n(/^[\s*]*management\s*staff\s*:?[\s*]*(\d+)/gim),wk=n(/^[\s*]*(?:total\s+)?workers?\s*:?[\s*]*(\d+)/gim);/* summary lines only, not 'General Worker' */
+ const y=h[3].length===2?'20'+h[3]:h[3],d=`${y}-${h[2].padStart(2,'0')}-${h[1].padStart(2,'0')}`,bd=h[5].match(/\bDATE\s*:?\s*(\d{1,2})[\/.](\d{1,2})[\/.]\d{2,4}/i);if(bd&&(+bd[1]!==+h[1]||+bd[2]!==+h[2])&&D[d]?.[c[0]]!=null)continue;/* late post for another day never replaces today's count */const n=x=>{const r=[...h[5].matchAll(x)].pop();return r?+r[1]:null},mg=n(/^[\s*]*management\s*staff\s*:?[\s*]*(\d+)/gim),wk=n(/^[\s*]*(?:total\s+)?workers?\s*:?[\s*]*(\d+)/gim);/* summary lines only, not 'General Worker' */
  (D[d]??={})[c[0]]=+t[1];/* a later post on the same day replaces (corrections) */
  if(mg!=null&&wk!=null&&mg+wk!==+t[1])(W[d]??={})[c[0]]=`${mg} + ${wk} = ${mg+wk}, post says ${t[1]}`;else if(W[d])delete W[d][c[0]]}
  Object.defineProperty(D,'_w',{value:W,enumerable:false});return D}
@@ -2424,9 +2425,8 @@ function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],d
  const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'});
  $('#sheet').innerHTML=`<div class="grab"></div><div class="slhd"><h3>Manpower · W${w}</h3>${pk?`<button class="slsv" id="svBtn" data-mpsave data-at="${sv?.at||''}" aria-label="Save W${w}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>Save</span></button>`:''}</div>
  <div class="sub">${dsh(days[0])} – ${dsh(days[6])}${sv?` · saved${sv.by?' by '+esc(sv.by):''}`:''}</div>
- ${MPM.id?`<button class="ghost" data-mpgr="${w}" style="margin-bottom:10px">View graph</button>`:''}
- <label class="mpdz${pk?' sm':''}" id="mpDz"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>${pk?'Upload a newer chat':'Upload WhatsApp chat here'}</b><small>Tap to pick the .zip or .txt</small><input type="file" accept=".zip,.txt" id="mpUp" hidden></label>
- <div class="mph">Export the whole EHS group chat, without media. The app keeps only W${w} and picks the peak day.</div>
+ <div class="mpact${pk&&MPM.id?' two':''}">${pk&&MPM.id?`<button class="mpvg" data-mpgr="${w}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16v-5M12 16V5M17 16v-8"/></svg>View graph</button>`:''}<label class="mpdz${pk?' sm':''}" id="mpDz"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>${pk?'Update chat':'Upload WhatsApp chat here'}</b><small>Tap to pick the .zip or .txt</small><input type="file" accept=".zip,.txt" id="mpUp" hidden></label></div>
+ ${pk?'':`<div class="mph">Export the EHS group chat without media. The app reads W${w} only.</div>`}
  ${pk?`<div class="lb">Peak day · ${new Date(pk+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</div>
   <div class="mpl">${MPC.map(([k,l])=>`<label class="mpr"><span>${l}</span><input class="mpi" inputmode="numeric" data-mpk="${k}" value="${v?.[k]??''}"></label>`).join('')}<div class="mpr tt"><span>Total</span><b id="mpTt">${mpTot(v||{})}</b></div></div>
   ${Object.keys(WN).length?`<div class="mpwn"><b>Totals that do not add up</b>${Object.entries(WN).flatMap(([d,o])=>Object.entries(o).map(([k,t])=>`<div>${MPC.find(c=>c[0]===k)[1]} · ${dsh(d)}: ${t}</div>`)).join('')}<small>The app uses the posted total. Correct the peak number if needed.</small></div>`:''}
@@ -2459,12 +2459,12 @@ async function mpExcel(w){const sv=MPW['W'+w];if(!sv)return toast('Save the week
  for(const m of x.matchAll(/<c r="([A-Z]+)7"[^>]*t="s"[^>]*><v>(\d+)<\/v><\/c>/g)){const l=(ss[+m[2]]||'').trim().toLowerCase().replace('sept','sep').replace(/\s+/g,' ');if(l.startsWith('actual')&&l.endsWith(mon))col=m[1]}
  if(!col)return toast('Column "Actual '+mon+'" not found');
  /* month column = the week with the highest peak so far in that month (up to this week) */
- const mk=sv.peak.slice(0,7),best=Object.values(MPW).filter(o=>o.peak&&o.peak.slice(0,7)===mk&&o.w<=w).sort((p,q)=>mpTot(q.v)-mpTot(p.v)||p.w-q.w)[0]||sv;
- MPC.forEach(([k,,r])=>{[x]=sPut(x,col+r,sNum(+best.v[k]||0),{formula:true})});
+ const mk=sv.peak.slice(0,7),best=mpMonth(w,mk)||sv;
+ MPC.forEach(([k,,r])=>{if(k==='TE ASSOC'&&best.v[k]==null)return;[x]=sPut(x,col+r,sNum(+best.v[k]||0),{formula:true})});
  x=x.replace(/(<c r="([A-Z]+)42"[^>]*><f t="shared" ref="[^"]+" si="\d+">)([^<]*)(<\/f>)/g,(a,b,c,f,e)=>f.includes(c+'36')?a:b+f+'+'+c+'36'+e);/* TOTAL counts DWISOLAR */
  x=slCalc(x);z.file(path,x);await xlCharts(z,sh[1],x);z.file('xl/workbook.xml',/fullCalcOnLoad/.test(wb)?wb:wb.replace(/<calcPr/,'<calcPr fullCalcOnLoad="1"'));z.remove('xl/calcChain.xml');
  const ad=(t=>t<wkTue(w)?t:wkTue(w))(today()),dd=new Date(ad+'T00:00'),ds=`${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getFullYear()).slice(2)}`,fn=(MPM.name||'Resource_Histogramme.xlsx').replace(/_(Actual|Plan)_[\d.]+\.xlsx$|\.xlsx$/i,'')+`_Actual_${ds}.xlsx`;
- await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(best===sv?`${fn} ready`:`${fn} ready · ${mon} uses W${best.w} (highest peak this month)`)}
+ await dl.save({filename:fn,data:await z.generateAsync({type:'uint8array',compression:'DEFLATE'})});toast(best.peak===sv.peak?`${fn} ready`:`${fn} ready · ${mon} uses ${dsh(best.peak)} (highest day this month)`)}
 /* ---- v4 design: HTML slides (preview) -> pictures -> PDF + PPTX (ZIP) ---- */
 let dkDes='v3',ISS={},dkFmt=(()=>{try{return localStorage.getItem('dkFmt')||'pptx'}catch(e){return'pptx'}})(),dkOut=null;
 const V4CSS=`.vs{width:1280px;height:720px;position:relative;overflow:hidden;padding:28px 40px 22px;display:flex;flex-direction:column;gap:14px;background:#fff;color:#1f2937;font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-sizing:border-box}.vs *{box-sizing:border-box;margin:0}
@@ -2533,7 +2533,7 @@ async function v4Hist(w){if(!MPM.id||typeof XLSX==='undefined')return'';const bu
  const OV={},BP={},g=(r,c)=>{if(OV[c]&&r in OV[c])return OV[c][r];const v=ws[XLSX.utils.encode_cell({r:r-1,c:c-1})];return v?(typeof v.v==='number'&&r>7?Math.round(v.v):v.v):null}/* whole people: the Excel plan has averages like 85.333 */,H=[];for(let c=3;c<200;c++){const h=String(g(7,c)||'').trim();if(!h)break;H.push([c,h])}
  /* Sync tab manpower wins: each "Actual <month>" column takes the saved week with the highest peak in that month, up to this week (same rule as the Excel download) */
  const mk=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}).toLowerCase().replace('sept','sep');
- H.forEach(([c,h])=>{const l=h.toLowerCase().replace('sept','sep').replace(/\s+/g,' ');if(!l.startsWith('actual'))return;const best=Object.values(MPW).filter(o=>o.peak&&o.v&&o.w<=w&&l.endsWith(mk(o.peak))).sort((p,q)=>mpTot(q.v)-mpTot(p.v)||p.w-q.w)[0];if(best){BP[c]=best.peak;OV[c]={};MPC.forEach(([k,,r])=>OV[c][r]=+best.v[k]||0)}});
+ H.forEach(([c,h])=>{const l=h.toLowerCase().replace('sept','sep').replace(/\s+/g,' ');if(!l.startsWith('actual'))return;const ym=mpYms().find(y=>l.endsWith(mk(y+'-01'))),best=ym&&mpMonth(w,ym);if(best){BP[c]=best.peak;OV[c]={};MPC.forEach(([k,,r])=>{if(k!=='TE ASSOC'||best.v[k]!=null)OV[c][r]=+best.v[k]||0})}});
  const RW=[[38,'TOM','#7f8c8d'],[40,'MQ','#f4b740'],[36,'DWISOLAR','#9b7ad1'],[37,'TE','#e5675b'],[35,'SJEE','#3d7be0'],[26,'YP Plumber','#26a69a'],[18,'SIGTON','#18489c'],[41,'PMX','#142f63'],[39,'EIPT','#f08a4b']];
  /* all months stay on the chart (they matter to the team); every bar labelled P / R / A, meeting month shaded */
  const kind=h=>/actual/i.test(h)?'A':/rec/i.test(h)?'R':'P',mon=h=>h.replace(/plan|actual|\(rec\)/ig,'').replace(/\s+/g,' ').trim().replace('Sept','Sep').replace('April','Apr').replace('July','Jul').replace('June','Jun');
@@ -2573,6 +2573,9 @@ async function mpPlanShot(w){const h2c=await v4Lib('https://cdnjs.cloudflare.com
 /* v3 manpower histogram page body: the v4 histogram without its own header */
 async function mpHistShot(w){const pg=await v4Hist(w);if(!pg)return'';const h2c=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),body=pg.replace(/^<div class="vtop">[\s\S]*?<span class="vpx">PMX<\/span><\/div>/,''),host=await v4Mount([`<div class="vs" style="height:${MPH}px;padding-top:6px">${body}</div>`]);
  try{const el=host.querySelector('.vs'),c=await h2c(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',width:1280,height:MPH,windowWidth:1280});return c.toDataURL('image/jpeg',.92)}finally{host.remove()}}
+/* highest day of a month, from every saved day up to week w (a week can cross two months); the peak day uses the corrected figures */
+function mpYms(){return[...new Set(Object.values(MPW).flatMap(o=>o?[...Object.keys(o.d||{}),o.peak||'']:[]).filter(Boolean).map(d=>d.slice(0,7)))]}
+function mpMonth(w,ym){const L=[];Object.values(MPW).forEach(o=>{if(!o||!o.v||o.w>w)return;Object.entries(o.d||{}).forEach(([d,v])=>{if(d.slice(0,7)===ym&&d!==o.peak)L.push({peak:d,v,w:o.w})});if(o.peak&&o.peak.slice(0,7)===ym)L.push({peak:o.peak,v:o.v,w:o.w})});return L.sort((p,q)=>mpTot(q.v)-mpTot(p.v)||(p.peak<q.peak?-1:1))[0]||null}
 /* View graph: the same histogram as the meeting slide, on screen */
 async function mpGraph(w){if(!MPM.id)return toast('Upload the histogram Excel first (Sync › Setup files)');if($('#dkpg'))return;pgOn('Drawing graph…');await pgPaint();let im='';try{pgSet(.4);im=await mpHistShot(w)}catch(e){return toast('Graph not ready – '+(e.message||e))}finally{pgOff()}if(!im)return toast('No manpower sheet in the histogram Excel');
  $('#mapv')?.remove();const v=document.createElement('div');v.id='mapv';v.innerHTML=`<div class="mvh"><b>Manpower graph · W${w}</b><button data-mapx aria-label="Close">✕</button></div><div class="mvb"><img alt="Manpower histogram, plan, recovery and actual"></div><small class="mvt">Pinch or double-tap to zoom · drag to move</small>`;$('#app').appendChild(v);const i=v.querySelector('img');i.src=im;pzOn(v.querySelector('.mvb'),i)}
