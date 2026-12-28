@@ -1372,6 +1372,7 @@ svg.rg .v{transition-duration:.5s;transition-timing-function:var(--ease)}
 #app .itr.acr{width:100%}#app .itb .itr .acn,#fw .itr .acn{flex:1}#fw .itr .acv{margin-left:auto;text-align:right}
 #app .kmt i,#app .kmt small,#app .kmt em{white-space:nowrap;letter-spacing:-.2px}
 #app .kmt{padding-left:8px!important;padding-right:0!important}#app .kmt>*{padding:0!important}#app .kmt i{font-size:10.5px!important;letter-spacing:-.3px}
+.dkpp{display:grid;place-items:center;width:100%;height:100%;font-size:10px;font-weight:700;color:var(--tint)}
 </style>
 </head>
 <body>
@@ -2497,7 +2498,7 @@ function dkSheet(w){const w0=dkW(),pt=$('#dkP6t')?.value;w=+w||w0;dkP6x=pt!=null
  ${dkDes==='v4'?`<div class="dsg dsf">${['pptx','pdf'].map(x=>`<button class="${dkFmt===x?'on':''}" data-dkfmt="${x}"><b>${x.toUpperCase()}</b><small>${x==='pptx'?'Editable slides':'Same as Preview'}</small></button>`).join('')}</div>`:''}
  ${DK.id?'':`<div class="err">No slide template yet.${canAdmin?' Add last week\'s deck in Sync › Setup files.':' Ask the planner to add it.'}</div>`}
  ${dkSecs(w)}
- <div class="mph">PDF or photos · each page becomes one slide. PPTX: export it as PDF first.</div>
+ <div class="mph">PPTX slides stay editable. PDF pages and photos go in as pictures.</div>
  <div class="dkb"><button class="ghost" data-v4pv>Preview</button><button class="save" data-dkgo>Generate W${w} · ${dkDes==='v3'?'PPTX':dkFmt.toUpperCase()}</button></div>
  <div class="mph" style="text-align:center">${dkDes==='v3'?'Uses your slide template.':'Uses the new format.'} <button type="button" data-dkdes="${dkDes==='v3'?'v4':'v3'}" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit">${dkDes==='v3'?'Try new format':'Back to template format'}</button></div>
  `;
@@ -2507,7 +2508,7 @@ function dkSheet(w){const w0=dkW(),pt=$('#dkP6t')?.value;w=+w||w0;dkP6x=pt!=null
 }
 /* ---- template preview: draws the real slides of the built PPTX (boxes, lines, text, tables, pictures) on screen ---- */
 let pxU=[];
-async function pxDeck(z,on){pxU.forEach(u=>URL.revokeObjectURL(u));pxU=[];const X=new DOMParser(),C={},IM={};
+async function pxDeck(z,on,add){if(!add){pxU.forEach(u=>URL.revokeObjectURL(u));pxU=[]}const X=new DOMParser(),C={},IM={};
  const rd=async p=>p in C?C[p]:(C[p]=z.file(p)?X.parseFromString(await z.file(p).async('string'),'application/xml').documentElement:null);
  const rel=async p=>{const o={},i=p.lastIndexOf('/'),r=await rd(p.slice(0,i)+'/_rels'+p.slice(i)+'.rels');if(r)for(const x of r.children){let t=x.getAttribute('Target')||'';if(x.getAttribute('TargetMode')!=='External'){if(t[0]==='/')t=t.slice(1);else{const a=p.slice(0,i).split('/');t.split('/').forEach(s=>s==='..'?a.pop():s!=='.'&&a.push(s));t=a.join('/')}}o[x.getAttribute('Id')]={t,k:(x.getAttribute('Type')||'').split('/').pop()}}return o};
  const img=async p=>{if(p in IM)return IM[p];const f=z.file(p);if(!f)return IM[p]='';const e=p.split('.').pop().toLowerCase(),u=URL.createObjectURL(new Blob([await f.async('uint8array')],{type:e==='svg'?'image/svg+xml':'image/'+(e==='jpg'?'jpeg':e)}));pxU.push(u);return IM[p]=u};
@@ -2693,7 +2694,7 @@ async function v4Pages(w,sel){const T=await v4Tpl(),cut=wkCut(w),P=[],pg=b=>P.pu
   pg(v4Hd(w,'KUL071 · Romp 3 & 4','Progress summary vs plan')+(L.length?`<div style="display:flex;gap:14px;flex:1"><div class="vcd" style="flex:1"><div style="display:grid;grid-template-columns:300px 1fr 90px 100px 100px;gap:14px;font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><span>WBS</span><span>% complete vs % plan</span><span style="text-align:right">% Plan</span><span style="text-align:right">% Complete</span><span style="text-align:right">Variance</span></div>${rows}</div>${dl?`<div class="vcd" style="width:400px;flex:none"><h3>Delays &amp; mitigation – construction</h3>${dl}</div>`:''}</div>`:`<div class="vcd">No P6 figures kept for W${w}. Paste them in “Use exact P6 figures”, then preview again.</div>`))}
  if(sel.has('mp')){const hp=await v4Hist(w);if(hp)pg(hp);pg(v4Plan(w))}
  const iss=ISS['W'+w]||(DKF[`W${w}_d4`]?null:{rows:[]});/* Issue / Concern always has a slide: blockers for Kajima */
- for(const[i,l]of DKD.entries()){if(!sel.has('d'+i))continue;const f=DKF[`W${w}_d${i}`];if(i===4&&iss&&(iss.rows?.length||!f)){div(i+2,'Issue / Concern',[]);pg(v4Iss(w,iss))}if(f){if(i!==4||!(iss&&(iss.rows?.length||!f)))div(i+2,l,[]);(await dkPlain(f.ph)).forEach(id=>P.push(`<div class="vs" style="padding:0;align-items:center;justify-content:center"><img data-blob="${id}" style="max-width:1280px;max-height:720px;width:1280px;height:720px;object-fit:contain"></div>`))}}
+ for(const[i,l]of DKD.entries()){if(!sel.has('d'+i))continue;const f=DKF[`W${w}_d${i}`];if(i===4&&iss&&(iss.rows?.length||!f)){div(i+2,'Issue / Concern',[]);pg(v4Iss(w,iss))}if(f){if(i!==4||!(iss&&(iss.rows?.length||!f)))div(i+2,l,[]);for(const x of f.px||[]){const o=await ppxOpen(await getBlob(x.id));(await pxDeck(o.z,null,1)).forEach((h,q)=>o.keep.includes(q)&&P.push(`<div class="vs" style="padding:0;display:block">${h}</div>`))}(await dkFit(await dkPlain(f.ph))).forEach(id=>P.push(`<div class="vs" style="padding:0;align-items:center;justify-content:center"><img data-blob="${id}" style="max-width:1280px;max-height:720px;width:1280px;height:720px;object-fit:contain"></div>`))}}
  P.push(`<div class="vs vcv" style="justify-content:center;align-items:center;text-align:center"><h1>Thank you</h1><div class="vk" style="margin-top:14px;font-size:14px">KUL071 · Weekly Project Progress Meeting · W${w}</div></div>`);
  return P}
 /* manpower plan: the 19-week plan in the slide template (Romp 3&4 detailed manpower plan) */
@@ -2824,16 +2825,17 @@ async function issSave(w){const v=issRead(),doc={rows:v.rows,ph:v.ph||[],notes:v
 /* ---- department slides: PDF pages or photos -> pictures, one per slide ---- */
 function pdfJS(){return pdfJS.p||(pdfJS.p=new Promise((res,rej)=>{const s=document.createElement('script'),B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';s.src=B+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>{pdfJS.p=null;rej(new Error('PDF tool did not load – check signal'))};document.head.appendChild(s)}))}
 async function pdfPages(f){const L=await pdfJS(),d=await L.getDocument({data:await f.arrayBuffer()}).promise,out=[];
- for(let n=1;n<=d.numPages;n++){const pg=await d.getPage(n),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1920/v.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}return out}
+ for(let n=1;n<=d.numPages;n++){const pg=await d.getPage(n),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2880/Math.max(v.width,v.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}return out}
 let dkBz={};const dkRe=w=>{if($('#sheet').classList.contains('on')&&kvShN==='dk'&&dkW()===w)dkSheet(w);if(tab==='sync')renderSync()};
 async function dkdUp(i,files){const w=dkW(),k=`W${w}_d${i}`;if(!assets||!db)return toast('Upload works in the published app');if(dkBz[k])return;
- if(files.some(f=>/\.(pptx?|key)$/i.test(f.name)||/presentation|powerpoint/i.test(f.type)))return toast('PPTX cannot become slides here. In PowerPoint tap ⋯ › Export › PDF, then upload the PDF.');
+ const PP=files.filter(f=>/\.pptx$/i.test(f.name));if(files.some(f=>/\.(ppt|key|odp)$/i.test(f.name)))return toast('Old PowerPoint file. Save it as .pptx, then upload again.');
+ if(PP.length&&PP.length<files.length)return toast('Upload PPTX on its own, or PDF and photos together.');
  const bz=t=>{dkBz[k]=t;const e=$(`#sheet [data-bz="${k}"]`);if(e)e.textContent=t};
  bz('Reading pages…');dkRe(w);const old=DKF[k];
- try{const imgs=[];for(const f of files){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))imgs.push(...await pdfPages(f));else imgs.push(f)}if(!imgs.length)throw new Error('no pages found');
+ try{let px=null;const imgs=[];if(PP.length){px=[];for(const f of PP){const n=(await ppxOpen(await f.arrayBuffer())).keep.length;bz(`Uploading ${f.name}…`);px.push({id:(await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}))).id,n})}}else for(const f of files){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))imgs.push(...await pdfPages(f));else imgs.push(f)}if(!px&&!imgs.length)throw new Error('no pages found');
   const ph=[];for(const b of imgs){bz(`Uploading ${ph.length+1} of ${imgs.length}…`);const r=await assets.upload(new File([b],'dept.jpg',{type:b.type||'image/jpeg'}));ph.push(r.id)}
-  const doc={ph,name:files[0].name+(files.length>1?` +${files.length-1}`:''),by:me||'',at:Date.now(),w,d:i};await db.doc('dkd/'+k).set(doc);DKF[k]=doc;delete dkTk[w+'d'+i];
-  undo=()=>dkdBack(k,w,old,DKD[i]);toast(`${DKD[i]} W${w} ${old?'updated':'added'} · ${ph.length} page${ph.length>1?'s':''}`,!!old)}
+  const doc={ph,...(px?{px}:{}),name:files[0].name+(files.length>1?` +${files.length-1}`:''),by:me||'',at:Date.now(),w,d:i};await db.doc('dkd/'+k).set(doc);DKF[k]=doc;delete dkTk[w+'d'+i];
+  undo=()=>dkdBack(k,w,old,DKD[i]);toast(`${DKD[i]} W${w} ${old?'updated':'added'} · ${dkPg(doc)}`,!!old)}
  catch(e){toast('Not added – '+(e.message||e))}finally{delete dkBz[k];dkRe(w)}}
 const dkdBack=async(k,w,old,l)=>{try{await db.doc('dkd/'+k).set(old);DKF[k]=old;dkRe(w);toast(`${l} put back as before`)}catch(e){toast('Not undone – try again')}};
 async function dkdRm(i){const w=dkW(),k=`W${w}_d${i}`,old=DKF[k];if(!old)return;try{await db.doc('dkd/'+k).delete();delete DKF[k];undo=()=>dkdBack(k,w,old,DKD[i]);vib(6);toast(`${DKD[i]} W${w} removed`,true)}catch(e){toast('Not removed – '+(e.message||'retry'))}dkRe(w)}
@@ -2887,12 +2889,24 @@ function stLayout(doc,sec){const W=12192000,H=6858000,M=228600,TX=STX,GAP=110000
 /* an uploaded file can start with its own grey section page: skip it, the deck makes that page itself */
 async function dkIsSec(id){try{const b=await getBlob(id);if(!b)return false;const m=await createImageBitmap(new Blob([b])),c=document.createElement('canvas');c.width=96;c.height=54;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,96,54);const d=x.getImageData(0,0,96,54).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-235)<7&&Math.abs(d[i+1]-235)<7&&Math.abs(d[i+2]-235)<7)n++;return n>96*54*.55}catch(e){return false}}
 async function dkPlain(ph){const o=[];for(const[k,id]of ph.entries())if(!(k<3&&!/^data:/.test(id)&&await dkIsSec(id)))o.push(id);return o.length?o:ph}
+/* department pages printed on A4 carry wide white margins and look small on a slide: cut the margins, same zoom for every page of the file. Pages that already fill the slide stay untouched */
+async function dkFit(ph){const M=[],ld=async id=>{try{const b=await getBlob(id);return b?await createImageBitmap(new Blob([b])):null}catch(e){return null}};for(const id of ph){const m=/^data:/.test(id)?null:await ld(id);
+  if(!m){M.push(null);continue}
+  const W=960,H=Math.round(W*m.height/m.width),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(m,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,R=new Uint16Array(H),C=new Uint16Array(W);for(let i=0,p=0;i<d.length;i+=4,p++)if(Math.min(d[i],d[i+1],d[i+2])<225){R[p/W|0]++;C[p%W]++}
+  const f=A=>[A.findIndex(n=>n>2),A.findLastIndex(n=>n>2)+1],[t,b]=f(R),[l,r]=f(C);M.push({w:m.width,h:m.height,k:(m.width/m.height).toFixed(1),b:t<0||l<0?null:[l/W,t/H,r/W,b/H]});m.close()}
+ const G={};M.forEach(o=>{if(!o?.b)return;const g=G[o.k]||(G[o.k]=[...o.b]);[0,1].forEach(i=>g[i]=Math.min(g[i],o.b[i]));[2,3].forEach(i=>g[i]=Math.max(g[i],o.b[i]))});
+ const out=[];for(const[i,id]of ph.entries()){const o=M[i],g=o?.b&&G[o.k];if(!g){out.push(id);continue}
+  const bw=(g[2]-g[0])*o.w,bh=(g[3]-g[1])*o.h,s0=Math.min(1920/o.w,1080/o.h);let z=Math.min(1920*.92/bw,1080*.9/bh,s0*1.7);if(z<s0*1.12){out.push(id);continue}
+  const q=Math.min(1.5,Math.max(1,1/z)),W=Math.round(1920*q),H=Math.round(1080*q);z*=q;/* keep the page's own pixels, so small text stays sharp */
+  const m=await ld(id);if(!m){out.push(id);continue}const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';x.drawImage(m,g[0]*o.w,g[1]*o.h,bw,bh,(W-bw*z)/2,H*.05,bw*z,bh*z);m.close();out.push(c.toDataURL('image/jpeg',.93));c.width=0}
+ return out}
 const DKV=[/summary of documentation/,/testing and commissioning/,/^[\s\d.]*qaqc/,/^[\s\d.]*commercial/,/issue\s*\/\s*concern/];
 async function dkAddPics(z,pres,rels,ct,list,dv={}){const P='http://schemas.openxmlformats.org/',pN=P+'presentationml/2006/main',rN=P+'officeDocument/2006/relationships',sz=pres.getElementsByTagName('p:sldSz')[0],W=+sz.getAttribute('cx'),H=+sz.getAttribute('cy');
  const lays=Object.keys(z.files).filter(f=>/^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(f)).sort();let lay=lays[0];for(const f of lays)if(/type="blank"/.test(await z.file(f).async('string'))){lay=f;break}
  const sl=pres.getElementsByTagName('p:sldIdLst')[0];let mx=Math.max(256,...[...sl.getElementsByTagName('p:sldId')].map(x=>+x.getAttribute('id'))),n=Math.max(0,...Object.keys(z.files).map(f=>+((f.match(/^ppt\/slides\/slide(\d+)\.xml$/)||[])[1]||0))),rid=Math.max(0,...[...rels.getElementsByTagName('Relationship')].map(r=>+((r.getAttribute('Id').match(/\d+/)||[0])[0]))),T=ct.documentElement;
  for(const[e,m] of [['jpeg','image/jpeg'],['png','image/png']])if(![...T.getElementsByTagName('Default')].some(d=>d.getAttribute('Extension')===e)){const d=ct.createElementNS(T.namespaceURI,'Default');d.setAttribute('Extension',e);d.setAttribute('ContentType',m);T.insertBefore(d,T.firstChild)}
- let added=0;for(const[i,f] of list){if(dv[i]){sl.appendChild(dv[i]);delete dv[i];f.ph=await dkPlain(f.ph)}for(const id of f.ph){const buf=/^data:/.test(id)?Uint8Array.from(atob(id.split(',')[1]),c=>c.charCodeAt(0)).buffer:await getBlob(id);if(!buf)continue;let bm;try{bm=await createImageBitmap(new Blob([buf]))}catch(e){continue}
+ let added=0;for(const[i,f] of list){const own=!dv[i];if(dv[i]){sl.appendChild(dv[i]);delete dv[i];f.ph=await dkPlain(f.ph)}for(const x of f.px||[]){const b=await getBlob(x.id);if(!b)throw new Error(DKD[i]+' file missing, upload it again');const m=await ppxAdd(z,pres,rels,ct,sl,b,{n,mx,rid},own);added+=m.n-n;({n,mx,rid}=m)}for(const id of await dkFit(f.ph)){const buf=/^data:/.test(id)?Uint8Array.from(atob(id.split(',')[1]),c=>c.charCodeAt(0)).buffer:await getBlob(id);if(!buf)continue;let bm;try{bm=await createImageBitmap(new Blob([buf]))}catch(e){continue}
   const ext=new Uint8Array(buf.slice(0,4))[0]===0x89?'png':'jpeg',r=Math.min(W/bm.width,H/bm.height),cw=Math.round(bm.width*r),ch=Math.round(bm.height*r);n++;added++;
   z.file(`ppt/media/dept${n}.${ext}`,buf);
   z.file(`ppt/slides/slide${n}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="${P}drawingml/2006/main" xmlns:r="${rN}" xmlns:p="${pN}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:pic><p:nvPicPr><p:cNvPr id="2" name="${esc(DKD[i])}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round((W-cw)/2)}" y="${Math.round((H-ch)/2)}"/><a:ext cx="${cw}" cy="${ch}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);
@@ -2901,6 +2915,43 @@ async function dkAddPics(z,pres,rels,ct,list,dv={}){const P='http://schemas.open
   const rl=rels.createElementNS(rels.documentElement.namespaceURI,'Relationship'),ri='rId'+(++rid);rl.setAttribute('Id',ri);rl.setAttribute('Type',rN+'/slide');rl.setAttribute('Target',`slides/slide${n}.xml`);rels.documentElement.appendChild(rl);
   const si=pres.createElementNS(pN,'p:sldId');si.setAttribute('id',String(++mx));si.setAttributeNS(rN,'r:id',ri);sl.appendChild(si)}}
  return added}
+/* ---- department PPTX: the real slides go into the deck (text, tables, charts stay editable), each with its own layout, master and theme ---- */
+const dkPg=f=>{const n=f.px?f.px.reduce((a,x)=>a+x.n,0):f.ph.length,u=f.px?'slide':'page';return`${n} ${u}${n===1?'':'s'}`};
+const ppxP=(b,t)=>{if(t[0]==='/')return t.slice(1);const a=b.split('/').slice(0,-1);t.split('/').forEach(x=>x==='..'?a.pop():x!=='.'&&a.push(x));return a.join('/')},ppxR=p=>p.replace(/([^/]+)$/,'_rels/$1.rels');
+async function ppxOpen(buf){let z;try{z=await JSZip.loadAsync(buf)}catch(e){throw new Error('PowerPoint file is locked or damaged. Remove its password, save, upload again')}
+ const X=new DOMParser(),rd=async p=>z.file(p)?X.parseFromString(await z.file(p).async('string'),'application/xml'):null,pres=await rd('ppt/presentation.xml');if(!pres)throw new Error('not a PowerPoint file');
+ const sz=pres.getElementsByTagName('p:sldSz')[0],W=+sz.getAttribute('cx'),H=+sz.getAttribute('cy');if(Math.abs(W-12192000)>2e4||Math.abs(H-6858000)>2e4)throw new Error('slide size is not Widescreen 16:9. In PowerPoint: Design › Slide Size › Widescreen, save, upload again');
+ const R={};for(const x of (await rd('ppt/_rels/presentation.xml.rels')).getElementsByTagName('Relationship'))R[x.getAttribute('Id')]=ppxP('ppt/presentation.xml',x.getAttribute('Target'));
+ const all=[...pres.getElementsByTagName('p:sldId')].map(x=>R[x.getAttribute('r:id')]);let keep=[],cut=-1;
+ for(const[i,p]of all.entries()){const d=await rd(p);if(!d||d.documentElement.getAttribute('show')==='0')continue;keep.push(i);
+  /* the file's own cover and section page: the deck already has that section page */
+  if(i<3&&all.length>i+1&&dkT(d).trim().length<45&&!d.getElementsByTagName('p:pic').length&&!d.getElementsByTagName('p:graphicFrame').length)cut=i}
+ keep=keep.filter(i=>i>cut);if(!keep.length)throw new Error('no slides found');return{z,rd,all,keep,cut}}
+async function ppxAdd(z,pres,rels,ct,sl,buf,c,own){let{n,mx,rid}=c;const NF={createFolders:false};const o=await ppxOpen(buf);if(own&&o.cut>=0)o.keep.unshift(o.cut);/* template has no section page: keep the file's own */const S=new XMLSerializer(),X=new DOMParser(),rN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pN='http://schemas.openxmlformats.org/presentationml/2006/main',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',ser=d=>hd+S.serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/,'');
+ const T=ct.documentElement,sT=(await o.rd('[Content_Types].xml')).documentElement,ty=p=>[...sT.children].find(x=>x.getAttribute('PartName')==='/'+p)?.getAttribute('ContentType')||[...sT.children].find(x=>(x.getAttribute('Extension')||'').toLowerCase()===p.split('.').pop().toLowerCase())?.getAttribute('ContentType')||'application/octet-stream';
+ const M={},used=new Set(Object.keys(z.files).map(f=>f.toLowerCase())),name=p=>{const[,d,b,e]=p.match(/^(.*\/)([^/]*?)\d*(\.[^./]+)$/)||[0,'ppt/media/','part','.bin'];let k=1,q;while(used.has((q=`${d}${b}${k}${e}`).toLowerCase()))k++;used.add(q.toLowerCase());return q};
+ /* old notes in the template still name slides that were removed: never reuse those names */
+ for(const f of Object.keys(z.files).filter(f=>/^ppt\/notesSlides\/_rels\//.test(f)))for(const m of (await z.file(f).async('string')).matchAll(/slides\/(slide\d+\.xml)/g))used.add('ppt/slides/'+m[1]);
+ const lays=new Set(),relsOf=async p=>[...((await o.rd(ppxR(p)))?.getElementsByTagName('Relationship')||[])].map(x=>({id:x.getAttribute('Id'),k:x.getAttribute('Type').split('/').pop(),t:x.getAttribute('TargetMode')==='External'?null:ppxP(p,x.getAttribute('Target')),x}));
+ for(const i of o.keep)for(const q of await relsOf(o.all[i]))if(q.k==='slideLayout')lays.add(q.t);
+ const Ms=[],copy=async p=>{if(M[p])return M[p];const f=o.z.file(p);if(!f)return null;const q=M[p]=name(p),L=await relsOf(p),drop=[],out=[];
+  for(const l of L){if(l.t===null){out.push(l.x);continue}
+   /* speaker notes and comments are internal, links to other slides would break, unused layouts only add weight */
+   if(/^(notesSlide|comments?|commentAuthors|slide)$/i.test(l.k)||l.k==='slideLayout'&&!lays.has(l.t)){drop.push(l.id);continue}
+   const t=await copy(l.t);if(t){l.x.setAttribute('Target','/'+t);out.push(l.x)}else drop.push(l.id)}
+  if(/\.xml$/.test(p)&&(drop.length||/slideMasters\/[^/]+$/.test(p))){const d=await o.rd(p);for(const e of [...d.getElementsByTagName('*')])for(const a of [...e.attributes])if(a.namespaceURI===rN&&drop.includes(a.value)){const u=e.parentNode;e.remove();if(u?.localName==='ext'&&!u.children.length)u.remove()}
+   if(/slideMasters\/[^/]+$/.test(p))Ms.push([q,d]);else z.file(q,ser(d),NF)}else z.file(q,await f.async('uint8array'),NF);
+  if(out.length)z.file(ppxR(q),`${hd}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${out.map(x=>`<Relationship Id="${esc(x.getAttribute('Id'))}" Type="${esc(x.getAttribute('Type'))}" Target="${esc(x.getAttribute('Target'))}"${x.getAttribute('TargetMode')==='External'?' TargetMode="External"':''}/>`).join('')}</Relationships>`,NF);
+  const v=ct.createElementNS(T.namespaceURI,'Override');v.setAttribute('PartName','/'+q);v.setAttribute('ContentType',ty(p));T.appendChild(v);return q};
+ const link=(k,q)=>{const e=rels.createElementNS(rels.documentElement.namespaceURI,'Relationship'),id='rId'+(++rid);e.setAttribute('Id',id);e.setAttribute('Type',rN+'/'+k);e.setAttribute('Target',q.replace(/^ppt\//,''));rels.documentElement.appendChild(e);return id};
+ for(const i of o.keep){const q=await copy(o.all[i]);n++;const e=pres.createElementNS(pN,'p:sldId');e.setAttribute('id',String(++mx));e.setAttributeNS(rN,'r:id',link('slide',q));sl.appendChild(e)}
+ /* master and layout ids share one number range in a deck */
+ const ml=pres.getElementsByTagName('p:sldMasterIdLst')[0];let id=2147483648;for(const e of ml.children)id=Math.max(id,+e.getAttribute('id')||0);
+ for(const f of Object.keys(z.files).filter(f=>/^ppt\/slideMasters\/[^/]+\.xml$/.test(f)))for(const m of (await z.file(f).async('string')).matchAll(/<p:sldLayoutId [^>]*?\bid="(\d+)"/g))id=Math.max(id,+m[1]);
+ for(const[q,d]of Ms){const e=pres.createElementNS(pN,'p:sldMasterId');e.setAttribute('id',String(++id));e.setAttributeNS(rN,'r:id',link('slideMaster',q));ml.appendChild(e);for(const y of d.getElementsByTagName('p:sldLayoutId'))y.setAttribute('id',String(++id));z.file(q,ser(d),NF)}
+ /* table looks the template does not have yet */
+ const sT2=await o.rd('ppt/tableStyles.xml'),tf=z.file('ppt/tableStyles.xml');if(sT2&&tf){const d=X.parseFromString(await tf.async('string'),'application/xml'),h=new Set([...d.getElementsByTagName('a:tblStyle')].map(x=>x.getAttribute('styleId')));let a=0;for(const x of [...sT2.getElementsByTagName('a:tblStyle')])if(!h.has(x.getAttribute('styleId'))){d.documentElement.appendChild(d.importNode(x,true));a=1}if(a)z.file('ppt/tableStyles.xml',ser(d))}
+ return{n,mx,rid}}
 /* ---- xml helpers ---- */
 const dkM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dkT=n=>[...n.getElementsByTagName('a:t')].map(x=>x.textContent).join('');
@@ -3771,7 +3822,7 @@ async function sCheckMaster(buf){let zip;try{zip=await JSZip.loadAsync(buf)}catc
    for(const[row] of s.rows){if(!new RegExp('<row r="'+row+'"').test(x)){err.push(`${s.name.trim()}: row ${row} not found`);continue}
     for(let i=0;i<3;i++){const ref=SCOL.p[i]+row,m=x.match(sRx(ref));if(m&&/<f[ >]/.test(m[3]||''))err.push(`${s.name.trim()}!${ref} is a formula cell`)}}}
   return{err,zip,wb,X}}
-async function getBlob(id){const u='/_blob/'+encodeURIComponent(id),r=await fetch(u);if(!r.ok)return null;const n=+r.headers.get('x-parts');if(!n)return r.arrayBuffer();
+async function getBlob(id){if(/^data:/.test(id))return Uint8Array.from(atob(id.split(',')[1]),c=>c.charCodeAt(0)).buffer;const u='/_blob/'+encodeURIComponent(id),r=await fetch(u);if(!r.ok)return null;const n=+r.headers.get('x-parts');if(!n)return r.arrayBuffer();
   const ps=[];for(let i=0;i<n;i++){const q=await fetch(u+'?part='+i);if(!q.ok)return null;ps.push(await q.arrayBuffer())}return await new Blob(ps).arrayBuffer()}
 async function sGenerate(){if(typeof JSZip==='undefined')return toast('Excel tool did not load');if(!SM.id)return toast('Upload the master SRP file first');
   const W0=sWeek(sCut),cut0=sCut,ok=sGenOk;sGenOk=false;if(sWeek(cut0)!==W0)return toast('Week check failed – nothing exported');
@@ -3968,11 +4019,11 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
   const body=(go||st.ck?`<div class="dkbt">${go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button>`:''}${st.ck?`<button class="dkgo dkok" data-dkck="${id}" data-at="${st.ck}">${ck}Mark checked</button>`:''}</div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
  <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(dkP6x??(P6V['W'+w]?.txt||''))}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div>`:'');
   return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',id==='p6'&&!p6OK(w),l),body)}).join('');
- const dep=DKD.map((l,i)=>{stp=String(i+2);const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`${f.ph.length} page${f.ph.length>1?'s':''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
-  const k=`W${w}_d${i}`,bz=dkBz[k],inp=`<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden>`;
+ const dep=DKD.map((l,i)=>{stp=String(i+2);const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`${dkPg(f)} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
+  const k=`W${w}_d${i}`,bz=dkBz[k],inp=`<input type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden>`;
   const card=bz?`<div class="dkfc"><span class="dkth"><i class="dksp"></i></span><span class="dkfn"><b data-bz="${k}">${bz}</b><small>Goes into W${w}</small></span></div>`
-   :f?`<div class="dkfc"><label class="dkfl"><span class="dkth"><img src="/_blob/${f.ph[0]}" loading="lazy" alt="" onerror="this.remove()"></span><span class="dkfn"><b>${esc(f.name||l)}</b><small class="dkrp">Replace file</small></span>${inp}</label><button class="dkrm" data-dkdrm="${i}" aria-label="Remove ${esc(l)} file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></svg></button></div>`
-   :`<label class="dkfc dkup"><span class="dkth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg></span><span class="dkfn"><b>Upload PDF or photos</b><small>Goes into W${w}</small></span>${inp}</label>`;
+   :f?`<div class="dkfc"><label class="dkfl"><span class="dkth">${f.px?'<b class="dkpp">PPTX</b>':`<img src="/_blob/${f.ph[0]}" loading="lazy" alt="" onerror="this.remove()">`}</span><span class="dkfn"><b>${esc(f.name||l)}</b><small class="dkrp">Replace file</small></span>${inp}</label><button class="dkrm" data-dkdrm="${i}" aria-label="Remove ${esc(l)} file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></svg></button></div>`
+   :`<label class="dkfc dkup"><span class="dkth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg></span><span class="dkfn"><b>Upload PPTX, PDF or photos</b><small>Goes into W${w}</small></span>${inp}</label>`;
   const body=(i===4?`<button class="dkfc dkwr" data-isopen="${w}"><span class="dkfn"><b>${is?.rows?.length?'Edit written items':'Write items'}</b><small>${is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''}`:'Issue, impact, action, owner'}</small></span><i class="dkcv"></i></button>`:'')+card;
   return sec('d'+i,ok,esc(l),i===4&&!ok?'Always in the slides · write any blockers for Kajima':t,ok?(f?'Received':'Written'):i===4?'Write':'Missing',inc('d'+i,ok||i===4,!ok&&i!==4,l),body)}).join('');
  /* one PMX list: 1.1–1.7 planning & scheduling, then 2 Documentation, 3 T&C, 4 QAQC, 5 Commercial, 6 Issue / Concern */
