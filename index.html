@@ -2454,7 +2454,19 @@ const dkDm=t=>new Date(typeof t==='string'?t+'T00:00':t).toLocaleDateString('en-
 function p6Hist(w){const{cut,lo}=dkWkI(w),inW=d=>d>lo&&d<=cut,k=Object.keys(P6S).filter(inW).sort().pop();
  if(k){const o={};for(const[id,r]of Object.entries(P6S[k].rows||{}))if(r&&r.p!=null)o[id]={p:r.p,c:r.c??null,v:r.v??(r.c!=null?r.c-r.p:null)};if(Object.keys(o).length)return{dd:k,R:o}}
  const h=Object.keys(PH).filter(d=>inW(d)&&PH[d]?.oc!=null).sort().pop();if(h){const x=PH[h],o={proj:{p:x.op,c:x.oc,v:x.oc-x.op}};if(x.pl!=null&&x.p6!=null)o.con={p:x.pl,c:x.p6,v:x.p6-x.pl};return{dd:h,R:o}}return null}
-function p6Wk(w){const{cut}=dkWkI(w);if(B.dd&&B.dd>cut)return p6Hist(w)?.R||{};return p6App(cut)}
+/* Slides use a week's own P6 only: XER with data date = that week's Wed, or the 5 rows pasted. An older P6 + site walk never goes in a deck. */
+const P6K=['proj','con','gf','ff','rf'],p6Full=R=>!!R&&P6K.every(k=>R[k]?.c!=null);
+function p6Paste(w){const t=$('#dkP6t'),x=t&&dkW()===w?t.value.trim():(P6V['W'+w]?.txt||'');return x?dkP6Parse(x):null}
+function p6Has(w){const c=wkCut(w);return B.dd===c||!!PH[c]?.x}
+function p6OK(w){const q=p6Paste(w);return q?p6Full(q):!!B1&&p6Has(w)}
+/* a later P6 is loaded: read this week's saved XER first, so all 5 rows are there */
+async function p6Load(w){const c=wkCut(w);if(B.dd!==c&&PH[c]?.x&&!XW[c])XW[c]=(await xGet(c))||0}
+function p6Wk(w){const c=wkCut(w);if(B.dd===c)return p6App(c);if(!XW[c])return{};const b0=B;B=XW[c];try{return p6App(c)}finally{B=b0}}
+/* deck out of date: P6 of that week changed after the deck was made */
+function p6Stale(w){const v=P6V['W'+w],c=wkCut(w),h=PH[c];if(!v||v.txt||!h?.x)return false;const f=x=>x==null?'':(+x).toFixed(2);
+ if(v.fig)return f(v.fig.proj)!==f(h.oc)||f(v.fig.con)!==f(h.p6);
+ const t=Math.max(0,...XL.filter(x=>x.dd===c&&x.a!=='use').map(x=>x.t||0));return!!v.at&&t>v.at}
+const p6Fig=w=>{const R=p6Wk(w);return p6Full(R)?{fig:{proj:R.proj.c,con:R.con.c}}:{}};
 function srpKPw(k,cut,d=0){const K=SRPK['W'+sWeek(cut)];if(K?.lk&&K[k]?.[1]!=null)return{p:K[k][0],a:K[k][1],rd:true};if(!(B.dd&&B.dd>cut)){const L=srpKPI(k,cut);if(L.rd||d)return L;const q=srpKPw(k,addD(cut,-7),1);return q.rd?{...L,a:q.a,rd:true,cf:true}:L} /* open week, no new update: show last week's actual (no new progress), never a blank */const w=sWeek(cut),H=SRPK['W'+w]||SRPK0['W'+w];
  if(H&&H[k]&&(!H.dd||H.dd<=cut))return{p:H[k][0],a:H[k][1]??0,rd:H[k][1]!=null};return{...srpKPI(k,cut),rd:false}} /* no kept actual for that week: plan only */
 function srpPK(k,w){const H=(SRPK['W'+(w-1)]||SRPK0['W'+(w-1)])?.[k];if(H&&H[1]!=null)return H;const q=srpKPw(k,wkCut(w-1),1);return[q.p,q.rd?q.a:null]} /* last week's [plan, actual]: kept snapshot, else that week's own figures */
@@ -2463,15 +2475,18 @@ function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(
   if(n&&T(v)>T(n))return{s:'warn',t:`Higher than W${w+1} · check which week it belongs to`};if(pv&&T(v)<T(pv))return{s:'warn',t:`Lower than W${k} · check the figures`};
   const ck=late&&dkCk('sl',w,v.at);if(ck)return{s:I.open?'part':'ok',t:`Saved ${dkDm(v.at)} · checked ${dkDm(DKCK['W'+w].sl.t)}`};
   return{s:late?'warn':I.open?'part':'ok',t:`Saved ${dkDm(v.at||Date.now())}`+(late?` · after the W${w} meeting, check it`:op),ck:late?v.at:0}}
- if(id==='p6'){if(P6V['W'+w]?.txt)return{s:'ok',t:'P6 figures pasted below'};if(!B.dd||!B1)return{s:'none',t:'Import the P6 XER and baseline first'};
-  if(B.dd>I.cut){const h=p6Hist(w);return h?{s:'ok',t:`From P6 data date ${dkD2(h.dd)}`}:{s:'none',t:`No P6 figures kept for W${w} · paste them below`}}
-  return{s:I.open?'part':'ok',t:(B.dd>I.lo?`P6 data date ${dkD2(B.dd)}`:`P6 ${dkD2(B.dd)} + approved site walk`)+op}}
+ if(id==='p6'){const q=p6Paste(w);if(q)return p6Full(q)?{s:'ok',t:'P6 figures pasted below'}:{s:'none',t:'Pasted rows are not complete · 5 rows needed'};
+  if(!B.dd||!B1)return{s:'none',t:'Import the P6 XER and baseline first'};
+  if(!p6Has(w))return{s:'none',t:`Waiting for P6 ${dkD2(I.cut)} · not in the slides yet`};
+  if(p6Stale(w))return{s:'warn',t:`P6 changed after the W${w} slides were made · generate again`};
+  return{s:'ok',t:`P6 data date ${dkD2(I.cut)}`}}
  if(id==='mp'){const m=MPW['W'+w];if(m)return{s:I.open?'part':'ok',t:`Peak ${dsh(m.peak)} · ${mpTot(m.v)} pax`+op};const l=mpLast(w);return l?{s:'warn',t:`Not saved for W${w} · slides use W${l.w} (peak ${dsh(l.peak)}, ${mpTot(l.v)} pax)`}:{s:'none',t:`No chat for W${w} yet`}}
  const S=SRP.find(x=>x.k===id),g=SWK[w];
  if(!g||!g.v)return I.open&&S.rows.some(([r])=>soG(id+r,w))?{s:'part',t:'Being updated in SRP'+op}:{s:'none',t:I.open?'Not exported yet'+op:`SRP W${w} not saved`};
  const late=!!g.at&&ymd(new Date(g.at))>I.cut,n=SWK[w+1],same=late&&!!n?.v&&S.rows.every(([r])=>JSON.stringify(g.v[id+r])===JSON.stringify(n.v[id+r]));
  if(same)return{s:'warn',t:`Same as W${w+1}, saved after the W${w} meeting · re-save W${w}`};
  if(late&&dkCk(id,w,g.at))return{s:I.open?'part':'ok',t:`Saved ${dkDm(g.at)} · checked ${dkDm(DKCK['W'+w][id].t)}`};
+ const early=!I.open&&!!g.at&&ymd(new Date(g.at))<I.tue;if(early)return dkCk(id,w,g.at)?{s:'ok',t:`Saved ${dkDm(g.at)} · checked ${dkDm(DKCK['W'+w][id].t)}`}:{s:'warn',t:`Saved ${dkDm(g.at)}, before W${w} closed · check it`,ck:g.at};
  return{s:late?'warn':I.open?'part':'ok',t:(g.at?`Saved ${dkDm(g.at)}`:'From the original file')+(late?` · after the W${w} meeting, check it`:op),ck:late?g.at:0}}
 function dkReady(id,w=dkW()){return dkSt(id,w).s!=='none'}
 let dkTk={},dkP6x=null;/* ticks changed by hand, per week */document.addEventListener('change',e=>{const k=e.target.dataset?.dk;if(k)dkTk[dkW()+k]=e.target.checked});
@@ -2487,7 +2502,7 @@ function dkSheet(w){const w0=dkW(),pt=$('#dkP6t')?.value;w=+w||w0;dkP6x=pt!=null
  <div class="mph" style="text-align:center">${dkDes==='v3'?'Uses your slide template.':'Uses the new format.'} <button type="button" data-dkdes="${dkDes==='v3'?'v4':'v3'}" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit">${dkDes==='v3'?'Try new format':'Back to template format'}</button></div>
  `;
  $('#sheet').classList.add('on');$('#dim').classList.add('on');$('#sheet').scrollTop=0;
- const hint=v=>{const o=dkP6Parse(v),n=Object.keys(o).length;$('#dkP6h').textContent=n?`${n}/5 rows read`+(n<5?' – missing: '+['proj','con','gf','ff','rf'].filter(k=>!o[k]).join(', '):''):''};hint($('#dkP6t').value);$('#dkP6t').addEventListener('input',e=>hint(e.target.value));
+ const hint=v=>{const o=dkP6Parse(v),n=Object.keys(o).length;$('#dkP6h').textContent=n?`${n}/5 rows read`+(n<5?' – missing: '+['proj','con','gf','ff','rf'].filter(k=>!o[k]).join(', '):''):''};hint($('#dkP6t').value);$('#dkP6t').addEventListener('input',e=>{hint(e.target.value);const c=$('[data-dk="p6"]'),ok=p6OK(dkW());if(c&&c.disabled===ok){c.disabled=!ok;c.checked=ok}});
  $('#sheet').querySelectorAll('[data-dkdup]').forEach(x=>x.addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length)dkdUp(+e.target.dataset.dkdup,fs)}));
 }
 /* ---- template preview: draws the real slides of the built PPTX (boxes, lines, text, tables, pictures) on screen ---- */
@@ -2743,8 +2758,8 @@ function mpLast(w){if(MPW['W'+w])return MPW['W'+w];const k=Object.values(MPW).fi
 function mpAsOf(w){const m=mpLast(w);return addD(wkCut(m?m.w:w),-7)} /* same rule as the deck: meeting date less 7 days */
 async function v4Shots(P){const h2c=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),host=await v4Mount(P),out=[];
  try{for(const el of host.querySelectorAll('.vs')){const c=await h2c(el,{scale:1.5,useCORS:true,backgroundColor:'#ffffff',width:1280,height:720,windowWidth:1280});out.push(c.toDataURL('image/jpeg',.9))}}finally{host.remove()}return out}
-async function v4Go(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));if(!sel.size)return toast('Tick at least one item');if(!dl)return toast('Downloads work in the published app');if($('#dkpg'))return;pgOn('Generating slides…');
- const pt=$('#dkP6t')?.value.trim()||'';if(pt){P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{})}if(!(B.dd&&B.dd>wkCut(w)&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,wkCut(w));
+async function v4Go(){const w=dkW(),sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk));if(!sel.size)return toast('Tick at least one item');if(!dl)return toast('Downloads work in the published app');if($('#dkpg'))return;if(!await p6Gate(w,sel))return;pgOn('Generating slides…');
+ const pt=$('#dkP6t')?.value.trim()||'';if(pt||sel.has('p6')){P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||'',...(sel.has('p6')&&!pt?p6Fig(w):{})};if(db)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{})}if(!(B.dd&&B.dd>wkCut(w)&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,wkCut(w));
  const d=new Date(wkCut(w)+'T00:00'),base=`${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getFullYear()).slice(2)}_KM-PMX_Weekly_Meeting_W${w}`,pdf=dkFmt==='pdf';let step='reading data';
  try{await pgPaint();pgSet(.05,'Reading W'+w+' figures…');const sc0=sCut;sCut=wkCut(w);let P;try{P=await v4Pages(w,sel)}finally{sCut=sc0}
   let blob;if(pdf){step='loading PDF tool';const h2c=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),jp=await v4Lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf');
@@ -2955,6 +2970,7 @@ function dkP6(doc,PV={},cut){const A=p6Wk(sWeek(cut)),f=x=>x==null?'':x.toFixed(
  for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
   const x=A[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];
   const pv=PV[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];const y=pv||x; // P6 paste wins: exact P6 figures
+  if(!y&&(ID[l.trim()]||/KUL071|BASELINE/.test(l)))[1,2,3].forEach(i=>dkSet(C[i],'')); // never leave last week's template figures
   if(y){dkSet(C[1],f(y.p));dkSet(C[2],f(y.c));dkSet(C[3],f(y.v))}if(/KUL071|BASELINE/.test(l))dkSet(C[0],'Overall – Romp 3 & 4')})}/* no internal baseline name on client slides */
 
 /* ---- v3 house style (applied after data fill): modern table look, same structure/data ---- */
@@ -3019,9 +3035,11 @@ async function dkPic(z,ct,path,tL,im,mn,nm,sub,hpx){const buf=Uint8Array.from(at
  z.file(path,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="${P0}drawingml/2006/main" xmlns:r="${P0}officeDocument/2006/relationships" xmlns:p="${P0}presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id="3" name="Subtitle"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${STX-36000}" y="540000"/><a:ext cx="9000000" cy="340000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="45720" bIns="45720" anchor="t"/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1600" b="1"><a:solidFill><a:srgbClr val="${ST.navy2}"/></a:solidFill><a:latin typeface="${ST.font}"/></a:rPr><a:t>${sub}</a:t></a:r></a:p></p:txBody></p:sp><p:pic><p:nvPicPr><p:cNvPr id="2" name="${nm}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="228600" y="1000000"/><a:ext cx="11734800" cy="${Math.round(11734800*hpx/1280)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);}
 /* ---- build ---- */
 /* pv = 1: build the same deck for Preview only; nothing is saved or downloaded */
+async function p6Gate(w,sel){if(!sel.has('p6')){if(!p6OK(w))sel.held=1;return true}if(p6OK(w)){await p6Load(w);if(p6Paste(w)||p6Full(p6Wk(w)))return true;toast(`W${w} P6 could not be read. Check signal and try again.`);return false}
+ sel.delete('p6');sel.held=1;toast(`Progress summary left out: W${w} P6 not loaded`);if(sel.size)return true;return false}
 async function dkGo(pv){if(typeof JSZip==='undefined')return toast('Zip tool did not load');if(!dl&&!pv)return toast('Downloads work in the published app');
  const sel=new Set([...document.querySelectorAll('[data-dk]:checked')].map(x=>x.dataset.dk)),wx=!pv&&$('[data-dkx]')?.checked;if(wx)await slExcel(dkW());if(!sel.size){if(!wx)toast('Tick at least one item');else closeSheet();return}if(!DK.id)return toast('No slide template yet');
- const w=dkW(),W0=sWeek(cutMax()),cut=wkCut(w),sc0=sCut,pt=$('#dkP6t')?.value.trim()||'',p0=P6V['W'+w];if($('#dkpg'))return;P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||''};if(db&&!pv)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});pgOn(pv?'Preparing preview…':'Generating slides…');if(!pv&&!(B.dd&&B.dd>cut&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,cut);
+ const w=dkW(),W0=sWeek(cutMax()),cut=wkCut(w),sc0=sCut,pt=$('#dkP6t')?.value.trim()||'',p0=P6V['W'+w];if($('#dkpg'))return;if(!await p6Gate(w,sel))return;P6V['W'+w]={txt:pt,rows:dkP6Parse(pt),at:Date.now(),by:me||'',...(sel.has('p6')&&!pt?p6Fig(w):{})};if(db&&!pv)db.doc('p6v/W'+w).set(P6V['W'+w]).catch(()=>{});pgOn(pv?'Preparing preview…':'Generating slides…');if(!pv&&!(B.dd&&B.dd>cut&&(SRPK['W'+w]||SRPK0['W'+w])))srpkSave(w,cut);
  sCut=cut;try{const buf=await getBlob(DK.id);if(!buf)return toast('Template missing on the server – upload it again');const z=await JSZip.loadAsync(buf),X=new DOMParser(),S=new XMLSerializer(),hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const pres=X.parseFromString(await z.file('ppt/presentation.xml').async('string'),'application/xml'),rels=X.parseFromString(await z.file('ppt/_rels/presentation.xml.rels').async('string'),'application/xml'),ct=X.parseFromString(await z.file('[Content_Types].xml').async('string'),'application/xml');
   const tgt=id=>[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===id),ids=[...pres.getElementsByTagName('p:sldId')],tL=await stTitleLayout(z);
@@ -3030,7 +3048,8 @@ async function dkGo(pv){if(typeof JSZip==='undefined')return toast('Zip tool did
    let sec=i===1||t.includes('table of contents')?'keep':(DKS.find(([,,m])=>m(t))||[])[0]||(t.includes('shell 1')&&srp?'keep':null);
    if(sec==='mp')mp=1;else if(mp&&sec!=='keep')dept=1;if(dept)sec=null; // slides after the manpower block belong to other departments
    /* section front pages (2 Documentation … 6 Issue / Concern) stay when that section is in the deck; its pages follow plain */
-   if(dept&&t.trim().length<45&&!doc.getElementsByTagName('p:pic').length&&!doc.getElementsByTagName('p:graphicFrame').length){const k=DKV.findIndex(r=>r.test(t));if(k>=0&&!dv[k]&&sel.has('d'+k)&&(k===4||DKF[`W${w}_d${k}`])){dv[k]=sid;sec='keep'}}
+   if(dept&&t.trim().length<45&&!doc.getElementsByTagName('p:pic').length&&!doc.getElementsByTagName('p:graphicFrame').length){const k=DKV.findIndex(r=>r.test(t));const got=k===4||DKF[`W${w}_d${k}`];if(k>=0&&!dv[k]&&(got?sel.has('d'+k):DKD.some((l,q)=>sel.has('d'+q)))){dv[k]=sid;sec='keep'}}/* a department not in yet keeps its section page, so the deck still follows the Table of Contents */
+   if(sec==='p6'&&sel.held&&!doc.getElementsByTagName('a:tbl').length)sec='keep';
    // manpower plan: the template's two pages (Detailed manpower plan + Resource loading) become the single v4 manpower plan page
    const mpP=sec==='mp'&&/detailed manpower plan|manpower resource loading/i.test(t);if(mpP&&mpDone)sec=null;
    if(mpP&&!mpDone&&sel.has('mp')){mpDone=1;try{await dkPic(z,ct,path,tL,await mpPlanShot(w),`mpplan${w}`,`Manpower plan W${w}`,'iv. Detailed Manpower Plan &amp; Resource Loading (19-week plan)',MPH);continue}catch(e){console.warn('mp plan',e)}}
@@ -3113,7 +3132,7 @@ function renderSync(){
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'View':'Open',t:'Street lighting',d:SLW['W'+W0]?`Saved ${kvTm(SLW['W'+W0].at)}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
    {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Open',t:'Site manpower',d:MPW['W'+W0]?`Saved ${kvTm(MPW['W'+W0].at)} · ${mpTot(MPW['W'+W0].v)} pax`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
    {n:4,a:'data-srpv',b:gen&&!nS?'View':'Open',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Saved ${kvTm(gen.at)}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
-   {n:4,a:'data-dkopen',b:nd===DKD.length?'View':'Open',t:'Meeting slides',d:`Departments ${nd} of ${DKD.length} in`+(dkLast(W0)?` · last ${kvTm(dkLast(W0))}`:''),ok:nd===DKD.length,wed:1}].filter(Boolean);
+   {n:4,a:'data-dkopen',b:nd===DKD.length?'View':'Open',t:'Meeting slides',d:p6Stale(W0)?`P6 changed · generate W${W0} slides again`:`Departments ${nd} of ${DKD.length} in`+(dkLast(W0)?` · last ${kvTm(dkLast(W0))}`:''),ok:nd===DKD.length&&!p6Stale(W0),wed:1}].filter(Boolean);
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
@@ -3209,6 +3228,7 @@ function showXerResult(r,hasRef){const {mode,doc,d0,o0}=XP,o1=r.o1||{},p0=o0?.p6
   let o=$('#wres');if(!o){o=document.createElement('div');o.id='wres';document.body.appendChild(o)}
   o.innerHTML=`<div class="wrc nav" role="dialog" aria-label="XER check"><div class="wrh"><span class="wrk wrq">XER</span><div><b>${T[0]}</b><small>${T[1]}</small></div></div>
    <div class="wrm"><small>Construction % complete (P6)${mode==='past'?' · W'+w:''}</small><div class="wrn">${p0!=null?`<span>${p0.toFixed(2)}%</span><i>→</i>`:''}<b>${p1.toFixed(2)}</b><b>%</b></div>${g!=null?`<em${g<-.005?' class="neg"':''}>${g>=0?'+':'−'}${Math.abs(g).toFixed(2)}%</em>`:''}</div>
+   ${xWarn?`<div class="wrw"><b>⚠ File name says ${dmy(xWarn)}, data date is ${dmy(doc.dd)}</b><small>This looks like a copy of an earlier XER. In P6, set the data date to ${dmy(xWarn)}, update progress and export again.</small></div>`:''}
    ${miss.length?`<div class="wrw"><b>⚠ ${miss.length} activit${miss.length>1?'ies':'y'} missing from Construction</b><small>They were in the last XER but are not under CONSTRUCTION or COMMISSIONING in this file. Check their WBS in P6 before you import.</small><span>${miss.slice(0,3).map(x=>esc(x.id+' · '+x.nm)).join('<br>')}${miss.length>3?'<br>+'+(miss.length-3)+' more':''}</span></div>`:''}
    ${hasRef?`<div class="wrl"><div><span>Activities changed</span><b>${r.ch.length}</b></div><div><span>Newly completed</span><b>${r.dn}</b></div><div><span>Newly started</span><b>${r.sn}</b></div>${o1.pl!=null?`<div><span>Plan</span><b>${o1.pl.toFixed(2)}%</b></div>`:''}</div>
    ${r.ch.length?`<div class="wrl wrx">${r.top.map(([n,a,b])=>`<div><span>${esc(n)}</span><span>${Math.round(a)}% → <b>${Math.round(b)}%</b></span></div>`).join('')}</div>`:`<p class="wrp">${mode==='use'?'Same activity data as the week in use.':'No activity changed. Check that you exported the right P6 file.'}</p>`}`
@@ -3219,13 +3239,16 @@ async function xerOk(){if(!XP)return;const XP0=XP.d0,{doc,o0,o1,mode}=XP,{prev,.
   try{if(mode!=='use')await xPut(doc.dd,w);if(mode!=='past'&&db)await db.doc('base/current').set(mode==='use'?{...doc,at:Date.now(),by:me||''}:doc)}catch(e){xerNo(1);toast('Load failed: '+(e?.message||e?.code||''));return}
   XP=null;if(mode!=='past')prevBase=prev;{const e={t:Date.now(),by:me||'',a:mode,dd:doc.dd,from:mode==='past'?'':(XP0||'')};XL.unshift(e);db?.doc('xlog/'+e.t).set(e).catch(()=>{})}
   if(mode==='cur'&&o0&&!PH[o0.dd]){PH[o0.dd]=o0;db?.doc('p6h/'+o0.dd).set(o0).catch(()=>{})}if(o1){PH[o1.dd]={...o1,x:1};db?.doc('p6h/'+o1.dd).set(PH[o1.dd]).catch(()=>{})}
-  rerender();toast(mode==='past'?`W${sWeek(doc.dd)} replaced · dashboard stays on P6 ${dmy(B.dd)}`:mode==='use'?`Dashboard now uses P6 ${dmy(doc.dd)}`:`XER loaded · P6 ${dmy(doc.dd)}`)}
+  rerender();toast(mode==='past'?`W${sWeek(doc.dd)} replaced · dashboard stays on P6 ${dmy(B.dd)}`:mode==='use'?`Dashboard now uses P6 ${dmy(doc.dd)}`:`XER loaded · P6 ${dmy(doc.dd)}`);if(p6Stale(sWeek(doc.dd)))setTimeout(()=>toast(`W${sWeek(doc.dd)} slides are out of date · generate again`),2600)}
 function xerNo(q){if(XP){setBase(XP.old);XP=null}$('#wres')?.classList.remove('on');rerender();if(!q)toast('Cancelled · nothing changed')}
+/* file name date (yymmdd or ddmmyy) must match the data date inside; a copied file keeps the old date */
+let xWarn='';
+function xName(n,dd){const m=(String(n).match(/\d{6}/g)||[]).pop();if(!m||!dd)return'';const[a,b,c]=[m.slice(0,2),m.slice(2,4),m.slice(4)],ok=d=>!isNaN(Date.parse(d+'T00:00Z')),L=['20'+a+'-'+b+'-'+c,'20'+c+'-'+b+'-'+a].filter(ok);return!L.length||L.includes(dd)?'':L[0]}
 async function importXer(file){try{const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file,'windows-1252')});
-  const nb=parseXER(txt);if(!nb.acts.length)throw new Error('No CONSTRUCTION activities');const past=B.dd&&nb.dd&&nb.dd<B.dd,doc={...nb,at:Date.now(),by:me||''};
+  const nb=parseXER(txt);if(!nb.acts.length)throw new Error('No CONSTRUCTION activities');xWarn=xName(file.name,nb.dd);const past=B.dd&&nb.dd&&nb.dd<B.dd,doc={...nb,at:Date.now(),by:me||''};
   if(past){const ref=await xGet(nb.dd);await xerCheck(doc,'past',ref?.acts,PH[nb.dd]||null)}else await xerCheck(doc,'cur',B.acts,p6snap())}
   catch(e){toast('Load failed: '+(e?.message||e?.code||''))}}
-async function xerUse(dd){const d=await xGet(dd);if(!d){toast('Not found: no XER saved for P6 '+dmy(dd));return}await xerCheck({...d},'use',B.acts,p6snap())}
+async function xerUse(dd){xWarn='';const d=await xGet(dd);if(!d){toast('Not found: no XER saved for P6 '+dmy(dd));return}await xerCheck({...d},'use',B.acts,p6snap())}
 function xwSheet(){const ks=Object.keys(PH).sort().reverse();
   $('#sheet').innerHTML=`<div class="grab"></div><h3>Past P6 updates</h3><div class="sub">One XER per week. Pick a week in the Dashboard to see it. To fix a week, export it again from P6 and import it: the app finds the week by its data date.</div>
   <button class="save" data-x="xer" style="margin:12px 0">Import XER</button>
@@ -3944,7 +3967,7 @@ function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · E
  const pmx=DKS.map(([id],k)=>{stp='1.'+(k+1);const st=dkSt(id,w),ok=st.s==='ok'||st.s==='part',go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'',l=lab[id]||id;
   const body=(go||st.ck?`<div class="dkbt">${go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button>`:''}${st.ck?`<button class="dkgo dkok" data-dkck="${id}" data-at="${st.ck}">${ck}Mark checked</button>`:''}</div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
  <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(dkP6x??(P6V['W'+w]?.txt||''))}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div>`:'');
-  return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',false,l),body)}).join('');
+  return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',id==='p6'&&!p6OK(w),l),body)}).join('');
  const dep=DKD.map((l,i)=>{stp=String(i+2);const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`${f.ph.length} page${f.ph.length>1?'s':''} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
   const k=`W${w}_d${i}`,bz=dkBz[k],inp=`<input type="file" accept="application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden>`;
   const card=bz?`<div class="dkfc"><span class="dkth"><i class="dksp"></i></span><span class="dkfn"><b data-bz="${k}">${bz}</b><small>Goes into W${w}</small></span></div>`
