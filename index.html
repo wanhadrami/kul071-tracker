@@ -1298,6 +1298,8 @@ html,body{background:var(--bg)}
 .hst>div:last-child:nth-child(odd){grid-column:1/-1}
 .mpd summary::after{content:'›'!important;margin-left:6px}
 #dkP6t::placeholder{font-size:12.5px}
+.p6r{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.p6r th{font-weight:500;font-size:11.5px;opacity:.65;text-align:right;padding:2px 0 5px}.p6r td{text-align:right;padding:7px 0;border-top:1px solid rgba(120,140,170,.18)}.p6r td:first-child{text-align:left}.p6r .dn{color:#c62828}.p6r .up{color:#1b7f4b}
+#sheet button.p6u{width:100%;height:46px;margin:0 0 8px;border:0;border-radius:14px;background:#1a63c0;color:#fff;font:inherit;font-weight:600;font-size:15px}.p6m{background:none;border:0;padding:8px 0;font:inherit;font-size:12.5px;color:inherit;opacity:.65;text-decoration:underline}
 textarea.slr{display:block;width:100%;min-height:48px;height:48px;padding-top:13px;padding-bottom:13px;line-height:20px;resize:none;overflow:hidden}
 #slTot .mkp{margin-top:12px}#slTot+.err:empty{display:none}
 #app>.totop{position:absolute;left:auto;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;font-size:19px;line-height:1;transform:translateY(16px)}#app>.totop.on{transform:none}#app:has(#aiBtn:not([hidden]))>.totop{right:88px}
@@ -3179,7 +3181,7 @@ function renderSync(){
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
    cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Send to P6',d:nP6?`${nP6} update${nP6>1?'s':''} for P6${held?` · ${held} held`:''}`:'Nothing new',ok:p6Ok,wed:1},
-   cur&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load P6 update',d:xerOk?`Data date ${dsh(B.dd)}`:'Latest XER from P6',ok:xerOk,wed:1},
+   (cur||(W0>=sWeek(cutMax())-2&&!p6Has(W0)&&!P6V['W'+W0]?.txt))&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load P6 update',d:cur?(xerOk?`Data date ${dsh(B.dd)}`:'Latest XER from P6'):`W${W0} P6 not loaded · data date ${dsh(rep)}`,ok:cur&&xerOk,wed:1},
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'View':'Open',t:'Street lighting',d:SLW['W'+W0]?`Saved ${kvTm(SLW['W'+W0].at)}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
    {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Open',t:'Site manpower',d:MPW['W'+W0]?`Saved ${kvTm(MPW['W'+W0].at)} · ${mpTot(MPW['W'+W0].v)} pax`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
    {n:4,a:'data-srpv',b:gen&&!nS?'View':'Open',t:'SRP report',d:nS?`Review ${nS} in SRP first`:gen?`Saved ${kvTm(gen.at)}`:'Excel for the client',ok:!!gen&&!nS,wed:1},
@@ -3290,12 +3292,13 @@ async function xerOk(){if(!XP)return;const XP0=XP.d0,{doc,o0,o1,mode}=XP,{prev,.
   try{if(mode!=='use')await xPut(doc.dd,w);if(mode!=='past'&&db)await db.doc('base/current').set(mode==='use'?{...doc,at:Date.now(),by:me||''}:doc)}catch(e){xerNo(1);toast('Load failed: '+(e?.message||e?.code||''));return}
   XP=null;if(mode!=='past')prevBase=prev;{const e={t:Date.now(),by:me||'',a:mode,dd:doc.dd,from:mode==='past'?'':(XP0||'')};XL.unshift(e);db?.doc('xlog/'+e.t).set(e).catch(()=>{})}
   if(mode==='cur'&&o0&&!PH[o0.dd]){PH[o0.dd]=o0;db?.doc('p6h/'+o0.dd).set(o0).catch(()=>{})}if(o1){PH[o1.dd]={...o1,x:1};db?.doc('p6h/'+o1.dd).set(PH[o1.dd]).catch(()=>{})}
-  rerender();toast(mode==='past'?`W${sWeek(doc.dd)} replaced · dashboard stays on P6 ${dmy(B.dd)}`:mode==='use'?`Dashboard now uses P6 ${dmy(doc.dd)}`:`XER loaded · P6 ${dmy(doc.dd)}`);if(p6Stale(sWeek(doc.dd)))setTimeout(()=>toast(`W${sWeek(doc.dd)} slides are out of date · generate again`),2600)}
+  rerender();toast(mode==='past'?`W${sWeek(doc.dd)} replaced · dashboard stays on P6 ${dmy(B.dd)}`:mode==='use'?`Dashboard now uses P6 ${dmy(doc.dd)}`:`XER loaded · P6 ${dmy(doc.dd)}`);if(p6Stale(sWeek(doc.dd)))setTimeout(()=>toast(`W${sWeek(doc.dd)} slides are out of date · generate again`),2600);if(p6Back){const w=p6Back;p6Back=0;dkO={p6:1};dkSheet(w);$('.dkp6')?.scrollIntoView({block:'center'})}}
 function xerNo(q){if(XP){setBase(XP.old);XP=null}$('#wres')?.classList.remove('on');rerender();if(!q)toast('Cancelled · nothing changed')}
 /* file name date (yymmdd or ddmmyy) must match the data date inside; a copied file keeps the old date */
 let xWarn='';
 function xName(n,dd){const m=(String(n).match(/\d{6}/g)||[]).pop();if(!m||!dd)return'';const[a,b,c]=[m.slice(0,2),m.slice(2,4),m.slice(4)],ok=d=>!isNaN(Date.parse(d+'T00:00Z')),L=['20'+a+'-'+b+'-'+c,'20'+c+'-'+b+'-'+a].filter(ok);return!L.length||L.includes(dd)?'':L[0]}
-async function importXer(file){try{const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file,'windows-1252')});
+let p6Back=0;/* import started inside Meeting slides: go back there after */
+async function importXer(file){try{p6Back=$('#sheet').classList.contains('on')&&$('#dkP6b')?dkW():0;const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file,'windows-1252')});
   const nb=parseXER(txt);if(!nb.acts.length)throw new Error('No CONSTRUCTION activities');xWarn=xName(file.name,nb.dd);const past=B.dd&&nb.dd&&nb.dd<B.dd,doc={...nb,at:Date.now(),by:me||''};
   if(past){const ref=await xGet(nb.dd);await xerCheck(doc,'past',ref?.acts,PH[nb.dd]||null)}else await xerCheck(doc,'cur',B.acts,p6snap())}
   catch(e){toast('Load failed: '+(e?.message||e?.code||''))}}
@@ -4011,13 +4014,19 @@ const kvTm=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',
 function dkLast(w){return Math.max(0,...DKD.map((l,i)=>DKF[`W${w}_d${i}`]?.at||0))}
 function walkFrac(){const[s0,e0]=wkWin(today()),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));return L.length?L.filter(a=>inW(U[sid(a.id)])).length/L.length:1}
 function stDk(w){try{if(w<75||w>sWeek(cutMax()))return null;const P=DKS.map(([id])=>dkSt(id,w).s),D=DKD.map((l,i)=>!!(DKF[`W${w}_d${i}`]||(i===4&&ISS['W'+w]?.rows?.length)));return(P.filter(x=>x==='ok'||x==='part').length+D.filter(Boolean).length)/(P.length+D.length)}catch(e){return null}}
+/* 1.6: the 5 rows come from the week's XER by themselves; pasting is only a fallback */
+function p6Auto(w){const c=wkCut(w),R=p6Has(w)&&B1?p6Wk(w):{};
+ if(p6Has(w)&&B.dd!==c&&XW[c]===undefined)p6Load(w).then(()=>{if(XW[c])dkRe(w)}).catch(()=>{});
+ const f=v=>(+v).toFixed(2)+'%',L=[['proj','Overall'],['con','Construction'],['gf','Ground floor'],['ff','First floor'],['rf','Roof floor']];
+ return p6Full(R)?`<table class="p6r"><thead><tr><th></th><th>Plan</th><th>Complete</th><th>Var.</th></tr></thead><tbody>${L.map(([k,l])=>{const d=R[k].c-R[k].p;return`<tr><td>${l}</td><td>${f(R[k].p)}</td><td><b>${f(R[k].c)}</b></td><td class="${d<0?'dn':'up'}">${f(d)}</td></tr>`}).join('')}</tbody></table>`
+  :`<button class="p6u" data-x="xer">Upload P6 XER</button><div class="mph">Data date ${dkD2(c)}. All 5 rows fill in by themselves.</div><button class="p6m" onclick="document.getElementById('dkP6b').hidden=false;this.remove()">No XER? Paste rows</button>`}
 function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};let n=0,stp='';
  const ck=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
  const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs mtgsec${stp.includes('.')?' dksub':''}${dkO[key]?' op':''}${ok?' done':''}" data-step="${stp||n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
  const inc=(id,on,dis,l)=>`<label class="dkin" aria-label="Put ${esc(l)} in the slides"><input type="checkbox" data-dk="${id}" ${!dis&&(dkTk[w+id]??on)?'checked':''} ${dis?'disabled':''}><i>${ck}</i></label>`;
  const pmx=DKS.map(([id],k)=>{stp='1.'+(k+1);const st=dkSt(id,w),ok=st.s==='ok'||st.s==='part',go=id==='sl'?'sl':id==='mp'?'mp':SRP.some(x=>x.k===id)?'srp':'',l=lab[id]||id;
-  const body=(go||st.ck?`<div class="dkbt">${go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button>`:''}${st.ck?`<button class="dkgo dkok" data-dkck="${id}" data-at="${st.ck}">${ck}Mark checked</button>`:''}</div>`:'')+(id==='p6'?`<div class="dkp6"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. Leave empty to use the app figures.</div>
- <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(dkP6x??(P6V['W'+w]?.txt||''))}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div>`:'');
+  const body=(go||st.ck?`<div class="dkbt">${go?`<button class="dkgo${st.s==='warn'?' wn':''}" data-dkto="${go}">${st.s==='warn'?'Check':ok?'Open':'Update'}</button>`:''}${st.ck?`<button class="dkgo dkok" data-dkck="${id}" data-at="${st.ck}">${ck}Mark checked</button>`:''}</div>`:'')+(id==='p6'?`<div class="dkp6">${p6Auto(w)}<div${P6V['W'+w]?.txt||dkP6x?'':' hidden'} id="dkP6b"><div class="mph">Paste the 5 rows from the P6 layout “Summary Site Progress”. These replace the app figures.</div>
+ <textarea class="in" id="dkP6t" rows="5" placeholder="KUL071 …   75.32%   70.93%   -4.39%&#10;CONSTRUCTION   69.39%   72.92%   3.53%&#10;GROUND FLOOR …&#10;FIRST FLOOR …&#10;ROOF FLOOR …">${esc(dkP6x??(P6V['W'+w]?.txt||''))}</textarea><div class="dhint" id="dkP6h" style="text-align:left"></div></div></div>`:'');
   return sec(id,ok,l,esc(st.t),st.s==='ok'?'Ready':st.s==='part'?'So far':st.s==='warn'?'Check':'Missing',inc(id,st.s!=='none',id==='p6'&&!p6OK(w),l),body)}).join('');
  const dep=DKD.map((l,i)=>{stp=String(i+2);const f=DKF[`W${w}_d${i}`],is=i===4?ISS['W'+w]:null,ok=!!(f||is?.rows?.length),t=[is?.rows?.length?`${is.rows.length} item${is.rows.length>1?'s':''} written`:'',f?`${dkPg(f)} · ${dsh(ymd(new Date(f.at)))}`:''].filter(Boolean).join(' · ')||`Not received for W${w}`;
   const k=`W${w}_d${i}`,bz=dkBz[k],inp=`<input type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,.pdf,image/*" multiple data-dkdup="${i}" hidden>`;
