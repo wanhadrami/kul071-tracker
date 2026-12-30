@@ -1072,6 +1072,7 @@ body{font-family:var(--font);letter-spacing:-.1px}
 .msl{border-radius:10px;background:var(--card2);overflow:hidden;margin-bottom:12px}.msl>div{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-top:.5px solid var(--line)}.msl>div:first-child{border-top:0}.msl b{min-width:52px;font-size:15px;font-weight:600}.msl span{font-size:13px;color:var(--mute)}
 
 /* v19: calm Sync */
+#s-sync .zsb.zxl{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 13px 5px 11px;border-radius:10px;background:#107c41;color:#fff;text-align:left;font-size:14px;line-height:1.15}#s-sync .zxl svg{width:20px;height:20px;flex:none}#s-sync .zxl small{display:block;margin-top:2px;font-size:11px;font-weight:500}#s-sync .zxl:active{background:#0b5f31}
 .syq{margin-top:10px;font-size:14px;opacity:.75}
 #s-sync .sypr,#s-sync .synxh{display:none!important}
 .zsp.dn .zsd{background:color-mix(in srgb,var(--ok) 16%,transparent)!important;color:var(--okt)!important}
@@ -1433,7 +1434,7 @@ svg.rg .v{transition-duration:.5s;transition-timing-function:var(--ease)}
 <input type="file" id="phIn" accept="image/*" capture="environment" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="shim.js?v=14"></script>
+<script src="shim.js?v=15"></script>
 <script>
 const vr=(c,p)=>+(+c).toFixed(2)-+(+p).toFixed(2); /* variance from the shown 2-dp values, so hero and tables agree */
 function cutMs(d){return Date.parse(d+'T00:00:00+08:00')-1} /* one cut-off for all tabs: Tue 23:59:59 MYT before data date d (Wed) */
@@ -1461,7 +1462,7 @@ let sfxT=0,sfxK='';function sfx(k){if(k==='save'||k==='done')hap('ok');if(!sfxOn
   else if(k==='done')tone(587,.22,.014,'sine'),tone(880,.32,.012,'sine',.11)}catch(e){}}
 const vib=n=>{try{hap(n>=20?'med':n>=6?'light':'sel')}catch(e){}if(Array.isArray(n))sfx(n[0]===15?'done':'err');else if(n>=6)sfx('swipe')};
 
-const IX={"list": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>', "pdf": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>', "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>', "up": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>', "lock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>', "users": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>', "box": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>', "send": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>', "reset": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>', "save": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>', "eye": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
+const IX={"down": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>', "list": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>', "pdf": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>', "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>', "up": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>', "lock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>', "users": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>', "box": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>', "send": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>', "reset": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>', "save": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>', "eye": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
 const IC={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
@@ -1469,7 +1470,7 @@ const IC={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  edit:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>'};
-let B={acts:[],at:0,dd:''},A=[],AK=[],AX=[],AA=[],PHZ=(()=>{try{return localStorage.getItem('kt_phz')||'CON'}catch(e){return'CON'}})(),U={},db=null,user=null,assets=null,dl=null,canWrite=true,canAdmin=false,me=null,names={},prevBase=null;
+let B={acts:[],at:0,dd:''},A=[],AK=[],AX=[],AA=[],PHZ=(()=>{try{return localStorage.getItem('kt_phz')||'CON'}catch(e){return'CON'}})(),U={},db=null,user=null,assets=null,dl=null,canWrite=true,canAdmin=true,me=null,names={},prevBase=null;
 /* en-GB writes September as 'Sept'; use 'Sep' like every other month */
 ['toLocaleDateString','toLocaleString'].forEach(m=>{const f=Date.prototype[m];Date.prototype[m]=function(...x){return f.apply(this,x).replace(/\bSept\b/g,'Sep')}});
 let dR='',dD='',tab='home',romp='R4',room=null,filt='open',q='',F=null,undo=null,noteMsg='';
@@ -1517,7 +1518,6 @@ const xDiff=(u,a)=>{const d=[];if(u.st!==a.st)d.push('status');
 /* P6 already holds every site walk up to its cut-off (Tue 23:59, day before the data date), so only later site entries count */
 const p6Ms=()=>cutMs(B.dd||'2000-01-01');
 const eff=a=>{let u=U[sid(a.id)];if(u&&(u.pat||u.at||0)<=p6Ms())u=null;if(u&&u.ap===false&&!incDraft)u=u.apv?{...u,...u.apv}:null;if(u&&u.pat&&!u.cx&&xDiff(u,a).length)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||'',src:'site'};return{st:a.st,pct:a.pct,as:a.as,af:a.af,src:'p6'}};
-function apvBanner(){const n=drafts().length;if(!n)return'';return canAdmin?`<button class="apb" data-apv><i></i><span><b>${n} site walk update${n>1?'s':''} waiting your approval</b><small>Not counted until you approve</small></span><em>Review ›</em></button>`:`<div class="apb"><i></i><span><b>${n} site walk update${n>1?'s':''} waiting planner approval</b><small>Shown as draft · not counted yet</small></span></div>`}
 let incDraft=false;
 /* data check for a site walk update: returns plain warnings for the planner */
 function dchk(a,u){const W=[],o=u.apv||{st:a.st,pct:a.pct,as:a.as,af:a.af},t=today(),pv=+(o.st==='C'?100:o.pct||0),nv=+(u.st==='C'?100:u.pct||0);
@@ -1531,26 +1531,9 @@ function dchk(a,u){const W=[],o=u.apv||{st:a.st,pct:a.pct,as:a.as,af:a.af},t=tod
  if(u.af&&B.dd&&u.af<addD(B.dd,-7)&&a.st!=='C')W.push('Finish date before last P6 week');
  if(u.st==='A'&&nv>=100)W.push('100% but not marked Finished');
  return W}
-function apvSheet(more){const L=Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx&&AA.some(a=>a.id===u.id));if(!L.length){closeSheet();return}
- const sv=[dR,dD];dR='';dD='';const b0=rptCalc(false)[0].wk;incDraft=true;const b1=rptCalc(false)[0].wk;incDraft=false;[dR,dD]=sv;const d=b1-b0;
- const who=[...new Set(L.map(([k,u])=>names[u.by]||u.by).filter(Boolean))].slice(0,3).join(', '),fv=o=>o.st==='C'?'Done':o.st==='N'?'Not started':(o.pct??0)+'%';
- const AP=Object.values(U).filter(u=>u&&!u.cx&&u.ap!==false&&u.st!=null&&(u.wd||u.pat)),lwd=AP.reduce((m,u)=>{const d=u.wd||ymd(new Date(u.pat));return d>m?d:m},''),lN=AP.filter(u=>(u.wd||ymd(new Date(u.pat)))===lwd).length,lAp=AP.reduce((m,u)=>(u.apAt||0)>m.t?{t:u.apAt,by:u.apBy}:m,{t:0,by:''}),dWd=[...new Set(L.map(([k,u])=>u.wd).filter(Boolean))].sort();
- const lastH=`<div class="aplast"><div><small>Last approved walk</small><b>${lwd?dmy(lwd)+' · '+lN+' item'+(lN>1?'s':''):'None yet'}</b>${lAp.t?`<span>approved ${new Date(lAp.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${lAp.by?' · '+esc(names[lAp.by]||lAp.by):''}</span>`:''}</div><div><small>This batch</small><b>${dWd.length?dWd.map(dsh).join(', '):'–'} · ${L.length}</b><span>waiting approval</span></div></div>`;
- const WN=L.map(([k,u])=>{const a=AA.find(x=>x.id===u.id);return a?dchk(a,u):[]}),nw=WN.filter(w=>w.length).length;
- $('#sheet').innerHTML=`<div class="grab"></div><h3>Approve site walk updates</h3><div class="sub">${L.length} update${L.length>1?'s':''}${who?' · from '+esc(who):''}</div>${lastH}${nw?`<button class="dchb" data-apmore>⚠ ${nw} update${nw>1?'s':''} need checking – tap to see</button>`:`<div class="dchok">✓ Data check passed</div>`}
- <div class="apbf"><div><small>Overall now</small><b>${b0.toFixed(2)}%</b></div><span>→</span><div class="af"><small>After approve</small><b>${b1.toFixed(2)}%</b></div></div>
- <div class="apdl ${d<0?'neg':''}">${d>=0?'+':''}${d.toFixed(2)}%</div>
- <div class="apbt2"><button class="ghost" data-apnoall>Reject all</button><button class="save apgo" data-apall>Approve all ${L.length}</button></div>
- <button class="aplk" data-apmore>${more?'Hide the updates':'See the '+L.length+' update'+(L.length>1?'s':'')+' ›'}</button>
- ${more?`<div class="apl">${L.map(([k,u],i)=>({k,u,w:WN[i]})).sort((x,y)=>y.w.length-x.w.length).map(({k,u,w})=>{const a=AA.find(x=>x.id===u.id),o=u.apv||{st:a.st,pct:a.pct};return`<div class="apr${w.length?' dcw':''}"><div><b>${esc(a.sn)}</b><small>${FS[a.R]} ${esc(a.rm)} · ${esc(names[u.by]||u.by||'')}</small><span class="apv">${fv(o)} <i>→</i> <b>${fv(u)}</b></span>${w.map(x=>`<em class="dcx">⚠ ${esc(x)}</em>`).join('')}</div><div class="apbt"><button class="apno" data-apno="${esc(k)}">Reject</button><button class="apok" data-apok="${esc(k)}">Approve</button></div></div>`}).join('')}</div>`:''}`;
- $('#sheet').classList.add('on');$('#dim').classList.add('on')}
-async function apvSet(keys,ok){let bad=0;for(const k of keys){const u=U[k];if(!u)continue;let d=null;if(ok){d={...u,ap:true,apBy:me||'',apAt:Date.now()};delete d.apv;if(d.hist?.length){const i=d.hist.map(h=>h.ap===false).lastIndexOf(true),j=i<0?d.hist.length-1:i;d.hist=d.hist.map((h,x)=>x===j?{...h,ap:true}:h)}}else if(u.apv){d={...u,...u.apv,ap:true};delete d.apv}
-  try{if(d){U[k]=d;db&&await db.doc('upd/'+k).set(d)}else{delete U[k];db&&await db.doc('upd/'+k).delete()}}catch(e){bad++}}
- rerender();toast(bad?'Some not saved – check signal':ok?`Approved ${keys.length}`:`Rejected ${keys.length}`);if(ok&&!bad){const k=document.createElement('span');k.className='tck';k.textContent='✓';$('#tmsg').prepend(k);lot(k)}apvSheet(!!$('#sheet .apl'))}
-/* auto-approve (planner switch cfg/auto): a clean update (no data-check warning) skips the draft step; the server makes the same check */
 let AUTO={on:false},sAutoBusy=0;
-function autoAp(a,doc){if(canAdmin||!AUTO.on||doc.ap!==false||dchk(a,doc).length)return;doc.ap=true;doc.apBy='Auto check';doc.apAt=Date.now();delete doc.apv;const H=doc.hist||[],i=H.map(h=>h.ap===false).lastIndexOf(true);if(i>=0)H[i].ap=true}
-const drafts=()=>Object.values(U).filter(u=>u&&u.ap===false&&u.pat&&!u.cx&&A.some(a=>a.id===u.id));
+/* v120: no approval step. A draft saved by an older version counts like any other update */
+const noDraft=u=>{if(!u||u.ap!==false)return u;const n={...u,ap:true};delete n.apv;if(n.hist?.length){const i=n.hist.map(h=>h.ap===false).lastIndexOf(true);if(i>=0)n.hist=n.hist.map((h,x)=>x===i?{...h,ap:true}:h)}return n};
 const pend=a=>{const e=eff(a);return e.src==='site'&&(e.st!==a.st||e.pct!==a.pct||e.as!==a.as||e.af!==a.af)};
 const lastProg=a=>{const h=U[sid(a.id)]?.hist||[];let p=a.pct,t=0;for(const x of h){if(x.pct>p)t=x.t;p=Math.max(p,x.pct)}return t},stalled=a=>late(a)&&Date.now()-lastProg(a)>14*864e5;
 const isOpen=a=>eff(a).st!=='C',late=a=>isOpen(a)&&a.pf&&a.pf<today(),blk=a=>isOpen(a)&&!!U[sid(a.id)]?.cons;
@@ -1799,7 +1782,7 @@ function avd(a){const e=eff(a),ac=p6p(a,e),t=today(),b=B1&&B1.acts[a.id];
 const avdTag=a=>{const r=avd(a);return r.s?`<i class="avd ${r.k}">${r.s}</i>`:''};
 function avdList(){const L=A.map(a=>({a,r:avd(a)})).filter(x=>x.r.k!=='na'),c=k=>L.filter(x=>x.r.k===k).length,on=L.filter(x=>['dn','up','on'].includes(x.r.k)).sort((x,y)=>(y.r.d||0)-(x.r.d||0));
  return`<div class="avs"><div class="up"><b>${c('up')}</b><span>Ahead</span></div><div class="on"><b>${c('on')}</b><span>On plan</span></div><div class="dn"><b>${c('dn')}</b><span>Delay</span></div><div><b>${c('nd')}</b><span>Not due</span></div></div>
- <p class="dhint" style="text-align:left;margin:4px 2px 10px">Against the baseline programme, using today's actual % (P6 + approved site walk). Worst delay first. Tap one to update it.</p>
+ <p class="dhint" style="text-align:left;margin:4px 2px 10px">Against the baseline programme, using today's actual % (P6 + site walk). Worst delay first. Tap one to update it.</p>
  ${on.map(({a,r})=>`<button class="avr" data-avo="${esc(a.id)}"><span><b>${esc(a.sn)}</b><small>${RN[a.R]||''} ${esc(a.rm||'')} · ${esc(a.D||'')} · ${Math.round(r.ac)}% vs plan ${Math.round(r.pl??0)}%</small></span><i class="avd ${r.k}">${r.s}</i></button>`).join('')}`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-avo]');if(b)openSheet(b.dataset.avo)});
 
@@ -1846,19 +1829,17 @@ function validate(f){
 async function save(a,f,quiet){
   const e=validate(f);if(e){if(!quiet){$('#fErr').textContent=e;F.showD=true;$('.dd').classList.add('on')}vib([30,40,30]);return false}
   const key=sid(a.id),old=U[key]?{...U[key]}:null,wasOpen=isOpen(a);
-  const ts=walkTs(),doc={id:a.id,na:'',wd:wDate,st:f.st,pct:f.pct,as:f.as,af:f.af,ap:canAdmin?true:false,pat:ts,ev:f.ev,rm:f.rm,cons:f.cons,cown:f.cown,ph:f.ph,by:me||'',at:Date.now(),hist:histAdd(f.hist,{t:ts,by:me||'',st:f.st,pct:f.pct,as:f.as||'',af:f.af||'',ev:f.ev,ap:!!canAdmin})};
+  const ts=walkTs(),doc={id:a.id,na:'',wd:wDate,st:f.st,pct:f.pct,as:f.as,af:f.af,ap:true,pat:ts,ev:f.ev,rm:f.rm,cons:f.cons,cown:f.cown,ph:f.ph,by:me||'',at:Date.now(),hist:histAdd(f.hist,{t:ts,by:me||'',st:f.st,pct:f.pct,as:f.as||'',af:f.af||'',ev:f.ev,ap:true})};
   const later=old&&(old.pat||0)>ts&&old.st!=null;if(later)['st','pct','as','af','pat','wd','ev'].forEach(k=>doc[k]=old[k]);
   // merge: only the fields this user changed overwrite the latest stored record (protects other people's edits)
   const base=old||{st:a.st,pct:a.pct,as:a.as||'',af:a.af||'',ev:'',rm:'',cons:'',cown:'',ph:[]},FL6=['st','pct','as','af','ev','rm','cons','cown','ph'],chg=FL6.filter(k=>JSON.stringify(doc[k]??'')!==JSON.stringify(base[k]??''));
-  if(!canAdmin){if(old&&old.ap!==false)doc.apv={st:old.st,pct:old.pct,as:old.as||'',af:old.af||''};else if(old?.apv)doc.apv=old.apv}
-  autoAp(a,doc);
   U[key]=doc;closeSheet();rerender();
   if(f.st==='C'&&wasOpen){confetti();vib([15,30,15])}
   if(db){try{let cur=null;try{const sn=await db.doc('upd/'+key).get();cur=sn.exists?sn.data():null}catch(e){}
-    if(cur&&cur.at!==old?.at){const m={...cur,id:a.id,na:'',wd:doc.wd,pat:doc.pat,by:doc.by,at:doc.at};chg.forEach(k=>m[k]=doc[k]);m.hist=histAdd(cur.hist,doc.hist.find(h=>h.t===ts));if((cur.pat||0)>ts&&cur.st!=null)['st','pct','as','af','pat','wd','ev'].forEach(k=>m[k]=cur[k]);Object.assign(doc,m);doc.ap=canAdmin?true:false;autoAp(a,doc);U[key]=doc;rerender()}
+    if(cur&&cur.at!==old?.at){const m={...cur,id:a.id,na:'',wd:doc.wd,pat:doc.pat,by:doc.by,at:doc.at};chg.forEach(k=>m[k]=doc[k]);m.hist=histAdd(cur.hist,doc.hist.find(h=>h.t===ts));if((cur.pat||0)>ts&&cur.st!=null)['st','pct','as','af','pat','wd','ev'].forEach(k=>m[k]=cur[k]);Object.assign(doc,m);doc.ap=true;delete doc.apv;U[key]=doc;rerender()}
     await db.doc('upd/'+key).set(doc);U[key]=doc}catch(err){if(old)U[key]=old;else delete U[key];if(err?.code==='invalid_argument'){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}rerender();toast('Not saved – check signal and retry');return false}}
   undo=()=>{if(old){U[key]=old;db&&db.doc('upd/'+key).set(old)}else{delete U[key];db&&db.doc('upd/'+key).delete()}rerender()};
-  toast(later?`Saved to W${sWeek(wkWin(wDate)[1])} · a later walk stays current`:canAdmin?(f.st==='C'?'Marked done ✓':`Updated to ${f.pct}%`):'Saved as draft · waiting planner approval',true);return true}
+  toast(later?`Saved to W${sWeek(wkWin(wDate)[1])} · a later walk stays current`:f.st==='C'?'Marked done ✓':`Updated to ${f.pct}%`,true);return true}
 /* walk time: today = now; a past walk day = that day 23:59 MYT, so it lands in its own week in every tab and export */
 function walkTs(){return wDate<today()?Math.min(Date.now(),Date.parse(wDate+'T23:59:00+08:00')):Date.now()}
 function histAdd(h,e){return[...(h||[]),e].filter(Boolean).sort((x,y)=>(x.t||0)-(y.t||0)).slice(-60)}
@@ -2060,23 +2041,17 @@ function msSheet(l){l=l||(MSC||MS).map(x=>[x[0],x[1],x[2]||'']);openSh(`<h3>Mile
  <div class="msl">${l.map((m,i)=>`<div class="msr"><input name="n" placeholder="Milestone" value="${esc(m[0])}"><label>From<input name="a" type="date" value="${m[1]||''}"></label><label>To<input name="b" type="date" value="${m[2]||''}"></label><button class="msx" data-msdel="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <button class="qb msadd" data-msadd>+ Add milestone</button><button class="adl" data-msreset>Back to default list</button><div class="adr"><button class="qb" data-mscancel>Cancel</button><button class="qb pri" data-mssave>Save</button></div>`)}
 async function msSave(reset){const l=reset?null:msRead().filter(m=>m[0]);if(l&&l.some(m=>!m[1]||(m[2]&&m[2]<m[1])))return toast('Each milestone needs a date. “To” must be after “From”.');
- const prev=MSC?MSC.map(x=>x.slice()):null;try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);undo=async()=>{try{if(prev)await db.doc('cfg/ms').set({list:prev,at:Date.now(),by:me||''});else await db.doc('cfg/ms').delete();MSC=prev;renderDash(1);toast('Milestones brought back')}catch(e){toast('Not brought back – try again')}};toast(reset?'Milestones reset':'Milestones saved',true)}catch(e){toast('Not saved – planner only')}}
+ const prev=MSC?MSC.map(x=>x.slice()):null;try{if(reset){if(!confirm('Use the default milestone list?'))return;await db.doc('cfg/ms').delete();MSC=null}else{const list=l.map(m=>m[2]?m:[m[0],m[1]]);await db.doc('cfg/ms').set({list,at:Date.now(),by:me||''});MSC=list}closeSheet();renderDash(1);undo=async()=>{try{if(prev)await db.doc('cfg/ms').set({list:prev,at:Date.now(),by:me||''});else await db.doc('cfg/ms').delete();MSC=prev;renderDash(1);toast('Milestones brought back')}catch(e){toast('Not brought back – try again')}};toast(reset?'Milestones reset':'Milestones saved',true)}catch(e){toast('Not saved – check signal')}}
 const API=(u,o)=>window.__api?window.__api(u,o):Promise.reject({message:'Only in the published app'});
-async function admSheet(k){if(k==='pins'){openSh('<h3>Team PINs</h3><div class="sub">Loading…</div>');try{admPinList(await (await API('/api/users')).json())}catch(e){openSh(`<h3>Team PINs</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
+async function admSheet(k){
  if(k==='bk'){openSh('<h3>Backup</h3><div class="sub">Loading…</div>');try{const l=await (await API('/api/backup')).json();openSh(`<h3>Backup</h3><div class="sub">Auto backup every Sunday 23:00. The last 12 are kept. A backup of the current data is made before each restore.</div>
-  <button class="qb pri adw" data-bknow>Back up now</button><div class="adlst">${l.length?l.slice(0,10).map(x=>`<div><span><b>${esc(x.slice(0,10))}</b><small>${esc(x.slice(11,13)+':'+x.slice(13,15))} · ${esc(x.slice(16)||'')}</small></span><button data-bkdl="${esc(x)}" aria-label="Download">↓</button><button data-bkrs="${esc(x)}">Restore</button><button class="bkx" data-bkrm="${esc(x)}" aria-label="Delete backup">✕</button></div>`).join(''):'<p class="sub">No backup yet.</p>'}</div>
-  ${ED()?'':'<label class="adf">Planner PIN (restore only)<input id="bkpw" type="password" inputmode="numeric" autocomplete="off"></label>'}`)}catch(e){openSh(`<h3>Backup</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
- if(k==='tg')openSh(`<h3>Telegram approval</h3><div class="sub" style="line-height:1.55">Each site walk draft comes to your Telegram with Approve and Reject buttons.<br><br><b>1.</b> In Telegram, open @BotFather › /newbot. Copy the token.<br><b>2.</b> In Netlify › Environment variables, add <b>TG_TOKEN</b> = token and <b>TG_SECRET</b> = any long random text. Redeploy.<br><b>3.</b> Tap Connect below.<br><b>4.</b> Send /start to your bot. It replies with your chat id.<br><b>5.</b> Add <b>TG_CHAT</b> = chat id in Netlify. Redeploy.<br><b>6.</b> Send /start again. It says connected.</div><button class="qb pri adw" data-tgset>Connect</button><div class="sub" id="tgr"></div>`)}
-function admPinList(L){openSh(`<h3>Team PINs</h3><div class="sub">One PIN per person. The app shows each update with the person's name. When the first PIN is added, the shared team PIN stops working. Your planner PIN always works.</div>
- <div class="adlst">${L.length?L.map(u=>`<div><span><b>${esc(u.n)}</b><small>${u.r==='admin'?'Planner':'Site team'}</small></span><button data-pinrm="${esc(u.n)}">Remove</button></div>`).join(''):'<p class="sub">No personal PINs yet. Everyone uses the team PIN.</p>'}</div>
- <div class="adg"><input id="apn" placeholder="Name" autocomplete="off"><input id="apin" placeholder="PIN (4–8 digits)" inputmode="numeric" autocomplete="off"><select id="apr"><option value="team">Site team</option><option value="admin">Planner</option></select><button class="qb pri" data-pinadd>Add</button></div>`)}
-async function admPin(m,b){if(m==='DELETE'&&!confirm(`Remove ${b.n}? Their PIN stops working.`))return;try{const r=await API('/api/users',{method:m,headers:{'content-type':'application/json'},body:JSON.stringify(b)});admPinList(await r.json());toast(m==='PUT'?'PIN added':'Removed')}catch(e){toast(e.message||'Not saved')}}
+  <button class="qb pri adw" data-bknow>Back up now</button><div class="adlst">${l.length?l.slice(0,10).map(x=>`<div><span><b>${esc(x.slice(0,10))}</b><small>${esc(x.slice(11,13)+':'+x.slice(13,15))} · ${esc(x.slice(16)||'')}</small></span><button data-bkdl="${esc(x)}" aria-label="Download">↓</button><button data-bkrs="${esc(x)}">Restore</button><button class="bkx" data-bkrm="${esc(x)}" aria-label="Delete backup">✕</button></div>`).join(''):'<p class="sub">No backup yet.</p>'}</div>`)}catch(e){openSh(`<h3>Backup</h3><div class="sub">${esc(e.message||'Not available')}</div>`)}}
+}
 async function admBk(k,x){try{if(k==='rm'){if(!confirm(`Delete backup ${x.slice(0,10)} ${x.slice(11,13)}:${x.slice(13,15)}? It cannot be brought back.`))return;await API('/api/backup?key='+encodeURIComponent(x),{method:'DELETE'});toast('Backup deleted');admSheet('bk');return}
  if(k==='now'){toast('Backing up…');await API('/api/backup',{method:'POST'});toast('Backup saved');admSheet('bk');return}
  if(k==='dl'){const r=await API('/api/backup?key='+encodeURIComponent(x));await dl.save({filename:'kul071-backup-'+x+'.json',data:await r.blob()});return}
- const v=$('#bkpw')?.value||'';if(!ED()&&!(await pinOK(v))){toast('Enter the planner PIN');$('#bkpw')?.focus();return}if(!confirm(`Restore backup ${x}?\nAll current data is replaced. A backup of the current data is made first.`))return;
- if(v)window.__EDIT=v;const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
-async function admTg(){$('#tgr').textContent='Connecting…';try{const r=await (await API('/api/tg?setup=1')).json();$('#tgr').textContent=r.ok?(r.chat?'Connected. Send /start to your bot to test.':'Webhook set. Now send /start to your bot to get your chat id (step 4).'):'Not connected: '+(r.why||'')}catch(e){$('#tgr').textContent='Not connected: '+(e.message||'')}}
+ if(!confirm(`Restore backup ${x}?\nAll current data is replaced. A backup of the current data is made first.`))return;
+ const r=await (await API('/api/backup?restore='+encodeURIComponent(x),{method:'POST'})).json();toast(`Restored ${r.n} records`);closeSheet();setTimeout(()=>location.reload(),900)}catch(e){toast(e.message||'Failed')}}
 let msAll=false;
 function milHTML(){const t=today(),K=accMs(),kn=new Set(K.map(m=>String(m.n).toLowerCase()));
  /* one swipeable set: Accel key milestones + planner dates, by date; opens at the next one */
@@ -2170,7 +2145,7 @@ function cxHTML(){const R=cxRows();if(!R)return'';const f2=v=>v.toFixed(2),sg=v=
   return`<section class="blk rpt"><div class="bh"><h2>Commissioning</h2></div><div class="rph2 b1"><span>Phase</span><span>Plan</span><span>Complete</span><span>Var. pts</span><span>SPI</span></div>
   ${R.map((r,i)=>{const v=vr(r.p6,r.pl),d=r.wk-r.p6;return`<div class="rpr2 b1${i?' cxl':' tot'}"><b>${r.n}</b><span class="rpp">${f2(r.pl)}%</span><span class="rpv2">${f2(r.p6)}%</span><span class="rpd ${v<-.005?'neg':v>.005?'pos':''}">${sg(v)}</span><span class="rps ${spiC(r)}">${spiT(r)}</span></div>`}).join('')}</section>`}
 function rptHTML(R,AT){R=R.map(r=>({...r,p0:r.p6,p6:r.wk??r.p6}));const f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'')+f2(v),TN={ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'};
- /* overall row follows the chosen week: plan at that date; Now adds approved site walk (P6 value shown small, like the floors) */
+ /* overall row follows the chosen week: plan at that date; Now adds site walk (P6 value shown small, like the floors) */
  const o0=!dR&&!dD?ovP(B.dd,dWk||B.dd):null,ov=o0&&(!dWk&&o0.wk!=null?{...o0,p0:o0.c,c:o0.wk,v:o0.wk-o0.p}:{...o0,p0:o0.c}),ovr=ov&&{p6:ov.c,pl:ov.p},sv=[dR,dD],seg=[['','All'],['ELE','ELE'],['MECH','MECH'],['FIRE','FIRE']].map(([k,l])=>{dR='';dD=k;const x0=rptCalc(true,dWk||B.dd,dWk?cutMs(dWk):0)[0],x=x0&&{...x0,p6:x0.wk??x0.p6};return{k,l,x:x0&&x0.c?x:null}});[dR,dD]=sv;
  return`<section class="blk rpt scp"><div class="bh"><h2>Progress by floor ${tip('Overall project = whole P6 project (all WBS), from the P6 figures entered in Sync. Construction and floors below = PMX scope. All = ELE + MECH + FIRE. ELE includes BMS, EPMS and diesel. Same calculation as P6: PMX, Romp 3 and 4, weighted by duration. Var. = complete − plan, in percentage points (pts). SPI = complete ÷ plan; under 1.00 = behind plan. Tap a floor to see its areas. Area % uses the same P6 calculation.')}</h2><span>${dWk?'W'+sWeek(dWk):''}</span></div>
  <div class="scr4 seg4"><i class="sci"></i>${seg.map(o=>`<button class="sc${dD===o.k?' on':''}" data-dd="${o.k}" ${o.x?'':'disabled'}>${o.l}<small class="${o.x&&o.x.pl!=null?(o.x.p6>=o.x.pl?'up':'dn'):''}">${o.x?o.x.p6.toFixed(1)+'%':'–'}</small></button>`).join('')}</div>
@@ -2222,10 +2197,8 @@ function openBL(){let o=$('#bl');if(!o){o=document.createElement('div');o.id='bl
   o.innerHTML=`<div class="shc blc" role="dialog" aria-label="Baselines"><div class="wrh"><span class="wrk">⚑</span><div><b>Baselines</b><small>Reports use these until you replace them</small></div></div>
    <div class="blr"><span>SRP template (.xlsx)</span><b>${SM.name?esc(SM.name):'Not uploaded'}</b><small>${SM.at?'Uploaded '+f(SM.at)+(SM.by?' · '+esc(SM.by):''):'Needed to export the SRP report'}</small>${un?(SM.name?'<button data-smaster>Replace master ›</button>':'<button data-smaster>Upload master ›</button>'):''}</div>
    <div class="blr"><span>P6 baseline</span><b>${B1?esc(B1.name||'B1'):'None'}</b><small>${B1?Object.keys(B1.acts).length+' activities'+(B1.at?' · updated '+f(B1.at)+(B1.by?' · '+esc(B1.by):''):' · built-in'):''}</small>${un?'<button data-blxer>Replace baseline XER ›</button>':''}</div>
-   ${un?'':`<label class="shl">Planner PIN to change<input id="blpw" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></label><small id="blpe" class="ble"></small><button class="wrb" data-blunlock>Unlock</button>`}
    <button class="wrb2" data-blx>Close</button></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeBL(){$('#bl')?.classList.remove('on')}
-async function blUnlock(){const v=$('#blpw')?.value||'';if(await pinOK(v)){window.__EDIT=v;openBL();renderSrp();toast('Unlocked')}else{$('#blpe').textContent='Wrong PIN';vib(20)}}
 function buildB1(txt){const T={};let tb=null,F=null;for(const l0 of txt.split('\n')){const l=l0.replace(/\r$/,'');if(l.startsWith('%T\t')){tb=l.slice(3);T[tb]=[]}else if(l.startsWith('%F\t'))F=l.split('\t').slice(1);else if(l.startsWith('%R\t')&&tb){const v=l.split('\t').slice(1),o={};F.forEach((k,i)=>o[k]=v[i]||'');T[tb].push(o)}}
   if(!T.TASK||!T.CALENDAR)throw new Error('Not a P6 XER (no TASK/CALENDAR)');const sd=n=>{const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.toISOString().slice(0,10)},cals={},dh={};
   for(const c of T.CALENDAR){const [dw,ex='']=c.clndr_data.split('Exceptions'),p=dw.split(/\(0\|\|(\d)\(\)\(/),d=[];for(let i=1;i<p.length;i+=2)if(p[i+1].includes('s|'))d.push(+p[i]);
@@ -2290,8 +2263,8 @@ function whyPop(){if(!SRPNOW)try{renderSrp()}catch(e){}const sv=[dR,dD];dR='';dD
  <div class="alb"><table class="why"><thead><tr><th></th><th>Dashboard</th><th>SRP</th></tr></thead><tbody>
  ${rw('Actual now',`<b>${f(O.p6)}</b>`,`<b>${f(S2.a)}</b>`)}${rw('Plan now',f(O.pl),f(S2.p))}
  ${rw('Plan based on','P6 baseline (B1)','Recovery plan')}${rw('Trades','ELE · MECH · FIRE','ACMV · ELE')}${rw('Floors','GF · 1F · Roof · Mezz','GF · 1F')}
- ${rw('Data from','P6 update + approved site walk','Weekly SRP report')}${rw('Weighted by','Activity duration (P6)','SRP quantities')}${rw('Used for','Overall schedule · client P6 slide','Weekly construction meeting')}
- </tbody></table><p class="whyn">Site walk updates feed both. A change shows in the Dashboard after P6 is updated, and in the SRP once the row is accepted for the week (automatic when auto-approve is on).</p></div></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
+ ${rw('Data from','P6 update + site walk','Weekly SRP report')}${rw('Weighted by','Activity duration (P6)','SRP quantities')}${rw('Used for','Overall schedule · client P6 slide','Weekly construction meeting')}
+ </tbody></table><p class="whyn">Site walk updates feed both. A change shows in the Dashboard after P6 is updated, and in the SRP once the row is accepted for the week.</p></div></div>`;requestAnimationFrame(()=>o.classList.add('on'))}
 const ALK={all:'All activities',done:'Done',prog:'In progress',late:'Late',blk:'Blocked'};
 function alPop(spec){const[key,kind]=spec.split('|'),lv=key.startsWith('LV:')?key.slice(3):'',base=DL.filter(a=>lv?a.lvl===lv:a.area===key),
  f={all:()=>true,done:a=>!isOpen(a),prog:a=>eff(a).st==='A',late,blk}[kind]||(()=>true),l=base.filter(f).sort(kind==='late'?(x,y)=>daysLate(y)-daysLate(x):(x,y)=>eff(x).pct-eff(y).pct),
@@ -2321,7 +2294,7 @@ function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}c
   const L=A.filter(a=>(!dR||a.R===dR)&&(!dD||a.D===dD)),W=a=>Math.max(1,a.od||1),sw=L.reduce((s,a)=>s+W(a),0)||1;
   const wpc=l=>{const w=l.reduce((s,a)=>s+W(a),0);return w?l.reduce((s,a)=>s+W(a)*eff(a).pct,0)/w:0};
   const dMs=dWk?cutMs(dWk):0,R6=dWk?rptCalc(true,dWk,dMs):rptCalc(true,B.dd),/* plan at P6 data date, like P6 (not today) */act=R6[0].wk,walkG=R6[0].wk-R6[0].p6,
-   // last week = same construction %, as it stood at the last cut-off (Tue 23:59) (approved site walk entries up to then, else P6)
+   // last week = same construction %, as it stood at the last cut-off (Tue 23:59) (site walk entries up to then, else P6)
    lwAt=c=>{/* a reported week uses its own saved P6, never the P6 loaded later */const k=c<B.dd?xKey(c):'';if(k&&XW[k]){const b0=B;B=XW[k];try{const r=rptCalc(true,c,cutMs(c))[0];if(r&&r.c&&r.wk!=null)return r.wk}finally{B=b0}}else if(k&&!dR&&!dD&&PH[k]?.p6!=null)return PH[k].p6;const r=rptCalc(true,c,cutMs(c))[0];return r&&r.c&&r.wk!=null?r.wk:(PH[c]?.p6??null)},
    pcut0=addD(dWk||dCurCut(),-7),lw0=lwAt(pcut0),pcut=!dWk&&lw0!=null&&Math.abs(lw0-act)<.005?addD(pcut0,-7):pcut0,lastWk=pcut===pcut0?lw0:lwAt(pcut),open=L.filter(isOpen),lt=L.filter(late),bl=L.filter(blk),wk=wkAgo();
   const dn7=L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk}).length;
@@ -2340,7 +2313,7 @@ function renderDash0(q){if(!q){clearTimeout(dashT);dashAnimEnd=Date.now()+1400}c
   const la=open.filter(a=>a.pf>=today()&&dn(a.pf)<=dn(today())+laN-1).sort((x,y)=>x.pf<y.pf?-1:1);
   const dH=`<div class="pd2">
   ${heroX({eye:dR||dD?`<span class="fpill">Filtered · ${[dR&&FL[dR],dD&&({ELE:'Electrical',MECH:'Mechanical',FIRE:'Fire'}[dD])].filter(Boolean).join(' · ')}</span>`:'KUL071 · Construction scope',title:'Dashboard',btn:'<div class="hbg">'+'<button class="hbtn hbp" data-dpdf aria-label="Dashboard PDF">PDF</button><button class="hbtn hbi" data-gl aria-label="Definitions">i</button></div>',st:null,val:act,label:(()=>{const r={...R6[0],p6:R6[0].wk},v=r.pl!=null?+act.toFixed(2)-+r.pl.toFixed(2):null,c=v==null?'':v>=0?'up':'dn';return`<div class="hst">${r.pl!=null?`<div><small>Plan${dWk||!B.dd?'':' · '+dsh(B.dd)}</small><b>${r.pl.toFixed(2)}%</b></div><div><small>${v>=0?'Ahead':'Delay'}</small><b class="${c}">${v>=0?'+':'−'}${Math.abs(v).toFixed(2)} pts</b></div><div><small>SPI</small><b class="${c}">${spiT(r)}</b></div>${!dWk&&Math.abs(walkG)>=.005?`<div><small>Site walk</small><b>${walkG>=0?'+':'−'}${Math.abs(walkG).toFixed(2)} pts</b></div>`:''}`:`<div><small>P6</small><b>${dmy(B.dd)}</b></div>`}${ffin?`<div><small>Finish</small><b>${dmy(ffin)}</b></div>`:''}${lastWk!=null?`<div><small>Last week · ${dsh(cutTue(pcut))}</small><b>${lastWk.toFixed(2)}%</b></div>`:''}</div>`})(),tcap:(q=>q?`Overall <b>${q.c.toFixed(2)}%</b> · plan ${q.p.toFixed(2)}%`:canAdmin?'Overall: re-import XER':'')((o=>o&&!dWk&&o.wk!=null?{...o,c:o.wk,v:o.wk-o.p}:o)(ovP(B.dd,dWk||B.dd))),chip:null,bar2:R6[0].wk,mark:R6[0].pl,curve:!!B1,la:'',tiles:null,tlist:hkList({open,late:lt,blk:bl,done:L.filter(a=>{const e=eff(a);return e.st==='C'&&e.af>=wk})})})}
-${dWkCard()}${apvBanner()}${milHTML()}${rptHTML(R6,AT)}${slTrend(dWk?sWeek(dWk):0)}${cxHTML()}${excHTML(exc.map(({a})=>a),bl,lt)}<div class="lac">${laHero(la)}</div>
+${dWkCard()}${milHTML()}${rptHTML(R6,AT)}${slTrend(dWk?sWeek(dWk):0)}${cxHTML()}${excHTML(exc.map(({a})=>a),bl,lt)}<div class="lac">${laHero(la)}</div>
   <footer class="pdft2">Build ${BUILD}</footer></div>`;if(q===2&&dH===sd.__h)return;sd.__h=dH;sd.innerHTML=dH;
   if(!q){animate($('#s-dash'));$('#s-dash').querySelectorAll('[data-n]').forEach((e,i)=>numPrev['n'+i]=+e.dataset.n);requestAnimationFrame(()=>placeSci(false))}else{if(q!==2)hapRoll(750);sd.querySelectorAll('[data-n]').forEach((e,i)=>{const v=+e.dataset.n,dc=+e.dataset.dec||0,k='n'+i,f=numPrev[k];numPrev[k]=v;if(f==null||f===v||RM.matches){e.textContent=v.toFixed(dc);return}const t0=performance.now();const st2=n=>{const x=Math.max(0,Math.min(1,(n-t0)/750)),E=1-Math.pow(1-x,3);e.textContent=(f+(v-f)*E).toFixed(dc);if(x<1)requestAnimationFrame(st2)};requestAnimationFrame(st2);setTimeout(()=>{if(e.isConnected)e.textContent=v.toFixed(dc)},800)});sd.scrollTop=st}placeSci(q);(svgFit.r||[]).forEach(r=>r.disconnect());svgFit.r=[];drawHeroCurve(R6.S,q);chartWeekly(L);chartAreas(L);chartDonut(L);chartAging(L);DL=L;dRstShow();
 }
@@ -2672,7 +2645,7 @@ async function pxDeck(z,on,add){if(!add){pxU.forEach(u=>URL.revokeObjectURL(u));
   out.push(`<div class="pxs" style="position:relative;width:1280px;height:${Math.round(H*K)}px;overflow:hidden;background:${bg||'#fff'};color:#000;text-align:left;-webkit-text-size-adjust:none">${h}</div>`)}
  return out}
 async function dkTplSave(f){if(!f||!assets)return;toast('Uploading template…');
-  try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));DK={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('srpm/deck').set(DK);toast('Template saved');if(tab==='sync')renderSync()}catch(e){toast('Upload failed – planner PIN needed')}}
+  try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));DK={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('srpm/deck').set(DK);toast('Template saved');if(tab==='sync')renderSync()}catch(e){toast('Upload failed – check signal and try again')}}
 
 /* ---- manpower: EHS WhatsApp chat -> daily headcount -> peak day of the week (tie: first day) -> histogram Excel ---- */
 const MPC=[['SJEE','SJEE',35],['SIGTON','SIGTON',18],['DWISOLAR','DWISOLAR',36],['YEO PLUMBER','YP Plumber',26],['MQ','MQ',40],['EI POWER','EIPT',39],['TE ASSOC','TE',37]],mpTot=v=>MPC.reduce((s,[k])=>s+(+v[k]||0),0);
@@ -2711,7 +2684,7 @@ function mpSheet(w){w=+w||dkW();if(mpT&&mpT.w!==w)mpT=null;const sv=MPW['W'+w],d
  $('#mpUp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let txt;if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const z=await JSZip.loadAsync(f),t=Object.keys(z.files).find(n=>/\.txt$/i.test(n));if(!t)return toast('No chat text in that zip');txt=await z.file(t).async('string')}else txt=await f.text();
   const A=mpParse(txt),D2={},WN={};days.forEach(d=>{if(A[d])D2[d]=A[d];if(A._w[d]&&Object.keys(A._w[d]).length)WN[d]=A._w[d]});const p=mpPeak(D2,days);mpT={w,D:D2,wn:WN,pk:p,v:p?MPC.reduce((o,[k])=>(o[k]=D2[p][k]||0,o),{}):null};mpSheet(w);toast(p?`${Object.keys(D2).length} days read · peak ${dsh(p)}`:'No headcount for W'+w)}catch(err){toast('Could not read chat – '+(err.message||err))}});
 }
-async function mpMaster(f){if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram template saved');renderSync()}catch(err){toast('Not saved – planner PIN needed')}}
+async function mpMaster(f){if(!f||!assets||!db)return;try{const r=await assets.upload(new File([f],f.name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));MPM={id:r.id,name:f.name,at:Date.now(),by:me||''};await db.doc('mpm/master').set(MPM);toast('Histogram template saved');renderSync()}catch(err){toast('Not saved – check signal and try again')}}
 async function mpSave(){if(!mpT?.pk)return;if($('#svBtn')?.classList.contains('ok')){toast(`W${mpT.w} already saved`);return}const w=mpT.w,doc={w,d:mpT.D,wn:mpT.wn||{},peak:mpT.pk,v:mpT.v,by:me||'',at:Date.now()},old=MPW['W'+w];MPW['W'+w]=doc;try{await db.doc('mpw/W'+w).set(doc);undo=()=>kvUndo('mpw/W'+w,old,x=>{if(x)MPW['W'+w]=x;else delete MPW['W'+w]},`Manpower W${w}`);toast(`Manpower W${w} saved · ${mpTot(doc.v)} pax`,true);mpT=null;mpSheet(w);if(tab==='sync')renderSync()}catch(e){toast('Not saved – '+(e.message||'retry'))}}
 /* chart caches: iPhone shows the cached chart, so refresh every numeric series that reads this sheet */
 async function xlCharts(z,sheet,x){const V={},cn=c=>[...c].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),cl=n=>{let o='';while(n>0){const m=(n-1)%26;o=String.fromCharCode(65+m)+o;n=Math.floor((n-1)/26)}return o};
@@ -3082,7 +3055,7 @@ function dkSL(doc,w,cut){const now=slGet(w),pv=SLW['W'+(w-1)],T=SLZ.reduce((x,z)
 /* SRP KPI = P6 layout grouped by Level x Combine System (Scope PMX, Romp 3&4, activities with baseline):
    Plan = Schedule % Complete (baseline), Actual = Performance % Complete, both weighted by original duration */
 const SRPKM={gfa:['GROUND FLOOR','Mech'],gfe:['GROUND FLOOR','Elec'],ffa:['FIRST FLOOR','Mech'],ffe:['FIRST FLOOR','Elec']};let SRPK={};const SRPK0={W74:{gfa:[100,90.18],gfe:[69.51,68.92],ffa:[100,97.35],ffe:[55.85,69.41]},W75:{gfa:[100,93.15],gfe:[71.46,69.16],ffa:[100,97.35],ffe:[58.08,70.60]}}; /* W75 as presented */
-/* actual is 'ready' for a week when P6 was updated after last cut-off, or an approved site walk update in this group falls in the week */
+/* actual is 'ready' for a week when P6 was updated after last cut-off, or an site walk update in this group falls in the week */
 function actReady(l,cut){const pc=addD(cut,-7);if(B.dd&&B.dd>pc)return true;return l.some(a=>{const u=U[sid(a.id)];if(!u||u.cx)return false;if((u.hist||[]).some(h=>h.st!=null&&h.ap!==false&&h.t>cutEnd(pc)&&h.t<=cutEnd(cut)))return true;/* walk back-dated into this week */if(u.ap===false||!u.pat)return false;const t=u.apAt||u.at;if(!t)return false;const d=ymd(new Date(t));return d>pc&&d<=cut})}
 /* reported weeks are locked: once the next week's deck is made, this week's figures never change again */
 function srpkSave(w,cut){if(!B1||SRPK['W'+w]?.lk)return;const o={};for(const kk of Object.keys(SRPKM)){const v=srpKPI(kk,cut);o[kk]=[+v.p.toFixed(2),v.rd?+v.a.toFixed(2):null]}o.dd=B.dd;o.cut=cut;SRPK['W'+w]=o;if(db)db.doc('srpk/W'+w).set(o).catch(()=>{});
@@ -3111,7 +3084,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
    [0,1,2].forEach(i=>{const g=G[i];dkSet(C[g],dkDt(o.P[i][0]));dkSet(C[g+1],dkDt(o.P[i][1]));if(!src){dkSet(C[g+2],'');dkSet(C[g+3],'')}
     dkSet(C[PC[i]],dkP(o.p[i]));dkSet(C[PC[i]+1],dkP(o.v[i]));dkSet(C[PC[i]+2],dkP(o.v[i]-o.p[i]))});
    dkSet(C[last],dkP(WT.reduce((x,t,i)=>x+t*o.v[i],0)));at.after(tr);at=tr});old.forEach(r=>r.remove())}}
-function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd,cut),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov){const c=pr?ov.c:(ov.wk??ov.c);o.proj={p:ov.p,c,v:c-ov.p}}rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl!=null)o[ID[r.lv]]={p:r.pl,c:r.wk,v:r.wk-r.pl}});return o} /* open week: latest P6 + approved site walk, so no blank cells */
+function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd,cut),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov){const c=pr?ov.c:(ov.wk??ov.c);o.proj={p:ov.p,c,v:c-ov.p}}rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl!=null)o[ID[r.lv]]={p:r.pl,c:r.wk,v:r.wk-r.pl}});return o} /* open week: latest P6 + site walk, so no blank cells */
 function dkP6(doc,PV={},cut){const A=p6Wk(sWeek(cut)),f=x=>x==null?'':x.toFixed(2)+'%',ID={'CONSTRUCTION':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'};
  for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
   const x=A[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];
@@ -3273,7 +3246,7 @@ function renderSync(){
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
-   cur&&{n:1,a:'data-x="p6"',b:'Download',t:'Send to P6',d:nP6?`${nP6} update${nP6>1?'s':''} for P6${held?` · ${held} held`:''}`:'Nothing new',ok:p6Ok,wed:1},
+   cur&&{n:1,c:' zxl',a:'data-x="p6"',b:IX.down+'<span>Download<small>Excel for P6</small></span>',t:'Send to P6',d:nP6?`${nP6} update${nP6>1?'s':''} for P6${held?` · ${held} held`:''}`:'Nothing new',ok:p6Ok,wed:1},
    (cur||(W0>=sWeek(cutMax())-2&&!p6Has(W0)&&!P6V['W'+W0]?.txt))&&{n:2,a:'data-x="xer"',b:'Upload',t:'Load P6 update',d:cur?(xerOk?`Data date ${dsh(B.dd)}`:'Latest XER from P6'):`W${W0} P6 not loaded · data date ${dsh(rep)}`,ok:cur&&xerOk,wed:1},
    {n:3,a:`data-slopen="${W0}"`,b:SLW['W'+W0]?'View':'Open',t:'Street lighting',d:SLW['W'+W0]?`Saved ${kvTm(SLW['W'+W0].at)}`:'Footings, poles, cable',ok:!!SLW['W'+W0]},
    {n:3,a:`data-mpopen="${W0}"`,b:MPW['W'+W0]?'View':'Open',t:'Site manpower',d:MPW['W'+W0]?`Saved ${kvTm(MPW['W'+W0].at)} · ${mpTot(MPW['W'+W0].v)} pax`:'EHS WhatsApp chat',ok:!!MPW['W'+W0]},
@@ -3282,13 +3255,13 @@ function renderSync(){
   const nx=cur?S.find(x=>!x.ok&&(isRep||!x.wed)):null,done=S.filter(x=>x.ok).length,ix=S.indexOf(nx);
   const GRP={1:'Send to P6',2:'Upload P6',3:'Inputs',4:'Reports'};
   const step=(x,k)=>{const st=x.ok?'dn':x===nx?'now':'todo';return`<div class="zsp ${st}"><span class="zsd">${x.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</span>
-    <div class="zsc"><span class="zst"><b>${x.t}${x.wed?'<em>Wed</em>':''}</b><span>${x.d}</span></span><button ${x.a} class="zsb">${x.b}</button></div></div>`};
+    <div class="zsc"><span class="zst"><b>${x.t}${x.wed?'<em>Wed</em>':''}</b><span>${x.d}</span></span><button ${x.a} class="zsb${x.c||''}">${x.b}</button></div></div>`};
   const R=(a,i,t,d)=>`<button ${a}><span class="exi">${i}</span><span class="ext"><b>${t}</b><small>${d}</small></span><em>›</em></button>`;
   if(syPg){$('#s-sync').innerHTML=syPage(W0,R);return}
   const lastT=Math.max(0,gen&&gen.at||0,SLW['W'+W0]&&SLW['W'+W0].at||0,MPW['W'+W0]&&MPW['W'+W0].at||0),lastS=lastT?new Date(lastT).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
   $('#s-sync').innerHTML=`<div class="hx hxsy"><div class="hxg"></div><div class="hrow"><div><div class="hello">${cur?'This week · W'+W0:'Past week · W'+W0}</div><div class="proj">Sync</div></div><button class="hbtn hbi" data-exinfo aria-label="How sync works">i</button></div>
   <div class="syq">${done===S.length?'All done for W'+W0:lastS?'Last synced '+lastS:'Nothing synced yet for W'+W0}</div></div>
-  ${apvBanner()}
+  
   <div class="wwk sywk"><div class="wwh"><span>Week</span><small>${wkLbl(W0)}</small></div><div class="wwc">${wkCal(wkTue(W0))}${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>sWeek(cutMax())-i).map(w=>`<button class="${w===W0?'on':''}" data-syw="${w}"${kvSt(stSync(w))}><b>W${w}</b><small>${w===sWeek(cutMax())?'Now':dsh(wkTue(w))}</small></button>`).join('')}</div></div>
   <div class="zstp">${S.map(step).join('')}</div>
   ${M.length?`<details class="exd w"><summary>Missing <em>${M.length}</em>${tip('Site walk updates for activities that are not in the latest P6 XER. They cannot go into P6. Cancel them, or fix the activity in P6.')}</summary><div class="exdb">${M.map(u=>`<div class="li"><div>${esc(u.id)}<small>Site ${STN[u.st]||u.st} ${u.pct}%</small></div><button class="xcx" data-xcx="${esc(u.id)}">Cancel</button></div>`).join('')}</div></details>`:''}
@@ -3299,11 +3272,9 @@ function renderSync(){
 function rstSheet(){const Q=(a,t,s,c='')=>`<button ${a} class="${c}"><span class="ext"><b>${t}</b><small>${s}</small></span><em>›</em></button>`;$('#sheet').innerHTML=`<div class="grab"></div><h3>Reset</h3><div class="sub">Only the chosen day or this week is undone. Earlier weeks stay as they are.</div>
   <div class="lb">Site walk</div><div class="exl rsl">${Q('data-rsd="day"','Clear one day',dmy(wDate)+' only')}${Q('data-rsd="week"','Clear this week',`All of W${sWeek(cutMax())}`)}${ED()?Q('data-shift','Move to last week',`Updates made Wed ${dsh(wkWin(today())[0])}`):''}</div>
   <div class="lb">SRP</div><div class="exl rsl">${Q('data-rstsrp',`Clear W${sWeek(sCut)} edits`,'Asks again before clearing')}</div>
-  <div class="lb">Everything, all weeks${ED()?'':' · Planner PIN required'}</div>${ED()?'':'<label class="svin"><input id="rstPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Planner PIN"></label>'}<div class="sverr" id="rstErr"></div>
+  <div class="lb">Everything, all weeks</div>
   <div class="exl rsl">${Q('data-rstall','Reset everything','Clears every site walk update, back to P6','rd')}</div><button class="ghost" data-cancelsheet style="margin-top:18px">Cancel</button>`;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
-async function rstAll(){if(ED())return resetAsk('all');const p=$('#rstPin')?.value||'';if(!p){$('#rstErr').textContent='Enter the planner PIN';return}
-  try{const r=await fetch('/api/whoami',{headers:{'x-pin':p}});const j=r.ok?await r.json():{};if(j.role!=='admin'){$('#rstErr').textContent='Wrong PIN';return}}catch(e){$('#rstErr').textContent='No signal – try again';return}
-  resetAsk('all')}
+async function rstAll(){return resetAsk('all')}
 
 /* ---------- nav ---------- */
 function wkWin(d=wDate){const s=addD(d,-((new Date(d+'T00:00Z').getUTCDay()-3+7)%7));return[s,addD(s,7)]}
@@ -3335,7 +3306,7 @@ async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xl
   try{await dl.save({filename:name,data:buf})}catch(e){if(e?.code==='host_unavailable')toast('Open in a browser to download');else if(e?.code!=='declined')toast('Download failed')}}
 /* P6 export: state at the cut-off Tue 23:59 (cutMs), same for every tab. Wednesday walk = new week. */
 const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>cutEnd(p6Cut()),cutEnd=d=>cutMs(d);
-/* progress as it stood at a moment: latest approved site walk entry up to then, else P6 */
+/* progress as it stood at a moment: latest site walk entry up to then, else P6 */
 function effAt(a,ms){const u=U[sid(a.id)],m0=p6Ms();if(ms<=m0)return{st:a.st,pct:a.pct,src:'p6'};if(u&&!u.cx){const h=(u.hist||[]).filter(x=>x.t<=ms&&x.t>m0&&x.ap!==false&&x.st!=null).pop();if(h)return{st:h.st,pct:h.pct,src:'site'};if(u.st!=null&&u.pat&&u.ap!==false&&(u.pat||u.at)<=ms&&(u.pat||u.at)>m0&&!(u.hist||[]).length)return{st:u.st,pct:u.pct,src:'site'}}return{st:a.st,pct:a.pct,src:'p6'}}
 function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs(),m0=p6Ms(),ut=u.pat||u.at||0;if(u.st!=null&&ut<c&&ut>m0&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
  const h=(u.hist||[]).filter(x=>x.t<c&&x.t>m0&&x.ap!==false&&x.st!=null).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
@@ -3427,14 +3398,9 @@ document.addEventListener('change',ev=>{const q=ev.target.dataset?.qd;if(q)qStat
 document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[data-tip]');if(tipEl){ev.preventDefault();ev.stopPropagation();showTip(tipEl);return}$('#tipb')?.remove();const dp=ev.target.closest('path[data-dn]');if(dp){dnSel=dnSel===+dp.dataset.dn?null:+dp.dataset.dn;chartDonut(DL);vib(4);return}if(ev.target.closest('[data-why]')){ev.stopPropagation();whyPop();return}const alx=ev.target.closest('[data-alx]')||(ev.target.id==='alp'?ev.target:null);if(alx){alClose();return}const alo=ev.target.closest('[data-alopen]');if(alo){alOpen(alo.dataset.alopen);return}const alk=ev.target.closest('[data-al]');if(alk){alPop(alk.dataset.al);vib(4);return}const to=ev.target.closest('tr[data-open]');if(to){openSheet(to.dataset.open);return}const tr=ev.target.closest('tr[data-room],g[data-room]');if(tr){romp=ROOMS[tr.dataset.room][0];goRoom(tr.dataset.room);return}const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
   if('apv' in d){apvSheet();return}
   if('rst' in d){rstSheet();return}
-  if('apmore' in d){apvSheet(!$('#sheet .apl'));return}
-  if('apnoall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),false);return}
-  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>SRP report (.xlsx)</b> fills the weekly SRP master with this week's approved values. Send it to the client.<br><br><b>Export · P6 file</b> makes the .xlsx file with approved site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP template and P6 baseline.<br><br>The latest file always has the latest approved data. If a count is 0, there is nothing new.</div>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
+  if('exinfo' in d){$('#sheet').innerHTML=`<div class="grab"></div><h3>Sync</h3><div class="sub" style="line-height:1.55"><b>SRP report (.xlsx)</b> fills the weekly SRP master with this week's values. Send it to the client.<br><br><b>Download · Excel for P6</b> makes the .xlsx file with site walk updates. In P6: Import › Spreadsheet › Update Existing Project, then F9. Then import the new XER here.<br><br><b>Import</b> loads this week's P6 XER, or replaces the SRP template and P6 baseline.<br><br>The latest file always has the latest data. If a count is 0, there is nothing new.</div>`;$('#sheet').classList.add('on');$('#dim').classList.add('on');return}
   if('rstall' in d){rstAll();return}
   if('rstsrp' in d){if(!SIDS.some(id=>soG(id))){toast('No SRP edits this week – nothing to clear');return}closeSheet();goTab('srp');setTimeout(()=>{sClr=true;renderSrp();$('#s-srp .wrs')?.scrollIntoView({block:'center',behavior:'smooth'})},350);return}
-  if('apall' in d){apvSet(Object.entries(U).filter(([k,u])=>u&&u.ap===false&&u.pat&&!u.cx).map(([k])=>k),true);return}
-  if(d.apok){apvSet([d.apok],true);return}
-  if(d.apno){apvSet([d.apno],false);return}
   if(d.lan){laN=+d.lan;laMore=false;renderDash(1);return}
   if('lamr' in d){laMore=!laMore;renderDash(1);return}
   if(d.flx){const o=flOpen.has(d.flx);o?flOpen.delete(d.flx):flOpen.add(d.flx);t.classList.toggle('op',!o);t.nextElementSibling?.classList.toggle('op',!o);return}
@@ -3481,7 +3447,7 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if(d.srw){gSet(+d.srw);const t=$('#s-srp .hwt'),sl=t?[...t.children]:[],k=sl.findIndex(e=>+e.dataset.w===+d.srw);if(k>=0)t.scrollTo({left:k*t.clientWidth,behavior:RM.matches?'auto':'smooth'});vib(4);return}if(d.hw){hSel=+d.hw;renderSrp();vib(4);return}
   if(d.hrow){const w=+d.hrow;hOpen=hOpen===w?null:w;hDraft=null;hSel=w;renderSrp();return}
   if('hall' in d){hAll=!hAll;renderSrp();return}
-  if('hunlock' in d){hUnlock();return}
+  
   if('hreset' in d){hReset(+d.hreset);return}
   if('hcancel' in d){hOpen=null;hDraft=null;renderSrp();return}
   if('hsave' in d){hSave();return}
@@ -3500,23 +3466,19 @@ document.addEventListener('click',async ev=>{const tipEl=ev.target.closest('[dat
   if('sdm' in d){const D=sDiff,W0=D.W0,by={};D.items.forEach(x=>{(by[x.id]??=sFinal(x.id).slice())[x.i]=x.mv});const r=await Promise.all(Object.entries(by).map(([id,v])=>soW(id,{v,sg:[null,null,null],w:W0,at:Date.now(),by:me||'',src:'master'})));sDiff=null;renderSrp();toast(r.every(Boolean)?`Master values loaded into W${W0} – export again`:'Some rows not saved – retry');return}
   if(d.sconf){const id=d.sconf,W0=sWeek(sCut);if(soG(id)){toast('Already reviewed – tap a cell to change');return}const st=sSite(id),ok=await soW(id,{v:sFinal(id).slice(),sg:st.map(x=>x?x.v:null),w:W0,at:Date.now(),by:me||''});renderSrp();vib(6);toast(ok?sArea(id)+' confirmed for W'+W0:'Not saved – check signal and retry');return}
   if('sreset' in d){sReset(sTmp.id);return}
-  if('autoap' in d){const v={on:!AUTO.on,at:Date.now(),by:me||''};try{await db.doc('cfg/auto').set(v);AUTO=v;openBL();renderSrp();toast(v.on?'Auto-approve on':'Auto-approve off')}catch(e){toast('Not saved – planner only')}return}
   if('smaster' in d){if(!ED())return openBL();$('#srpIn').click();return}
   if('dpdf' in d){dashPDF();return}if('pdfsh' in d){pdfDo('sh');return}if('pdfsv' in d){pdfDo('sv');return}if('pdfvw' in d){pdfDo('vw');return}
   if('shift' in d){if(!confirm('Move Wednesday site walk updates to last week?\nUpdates from Thursday onwards stay in this week.'))return;closeSheet();toast('Moving…');
    try{const r=await (await API('/api/shift',{method:'POST'})).json();await window.__pull?.();rerender();toast(`${r.n} update${r.n===1?'':'s'} moved to last week`)}catch(e){toast('Not moved – '+(e.message||'check signal'))}return}
   if(d.rsd){const sc=d.rsd,lab=sc==='day'?dmy(wDate):'this week';if(!confirm(`Undo site walk updates for ${lab}?\nEarlier weeks are not touched.`))return;closeSheet();toast('Resetting…');
    try{const r=await (await API('/api/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scope:sc,date:wDate})})).json();await window.__pull?.();rerender();toast(`${r.n} update${r.n===1?'':'s'} reset · ${lab}`)}catch(e){toast('Not reset – '+(e.message||'check signal'))}return}
-  if('plog' in d){openSh(`<h3>Planner login</h3><div class="sub">Enter your planner PIN. Admin, Reset and P6 import open after login.</div><label class="adf">Planner PIN<input id="plpin" type="password" inputmode="numeric" autocomplete="off"></label><div class="sverr" id="plerr"></div><button class="qb pri adw" data-plgo>Log in</button>`);setTimeout(()=>$('#plpin')?.focus(),300);return}
-  if('plgo' in d){const v=$('#plpin').value.trim();if(await pinOK(v)){try{localStorage.setItem('kt_pin',v);localStorage.setItem('kt_role','admin')}catch(e){}toast('Planner mode');setTimeout(()=>location.reload(),500)}else $('#plerr').textContent='Wrong PIN';return}
-  if('logout' in d){if(!confirm('Log out from this phone?'))return;try{['kt_pin','kt_role','kt_name'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();return}
   if('drst' in d){dR='';dD='';hxK='';arSel=null;dnSel=null;flOpen.clear();renderDash(1);vib(6);return}
   if('dwk' in d){dWk=d.dwk||null;gSet(dWk?sWeek(dWk):null);renderDash(2);vib(5);return}
   if('msall' in d){msAll=!msAll;renderDash(1);return}
   if('msed' in d){msSheet();return}if('msadd' in d){msSheet(msRead().concat([['','','']]));return}if(d.msdel){const l=msRead();l.splice(+d.msdel,1);msSheet(l);return}if('mssave' in d){msSave();return}if('mscancel' in d){closeSheet();return}if('msreset' in d){msSave(true);return}
-  if(d.adm){admSheet(d.adm);return}if(d.pinrm){admPin('DELETE',{n:d.pinrm});return}if('pinadd' in d){admPin('PUT',{n:$('#apn').value,p:$('#apin').value.replace(/\D/g,''),r:$('#apr').value});return}
+  if(d.adm){admSheet(d.adm);return}
   if('bknow' in d){admBk('now');return}if(d.bkdl){admBk('dl',d.bkdl);return}if(d.bkrs){admBk('rs',d.bkrs);return}if(d.bkrm){admBk('rm',d.bkrm);return}if('tgset' in d){admTg();return}if('shc' in d){closeSheet();return}
-  if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blunlock' in d){blUnlock();return}if('blxer' in d){if(ED())$('#b1In').click();return}
+  if('blopen' in d){openBL();return}if('blx' in d){closeBL();return}if('blxer' in d){if(ED())$('#b1In').click();return}
   if('sgen' in d){if(Date.now()-(window.__gc||0)<700)return;sGenerate().then(()=>{if(sDiff&&tab!=='srp')goTab('srp');else if(tab==='sync')renderSync()});return}
   if(d.reset){resetAsk(d.reset);return}
   if(d.resetgo){resetGo(d.resetgo);return}
@@ -3612,7 +3574,6 @@ function sheetDrag(el,o){let y0=0,x0=0,dy=0,st=0,h=1,ly=0,lt=0,v=0;
 sheetDrag($('#sheet'),{dim:$('#dim'),close:closeSheet});
 $('#srpIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)sUploadMaster(f)});
 document.addEventListener('input',e=>{const t=e.target;if(t.classList?.contains('hin')&&hDraft){hDraft.v[t.dataset.hid][+t.dataset.hk]=Math.max(0,Math.min(100,+t.value||0))/100}});
-document.addEventListener('keydown',e=>{if(e.target.id==='hpw'&&e.key==='Enter')hUnlock()});
 function cutMax(){const d=new Date(today()+'T00:00');d.setDate(d.getDate()+((3-d.getDay()+7)%7));return ymd(d)} /* report day: on Wednesday this is today (the week just cut off Tue 23:59), else next Wednesday */
 document.addEventListener('change',e=>{if(e.target.id==='b1In'&&e.target.files[0]){uploadB1(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{if(e.target.id==='sCut'&&e.target.value){const d=new Date(e.target.value+'T00:00');d.setDate(d.getDate()+((2-d.getDay()+7)%7)+1);sCut=ymd(d);const pv=e.target.defaultValue?addD(e.target.defaultValue,1):'';/* picked day → its week (Wed–Tue); sCut = report Wed after the Tue cut-off */if(sCut>cutMax()){sCut=cutMax();toast('Future weeks are locked · using this week (cut-off Tue '+dmy(cutTue(sCut))+')')}else if(sWeek(sCut)!==sWeek(cutMax())&&SWK[sWeek(sCut)]){toast(`W${sWeek(sCut)} already has data – locked`);sCut=pv||cutMax()}else if(cutTue(sCut)!==e.target.value)toast('Week set to W'+sWeek(sCut)+' · cut-off Tue '+dmy(cutTue(sCut)));renderSrp();db&&db.doc('srpm/cut').set({date:sCut,at:Date.now()}).catch(()=>{})}});
@@ -3640,7 +3601,6 @@ const TOUR3=[
  {tab:'dash',s:'#s-dash .hxm',t:'1 · Dashboard',d:'Construction progress (PMX scope) from the last P6 XER: % complete, plan, ahead or delay, SPI and forecast finish.'},
  {tab:'dash',s:'#s-dash .hxtc',t:'Overall project',d:'Whole P6 project (all WBS), calculated from the same XER. Same figures as the top row in P6.'},
  {tab:'dash',s:'#s-dash .hxk',t:'Late · Blocked · Done',d:'Tap a box to see the list of activities.'},
- {tab:'dash',s:'#s-dash .apb',t:'Confirm site walk updates',d:'Updates from the team wait here. They count only after you approve them.'},
  {tab:'dash',s:'#s-dash .rpt',t:'Progress by floor',d:'Overall project, Construction and each floor: plan, complete, variance and SPI. Tap a floor to see its areas.'},
  {tab:'dash',s:'#s-dash [data-dpdf]',t:'Report',d:'PDF: one A4 landscape page for the weekly report.'},
  {tab:'dash',s:'#s-dash [data-gl]',t:'Definitions',d:'How each figure is calculated.'},
@@ -3816,20 +3776,18 @@ const sPlanFix=([s,f],d)=>{const c=Date.parse(d),a=Date.parse(s),b=Date.parse(f)
 const sPlan=(id,d)=>SITEM[id].plan.reduce((t,p,i)=>t+sPlanFix(p,d)*SW[i],0);
 const avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
 const p1=v=>(Math.round(v*1000)/10).toFixed(1);
-const ED=()=>canAdmin||!!window.__EDIT;
-async function pinOK(v){if(!v)return false;try{const r=await fetch('/api/whoami',{headers:{'x-pin':v}});return r.ok&&(await r.json()).role==='admin'}catch(e){return false}}
+const ED=()=>true;
 const wPh=x=>avg(SIDS.map(id=>sPh(x.v[id]||SITEM[id].base)));
-async function hReset(w){if(!ED()){hOpen=SWK[w]?w:null;renderSrp();toast('Enter the planner PIN first, then tap Undo again');return}
+async function hReset(w){
   const e=SE[w],g=SG[w];if(!confirm(e?`Undo your edit of W${w}? It goes back to the exported/original values.`:`Undo export of W${w}?\n\n${g.rev?.length?'The app goes back to the export before this one.':'The app forgets this export. W'+w+' shows Draft again, so you can check and export it again.'}\n\nThe Excel file already downloaded or shared is not changed.`))return;
   try{if(e){await db.doc('srpw/'+sWid(w)).delete();delete SE[w]}else if(g){const r=g.rev||[];if(r.length){const p=r[r.length-1],n={...g,v:p.v,at:Date.now(),by:p.by,cut:p.cut,rev:r.slice(0,-1)};await db.doc('srpg/'+sWid(w)).set(n);SG[w]=n}else{await db.doc('srpg/'+sWid(w)).delete();delete SG[w]}}
-   sMerge();hOpen=null;renderSrp();undo=async()=>{try{if(e){await db.doc('srpw/'+sWid(w)).set(e);SE[w]=e}else if(g){await db.doc('srpg/'+sWid(w)).set(g);SG[w]=g}sMerge();renderSrp();if(tab==='sync')renderSync();toast(`W${w} brought back`)}catch(x){toast('Not brought back – try again')}};toast(`W${w} reset`,true)}catch(err){toast('Not reset – '+(err.message||'check PIN'))}}
-function hEdit(x){if(!ED())return`<div class="hpw"><span>🔒 Enter planner PIN to edit W${x.w}</span><div><input type="password" id="hpw" inputmode="numeric" placeholder="PIN" autocomplete="off"><button data-hunlock>Unlock</button></div><small id="hpe"></small></div>`;
+   sMerge();hOpen=null;renderSrp();undo=async()=>{try{if(e){await db.doc('srpw/'+sWid(w)).set(e);SE[w]=e}else if(g){await db.doc('srpg/'+sWid(w)).set(g);SG[w]=g}sMerge();renderSrp();if(tab==='sync')renderSync();toast(`W${w} brought back`)}catch(x){toast('Not brought back – try again')}};toast(`W${w} reset`,true)}catch(err){toast('Not reset – '+(err.message||'check signal'))}}
+function hEdit(x){
  if(!hDraft||hDraft.w!==x.w)hDraft={w:x.w,v:Object.fromEntries(SIDS.map(id=>[id,(x.v[id]||SITEM[id].base).slice()]))};
  return`<div class="hedit">${SRP.map(s=>`<div class="hsh">${s.label}<span>1st</span><span>2nd</span><span>3rd</span></div>${s.rows.map(([r])=>{const id=s.k+r;return`<div class="her"><b>${esc(sArea(id))}</b>${[0,1,2].map(k=>`<input class="hin" type="number" inputmode="decimal" min="0" max="100" step="1" data-hid="${id}" data-hk="${k}" value="${Math.round(hDraft.v[id][k]*1000)/10}">`).join('')}</div>`}).join('')}`).join('')}
   <div class="hact"><button class="ghost" data-hcancel>Cancel</button><button class="save" data-hsave>Save W${x.w}</button></div></div>`}
-async function hUnlock(){const v=$('#hpw')?.value||'';if(await pinOK(v)){window.__EDIT=v;renderSrp();toast('Editing unlocked')}else{$('#hpe').textContent='Wrong PIN';vib(20)}}
 async function hSave(){const x=SWK[hDraft.w],doc={...x,w:hDraft.w,v:hDraft.v,at:Date.now(),by:me||'',edited:true};delete doc.src;if(!doc.cut||sWeek(doc.cut)!==doc.w)doc.cut=wkCut(doc.w);
- try{await db.doc('srpw/'+sWid(x.w)).set(doc);SE[x.w]=doc;sMerge();hOpen=null;hDraft=null;renderSrp();toast('W'+x.w+' saved')}catch(e){toast(e.message==='Not allowed'?'PIN rejected':'Not saved')}}
+ try{await db.doc('srpw/'+sWid(x.w)).set(doc);SE[x.w]=doc;sMerge();hOpen=null;hDraft=null;renderSrp();toast('W'+x.w+' saved')}catch(e){toast('Not saved – check signal')}}
 function sInfoBox(){return`<div class="blk srpb"><div class="bh"><h2>How the SRP works</h2><button class="ix" data-sinfo>×</button></div><ul class="sinl"><li>Each cell starts at last week's value.</li><li>Site walk updates suggest a new value (→). Nothing changes until you accept it.</li><li>Tap a row name to confirm it for this week, or a cell to change it.</li><li>Physical = 1st × 50% + 2nd × 30% + 3rd × 20%.</li><li>Counts GF and 1F ELE &amp; MECH only.</li></ul>
    ${[['ACMV',['Pipe · duct · drain','Equipment','Connection']],['ELE',['Containment · trunking','Cable · busduct · equip.','Final fix · termination']]].map(([t,f])=>`<div class="smp"><b>${t}</b>${f.map((x,i)=>`<span><i>${i+1}${['st','nd','rd'][i]}</i>${x}</span>`).join('')}</div>`).join('')}
    </div>`}
@@ -3847,8 +3805,8 @@ function renderSrp(){if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut);
   <div class="wwk srwk"><div class="wwh"><span>Week</span><small class="srwl">${wkLbl(W0)}</small></div><div class="wwc">${wkCal(wkTue(W0))}${[...allW].reverse().map(w=>{const x=SWK[w],c=w===W0?sCut:x&&x.cut;return`<button class="${w===W0?'on':''}" data-srw="${w}"${kvSt(stSrp(w))}><b>W${w}</b><small>${w===sWeek(cutMax())?'Now':dsh(wkTue(w))}</small></button>`}).join('')}</div></div>
   ${hOpen&&SWK[hOpen]?`<div class="blk srpb hwedit"><div class="bh"><h2>Edit W${hOpen}</h2><button class="ix" data-hrow="${hOpen}">×</button></div>${hEdit(SWK[hOpen])}</div>`:''}
   ${sInfo?sInfoBox()+'<button class="whyq" data-why>Why is the SRP % different from the Dashboard?</button>':''}
-  ${apvBanner()}${rptCard()}
-  ${AUTO.on?`<div class="sgauto"><i>✓</i><span><b>SRP fills itself</b><small>Approved site walk goes in automatically${sPendAll().length&&!ED()?' · '+sPendAll().length+' waiting for the planner to open the SRP':''}</small></span></div>`:''}
+  ${rptCard()}
+  ${AUTO.on?`<div class="sgauto"><i>✓</i><span><b>SRP fills itself</b><small>Site walk goes in automatically${sPendAll().length&&!ED()?' · '+sPendAll().length+' waiting for the planner to open the SRP':''}</small></span></div>`:''}
   ${(()=>{const P=AUTO.on?[]:sPendAll();if(!P.length)return'';const V={};SIDS.forEach(id=>V[id]=sFinal(id).slice());P.forEach(([id,k,v])=>V[id][k]=v);
     const now=avg(SIDS.map(id=>sPh(sFinal(id))))*100,aft=avg(SIDS.map(id=>sPh(V[id])))*100,fl=[['GF',x=>x.startsWith('gf')],['1F',x=>x.startsWith('ff')]].map(([n,f])=>{const ii=SIDS.filter(f);return[n,avg(ii.map(id=>sPh(sFinal(id))))*100,avg(ii.map(id=>sPh(V[id])))*100]});
     return`<div class="sgb"><div><b>${P.length} suggestion${P.length>1?'s':''} from site walk</b><span>Tap a cell marked → to review it.</span>
@@ -3974,13 +3932,13 @@ addEventListener('offline',()=>toast('No signal – updates are kept on this pho
 async function boot(){
   /* first paint uses the last synced data on this phone (not the bundled 25 Nov file), so the numbers do not jump when live data arrives */
   let C0=null;try{C0=window.__cache?await window.__cache():JSON.parse(localStorage.getItem('kt_db')||'null')}catch(e){}
-  if(C0&&C0['base/current']){const d=C0['base/current'];prevBase=d.prev||null;setBase({...d});U={};Object.keys(C0).forEach(k=>{if(k.startsWith('upd/')&&k.split('/').length===2)U[k.slice(4)]=C0[k];if(k.startsWith('acc/'))ACCU[k.slice(4)]=C0[k]});if(C0['accp/plan']?.sec)ACCP=C0['accp/plan']}
+  if(C0&&C0['base/current']){const d=C0['base/current'];prevBase=d.prev||null;setBase({...d});U={};Object.keys(C0).forEach(k=>{if(k.startsWith('upd/')&&k.split('/').length===2)U[k.slice(4)]=noDraft(C0[k]);if(k.startsWith('acc/'))ACCU[k.slice(4)]=C0[k]});if(C0['accp/plan']?.sec)ACCP=C0['accp/plan']}
   else try{const r=await fetch('baseline.json');setBase({...(await r.json()),at:0})}catch(e){}
   /* week history from the phone copy, so the first paint shows every past week chip */if(C0)Object.keys(C0).forEach(k=>{if(k.startsWith('p6h/')&&k.split('/').length===2)PH[k.slice(4)]=C0[k]});if(C0?.['srpm/b1']?.acts)B1=C0['srpm/b1'];else try{B1=await (await fetch('b1.json')).json()}catch(e){B1=null}
   renderHome(true);goTab('dash');
   const W=window.claude;if(!W?.use){noteMsg='Preview – updates are not saved. Open the published app on your phone.';renderHome(false);return}
   [db,user,assets,dl,sampleFn]=await Promise.all(['db','user','assets','downloads','sample'].map(n=>W.use(n).catch(()=>null)));$('#aiBtn').hidden=true;
-  if(user){me=await user.id().catch(()=>null);canAdmin=!!(await user.canEdit().catch(()=>false));if((await user.can('data.write').catch(()=>null))===false){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}
+  if(user){me=await user.id().catch(()=>null);if((await user.can('data.write').catch(()=>null))===false){canWrite=false;noteMsg='View-only access. Ask the owner for Contributor access.'}
     if(me)try{const p=await user.profiles([me]);names[me]=p[me]?.name||''}catch(e){}}
   if(!db){noteMsg='Sign in to save updates.';rerender();return}
   let got=false;const timer=setTimeout(()=>{if(!got){noteMsg='No signal to the shared data yet – showing P6 data.';rerender()}},10000);
@@ -4007,7 +3965,7 @@ async function boot(){
   db.doc('srpm/cut').onSnapshot(d=>{if(d.exists&&/^\d{4}-\d\d-\d\d$/.test(d.data().date)){if(!sCut)sCut=cutMax()}},()=>{}); /* a week picked in an earlier week does not stick: after each cut-off SRP opens on the current week */
   db.doc('base/current').onSnapshot(s=>{if(s.exists){const d=s.data();prevBase=d.prev||null;setBase({...d});live()}},()=>{});
   db.collection('upd').onSnapshot(async s=>{got=true;clearTimeout(timer);if(!s.metadata.fromCache&&canWrite&&noteMsg.startsWith('No signal'))noteMsg='';
-    U={};s.docs.forEach(d=>U[d.id]=d.data());await resolveNames();live()},()=>{clearTimeout(timer);noteMsg='Live sync stopped – reload to reconnect.';rerender()});
+    U={};s.docs.forEach(d=>U[d.id]=noDraft(d.data()));await resolveNames();live()},()=>{clearTimeout(timer);noteMsg='Live sync stopped – reload to reconnect.';rerender()});
   rerender();
 }
 async function resolveNames(){if(!user)return;const ids=[...new Set(Object.values(U).flatMap(u=>[u.by,...(u.hist||[]).map(h=>h.by)]).filter(Boolean))];
