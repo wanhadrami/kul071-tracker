@@ -46,6 +46,9 @@ ctx.U.B1={st:'A',pct:80,pat:tLate,hist:[{t:tOld,st:'A',pct:35},{t:tNew,st:'A',pc
 eq('walk after next cut-off waits, earlier one goes',E.p6Val(b)?.pct,60);
 ctx.U.B1={st:'A',pct:80,pat:tLate,hist:[{t:tOld,st:'A',pct:35},{t:tLate,st:'A',pct:80}]};
 eq('only old + held entries: nothing to send',E.p6Val(b),null);
+// Tuesday data date = same week as its Wednesday
+{const C=new Function('B',grab("function cutMs(d)","-1}")+';const today=()=>"2026-12-30";'+grab("const p6Cut=","cutEnd=d=>cutMs(d);")+'return p6Cut()');
+eq('Tue 29 Dec sends to 6 Jan',C({dd:'2026-12-29'}),'2027-01-06');eq('Wed 30 Dec sends to 6 Jan',C({dd:'2026-12-30'}),'2027-01-06');eq('Wed 23 Dec sends to 30 Dec',C({dd:'2026-12-23'}),'2026-12-30');}
 // P6 export: new project ID each week, same WBS
 const W=new Function(grab("const p6Next=",";\n")+'return{p6Next,wbsTo}')();
 eq('next project',W.p6Next('PMX ROMP3&4-11'),'PMX ROMP3&4-12');eq('next keeps zero',W.p6Next('PMX ROMP3&4-09'),'PMX ROMP3&4-10');eq('next 04',W.p6Next('PMX ROMP3&4-04'),'PMX ROMP3&4-05');

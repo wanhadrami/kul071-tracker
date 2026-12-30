@@ -2526,13 +2526,15 @@ function p6Hist(w){const{cut,lo}=dkWkI(w),inW=d=>d>lo&&d<=cut,k=Object.keys(P6S)
 /* Slides use a week's own P6 only: XER with data date = that week's Wed, or the 5 rows pasted. An older P6 + site walk never goes in a deck. */
 const P6K=['proj','con','gf','ff','rf'],p6Full=R=>!!R&&P6K.every(k=>R[k]?.c!=null);
 function p6Paste(w){const t=$('#dkP6t'),x=t&&dkW()===w?t.value.trim():(P6V['W'+w]?.txt||'');return x?dkP6Parse(x):null}
-function p6Has(w){const c=wkCut(w);return B.dd===c||!!PH[c]?.x}
+/* P6 data date of a week: the Wednesday, or the Tuesday it closes. Both belong to the same week */
+function p6D(w){const c=wkCut(w);return[c,cutTue(c)].find(d=>B.dd===d||PH[d]?.x)||c}
+function p6Has(w){const c=p6D(w);return B.dd===c||!!PH[c]?.x}
 function p6OK(w){const q=p6Paste(w);return q?p6Full(q):!!B1&&p6Has(w)}
 /* a later P6 is loaded: read this week's saved XER first, so all 5 rows are there */
-async function p6Load(w){const c=wkCut(w);if(B.dd!==c&&PH[c]?.x&&!XW[c])XW[c]=(await xGet(c))||0}
-function p6Wk(w){const c=wkCut(w);if(B.dd===c)return p6App(c);if(!XW[c])return{};const b0=B;B=XW[c];try{return p6App(c)}finally{B=b0}}
+async function p6Load(w){const c=p6D(w);if(B.dd!==c&&PH[c]?.x&&!XW[c])XW[c]=(await xGet(c))||0}
+function p6Wk(w){const c=p6D(w),t=wkCut(w);if(B.dd===c)return p6App(t,c);if(!XW[c])return{};const b0=B;B=XW[c];try{return p6App(t,c)}finally{B=b0}}
 /* deck out of date: P6 of that week changed after the deck was made */
-function p6Stale(w){const v=P6V['W'+w],c=wkCut(w),h=PH[c];if(!v||v.txt||!h?.x)return false;const f=x=>x==null?'':(+x).toFixed(2);
+function p6Stale(w){const v=P6V['W'+w],c=p6D(w),h=PH[c];if(!v||v.txt||!h?.x)return false;const f=x=>x==null?'':(+x).toFixed(2);
  if(v.fig)return f(v.fig.proj)!==f(h.oc)||f(v.fig.con)!==f(h.p6);
  const t=Math.max(0,...XL.filter(x=>x.dd===c&&x.a!=='use').map(x=>x.t||0));return!!v.at&&t>v.at}
 const p6Fig=w=>{const R=p6Wk(w);return p6Full(R)?{fig:{proj:R.proj.c,con:R.con.c}}:{}};
@@ -2548,7 +2550,7 @@ function dkSt(id,w=dkW()){const I=dkWkI(w),op=I.open?` · open until Tue ${dkDm(
   if(!B.dd||!B1)return{s:'none',t:'Import the P6 XER and baseline first'};
   if(!p6Has(w))return{s:'none',t:`Waiting for P6 ${dkD2(I.cut)} · not in the slides yet`};
   if(p6Stale(w))return{s:'warn',t:`P6 changed after the W${w} slides were made · generate again`};
-  return{s:'ok',t:`P6 data date ${dkD2(I.cut)}`}}
+  return{s:'ok',t:`P6 data date ${dkD2(p6D(w))}`}}
  if(id==='mp'){const m=MPW['W'+w];if(m)return{s:I.open?'part':'ok',t:`Peak ${dsh(m.peak)} · ${mpTot(m.v)} pax`+op};const l=mpLast(w);return l?{s:'warn',t:`Not saved for W${w} · slides use W${l.w} (peak ${dsh(l.peak)}, ${mpTot(l.v)} pax)`}:{s:'none',t:`No chat for W${w} yet`}}
  const S=SRP.find(x=>x.k===id),g=SWK[w];
  if(!g||!g.v)return I.open&&S.rows.some(([r])=>soG(id+r,w))?{s:'part',t:'Being updated in SRP'+op}:{s:'none',t:I.open?'Not exported yet'+op:`SRP W${w} not saved`};
@@ -3084,7 +3086,7 @@ function dkSRP(doc,k,cut){const S=SRP.find(x=>x.k===k),pl2=([a,b],d)=>d>=b?1:d<=
    [0,1,2].forEach(i=>{const g=G[i];dkSet(C[g],dkDt(o.P[i][0]));dkSet(C[g+1],dkDt(o.P[i][1]));if(!src){dkSet(C[g+2],'');dkSet(C[g+3],'')}
     dkSet(C[PC[i]],dkP(o.p[i]));dkSet(C[PC[i]+1],dkP(o.v[i]));dkSet(C[PC[i]+2],dkP(o.v[i]-o.p[i]))});
    dkSet(C[last],dkP(WT.reduce((x,t,i)=>x+t*o.v[i],0)));at.after(tr);at=tr});old.forEach(r=>r.remove())}}
-function p6App(cut){if(!B1)return{};const o={},ov=ovP(B.dd,cut),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,cut,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov){const c=pr?ov.c:(ov.wk??ov.c);o.proj={p:ov.p,c,v:c-ov.p}}rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl!=null)o[ID[r.lv]]={p:r.pl,c:r.wk,v:r.wk-r.pl}});return o} /* open week: latest P6 + site walk, so no blank cells */
+function p6App(cut,pd=cut){/* pd: plan date = P6 data date, so plan equals P6 */if(!B1)return{};const o={},ov=ovP(B.dd,pd),ID={'':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'},rc=rptCalc(false,pd,cutEnd(cut)),S=rc.S,pr=!!B.dd&&B.dd>addD(cut,-7);if(ov){const c=pr?ov.c:(ov.wk??ov.c);o.proj={p:ov.p,c,v:c-ov.p}}rc.filter(r=>r.lv in ID).forEach(r=>{if(r.pl!=null)o[ID[r.lv]]={p:r.pl,c:r.wk,v:r.wk-r.pl}});return o} /* open week: latest P6 + site walk, so no blank cells */
 function dkP6(doc,PV={},cut){const A=p6Wk(sWeek(cut)),f=x=>x==null?'':x.toFixed(2)+'%',ID={'CONSTRUCTION':'con','GROUND FLOOR':'gf','FIRST FLOOR':'ff','ROOF FLOOR':'rf'};
  for(const tb of doc.getElementsByTagName('a:tbl'))dkRows(tb).forEach(r=>{const C=dkCells(r),l=dkT(C[0]).toUpperCase();if(C.length<4)return;
   const x=A[/KUL071|BASELINE/.test(l)?'proj':ID[l.trim()]];
@@ -3242,7 +3244,7 @@ function syPage(W0,R){const T={dl:'Other downloads',setup:'Setup files',adm:'Adm
  return`<div class="sypg"><div class="sypn"><button data-sypg="">‹ Sync</button><b>${T}</b><span></span></div><h1 class="sypt">${T}</h1>${body}</div>`}
 function renderSync(){
   if(!sCut||sCut>cutMax())sCut=cutMax();const W0=sWeek(sCut),cur=W0===sWeek(cutMax()),rep=wkCut(W0),isRep=today()>=rep,nS=sPendAll().length,M=xMissing(),gen=SG[W0];
-  const nP6=AA.filter(p6Pend).length,held=p6Held(),xerOk=!!B.dd&&B.dd>=rep,nd=DKD.filter((l,i)=>DKF[`W${W0}_d${i}`]).length;
+  const nP6=AA.filter(p6Pend).length,held=p6Held(),xerOk=!!B.dd&&B.dd>=cutTue(rep),nd=DKD.filter((l,i)=>DKF[`W${W0}_d${i}`]).length;
   let p6x='';try{p6x=localStorage.getItem('p6x')||''}catch(e){}
   const p6Ok=p6x==='W'+W0||(isRep&&!nP6); /* nothing to send on report day counts as done */
   const S=[
@@ -3305,7 +3307,7 @@ const serial=(s,h)=>s?Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),h)/8
 async function saveX(wb,name){const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});if(!dl)return toast('Downloads work in the published app');
   try{await dl.save({filename:name,data:buf})}catch(e){if(e?.code==='host_unavailable')toast('Open in a browser to download');else if(e?.code!=='declined')toast('Download failed')}}
 /* P6 export: state at the cut-off Tue 23:59 (cutMs), same for every tab. Wednesday walk = new week. */
-const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>cutEnd(p6Cut()),cutEnd=d=>cutMs(d);
+const p6Cut=()=>{const d=new Date((B.dd||today())+'T00:00Z');if(d.getUTCDay()===2)d.setUTCDate(d.getUTCDate()+1);d.setUTCDate(d.getUTCDate()+((3-d.getUTCDay()+7)%7||7));return d.toISOString().slice(0,10)},p6CutMs=()=>cutEnd(p6Cut()),cutEnd=d=>cutMs(d);
 /* progress as it stood at a moment: latest site walk entry up to then, else P6 */
 function effAt(a,ms){const u=U[sid(a.id)],m0=p6Ms();if(ms<=m0)return{st:a.st,pct:a.pct,src:'p6'};if(u&&!u.cx){const h=(u.hist||[]).filter(x=>x.t<=ms&&x.t>m0&&x.ap!==false&&x.st!=null).pop();if(h)return{st:h.st,pct:h.pct,src:'site'};if(u.st!=null&&u.pat&&u.ap!==false&&(u.pat||u.at)<=ms&&(u.pat||u.at)>m0&&!(u.hist||[]).length)return{st:u.st,pct:u.pct,src:'site'}}return{st:a.st,pct:a.pct,src:'p6'}}
 function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs(),m0=p6Ms(),ut=u.pat||u.at||0;if(u.st!=null&&ut<c&&ut>m0&&u.ap!==false)return{st:u.st,pct:u.pct,as:u.as||'',af:u.af||''};
@@ -4070,11 +4072,11 @@ function dkLast(w){return Math.max(0,...DKD.map((l,i)=>DKF[`W${w}_d${i}`]?.at||0
 function walkFrac(){const[s0,e0]=wkWin(today()),inW=u=>{const d=u&&(u.wd||(u.pat?ymd(new Date(u.pat)):''));return!!d&&d>=s0&&d<e0};const L=A.filter(a=>isOpen(a)||inW(U[sid(a.id)]));return L.length?L.filter(a=>inW(U[sid(a.id)])).length/L.length:1}
 function stDk(w){try{if(w<75||w>sWeek(cutMax()))return null;const P=DKS.map(([id])=>dkSt(id,w).s),D=DKD.map((l,i)=>!!(DKF[`W${w}_d${i}`]||(i===4&&ISS['W'+w]?.rows?.length)));return(P.filter(x=>x==='ok'||x==='part').length+D.filter(Boolean).length)/(P.length+D.length)}catch(e){return null}}
 /* 1.6: the 5 rows come from the week's XER by themselves; pasting is only a fallback */
-function p6Auto(w){const c=wkCut(w),R=p6Has(w)&&B1?p6Wk(w):{};
+function p6Auto(w){const c=p6D(w),R=p6Has(w)&&B1?p6Wk(w):{};
  if(p6Has(w)&&B.dd!==c&&XW[c]===undefined)p6Load(w).then(()=>{if(XW[c])dkRe(w)}).catch(()=>{});
  const f=v=>(+v).toFixed(2)+'%',L=[['proj','Overall'],['con','Construction'],['gf','Ground floor'],['ff','First floor'],['rf','Roof floor']];
  return p6Full(R)?`<table class="p6r"><thead><tr><th></th><th>Plan</th><th>Complete</th><th>Var.</th></tr></thead><tbody>${L.map(([k,l])=>{const d=R[k].c-R[k].p;return`<tr><td>${l}</td><td>${f(R[k].p)}</td><td><b>${f(R[k].c)}</b></td><td class="${d<0?'dn':'up'}">${f(d)}</td></tr>`}).join('')}</tbody></table>`
-  :`<button class="p6u" data-x="xer">Upload P6 XER</button><div class="mph">Data date ${dkD2(c)}. All 5 rows fill in by themselves.</div><button class="p6m" onclick="document.getElementById('dkP6b').hidden=false;this.remove()">No XER? Paste rows</button>`}
+  :`<button class="p6u" data-x="xer">Upload P6 XER</button><div class="mph">Data date ${dkD2(wkTue(w))} or ${dkD2(wkCut(w))}. All 5 rows fill in by themselves.</div><button class="p6m" onclick="document.getElementById('dkP6b').hidden=false;this.remove()">No XER? Paste rows</button>`}
 function dkSecs(w){const lab={sl:'Street lighting',gfa:'GF · ACMV',gfe:'GF · Electrical',ffa:'FF · ACMV',ffe:'FF · Electrical',p6:'Progress summary vs plan',mp:'Manpower'};let n=0,stp='';
  const ck=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
  const sec=(key,ok,title,sub,pill,inc,body)=>{n++;return`<div class="acs mtgsec${stp.includes('.')?' dksub':''}${dkO[key]?' op':''}${ok?' done':''}" data-step="${stp||n}"><div class="dksh"><button class="ach" data-dksec="${key}"><span class="acst"><b>${title}</b><small>${sub}</small></span><span class="dkpl ${ok?'ok':'no'}">${pill}</span><i class="dkcv"></i></button>${inc}</div><div class="dksb">${body}</div></div>`};
