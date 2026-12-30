@@ -46,4 +46,9 @@ ctx.U.B1={st:'A',pct:80,pat:tLate,hist:[{t:tOld,st:'A',pct:35},{t:tNew,st:'A',pc
 eq('walk after next cut-off waits, earlier one goes',E.p6Val(b)?.pct,60);
 ctx.U.B1={st:'A',pct:80,pat:tLate,hist:[{t:tOld,st:'A',pct:35},{t:tLate,st:'A',pct:80}]};
 eq('only old + held entries: nothing to send',E.p6Val(b),null);
+// P6 export: new project ID each week, same WBS
+const W=new Function(grab("const p6Next=",";\n")+'return{p6Next,wbsTo}')();
+eq('next project',W.p6Next('PMX ROMP3&4-11'),'PMX ROMP3&4-12');eq('next keeps zero',W.p6Next('PMX ROMP3&4-09'),'PMX ROMP3&4-10');eq('next 04',W.p6Next('PMX ROMP3&4-04'),'PMX ROMP3&4-05');
+eq('no number stays',W.p6Next('PMX ROMP3&4'),'PMX ROMP3&4');
+eq('WBS path kept',W.wbsTo('PMX ROMP3&4-11.3.1.2','PMX ROMP3&4-12'),'PMX ROMP3&4-12.3.1.2');eq('root only',W.wbsTo('PMX ROMP3&4-11','PMX ROMP3&4-12'),'PMX ROMP3&4-12');
 console.log(`${ok} pass, ${bad} fail`);process.exit(bad?1:0)

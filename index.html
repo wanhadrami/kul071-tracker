@@ -3341,12 +3341,15 @@ function p6Val(a){const u=U[sid(a.id)];if(!u)return null;const c=p6CutMs(),m0=p6
  const h=(u.hist||[]).filter(x=>x.t<c&&x.t>m0&&x.ap!==false&&x.st!=null).pop();if(!h)return null;return{st:h.st,pct:h.pct,as:h.as??(h.st!=='N'?(u.as||a.as||''):''),af:h.af??(h.st==='C'?(u.af||''):'')}}
 const p6Pend=a=>{const v=p6Val(a);return!!v&&(v.st!==a.st||v.pct!==a.pct||(v.as||'')!==(a.as||'')||(v.af||'')!==(a.af||''))};
 const p6Held=()=>AA.filter(a=>U[sid(a.id)]?.st!=null&&pend(a)&&(U[sid(a.id)]?.pat||U[sid(a.id)]?.at||0)>=p6CutMs()).length;
+/* Each P6 week is a new project (…-11, -12) with the same WBS: only the project ID in front of the WBS code changes */
+const p6Next=id=>id.replace(/-(\d+)$/,(m,n)=>'-'+String(+n+1).padStart(n.length,'0')),wbsTo=(w,id)=>id+w.slice((w+'.').indexOf('.'));
 function exportP6(){if(typeof XLSX==='undefined')return toast('Excel library did not load');const P=AA.filter(p6Pend);if(!P.length)return toast(p6Held()?`Updates after W${sWeek(p6Cut())} are held for the next P6`:'Nothing waiting for P6');
   if(P.some(a=>!a.wbs))return toast('Import the latest XER first: the file needs each activity\'s WBS');
+  const pid=(prompt('Project ID in P6 you will import into',p6Next(P[0].wbs.split('.')[0]))||'').trim();if(!pid)return toast('Download cancelled');
   const ws={},put=(r,c,cell)=>ws[XLSX.utils.encode_cell({r,c})]=cell;
   ['task_code','wbs_id','status_code','act_start_date','act_end_date','phys_complete_pct','remain_drtn_hr_cnt'].forEach((h,c)=>put(0,c,{t:'s',v:h}));
   ['Activity ID','WBS Code','Activity Status','Actual Start','Actual Finish','Physical % Complete','Remaining Duration(d)'].forEach((h,c)=>put(1,c,{t:'s',v:h}));
-  P.forEach((a,i)=>{const e=p6Val(a),r=i+2;put(r,0,{t:'s',v:a.id});put(r,1,{t:'s',v:a.wbs});put(r,2,{t:'s',v:P6ST[e.st]});
+  P.forEach((a,i)=>{const e=p6Val(a),r=i+2;put(r,0,{t:'s',v:a.id});put(r,1,{t:'s',v:wbsTo(a.wbs,pid)});put(r,2,{t:'s',v:P6ST[e.st]});
     if(e.as)put(r,3,{t:'n',v:serial(e.as,8),z:'d/m/yyyy hh:mm'});if(e.af)put(r,4,{t:'n',v:serial(e.af,17),z:'d/m/yyyy hh:mm'});
     if(a.pt==='P')put(r,5,{t:'n',v:e.pct});else put(r,6,{t:'n',v:remDur(a,e)})});
   ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:P.length+1,c:6}});ws['!cols']=[14,34,14,18,18,18,20].map(w=>({wch:w}));
